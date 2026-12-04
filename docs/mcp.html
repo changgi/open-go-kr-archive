@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP 서버 — open.go.kr 원문정보 자동 수집 시스템</title>
+<meta name="description" content="open.go.kr 수집 데이터를 에이전트가 질의하는 MCP 서버 — 도구 4종·리소스 2종, 입력 스키마, 응답 예시, Claude Desktop 연결, 보안.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1622'/%3E%3Cpath d='M16 22h32M16 32h22M16 42h28' stroke='%237fb2ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span><b>open.go.kr 원문정보 수집 시스템</b></a>
+    <nav aria-label="문서">
+      <a href="index.html">쇼케이스</a>
+      <a href="architecture.html">아키텍처</a>
+      <a href="collector.html">수집기</a>
+      <a href="mcp.html" aria-current="page">MCP</a>
+      <a href="https://open-go-kr-archive.vercel.app" target="_blank" rel="noopener">라이브 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Docs 03 · MCP Server</p>
+    <h1>에이전트에게 원문정보를 건네는 최소한의 창구</h1>
+    <p>MCP 서버는 Supabase를 읽는 얇은 계층입니다. 검색·상세·통계·수집 트리거 네 개의 도구와 두 개의 리소스를 노출하며, stdio로만 동작해 외부 포트를 열지 않습니다.</p>
+    <div class="meta"><span>@modelcontextprotocol/sdk</span><span>TypeScript</span><span>stdio</span><span>zod 스키마</span><span>Supabase service key</span></div>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc">
+    <p>목차</p>
+    <ol>
+      <li><a href="#install">설치·연결</a></li>
+      <li><a href="#tools">도구 4종</a></li>
+      <li><a href="#shapes">입력 스키마</a></li>
+      <li><a href="#resources">리소스 2종</a></li>
+      <li><a href="#examples">호출 예시</a></li>
+      <li><a href="#security">보안</a></li>
+      <li><a href="#extend">확장</a></li>
+      <li><a href="#test">시험</a></li>
+    </ol>
+    <a class="back" href="index.html">← 쇼케이스로</a>
+  </aside>
+
+  <article>
+    <h2 id="install">설치·연결</h2>
+<pre>cd mcp-server
+npm install
+npm run build          # tsc → dist/
+npm start              # node dist/index.js (stdio)</pre>
+    <p>Claude Desktop에서 쓰려면 설정 파일에 서버와 환경변수를 등록합니다. <code>command</code>는 <code>node</code>, <code>args</code>는 빌드된 <code>dist/index.js</code>의 절대 경로입니다.</p>
+<pre>{
+  "mcpServers": {
+    "open-go-kr": {
+      "command": "node",
+      "args": ["/절대경로/open-go-kr-archive/mcp-server/dist/index.js"],
+      "env": {
+        "SUPABASE_URL": "https://&lt;project&gt;.supabase.co",
+        "SUPABASE_SERVICE_KEY": "&lt;service-role-key&gt;"
+      }
+    }
+  }
+}</pre>
+    <div class="note"><b>시작 시 검증.</b> <code>src/lib/supabase.ts</code>가 두 환경변수를 확인하고, 없으면 즉시 오류를 던져 조용히 빈 결과를 돌려주지 않습니다. MCP 로그는 stderr로 나가므로 stdio 프로토콜을 방해하지 않습니다.</div>
+
+    <h2 id="tools">도구 4종</h2>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>도구</th><th>하는 일</th><th>구현</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">search_documents</td><td>키워드·기간·기관·공개구분으로 문서 검색, 총 건수와 페이지 반환</td><td><code>tools/search.ts</code></td></tr>
+          <tr><td class="mono">get_document</td><td>원문등록번호로 문서 1건 + 첨부파일 목록</td><td><code>tools/detail.ts</code></td></tr>
+          <tr><td class="mono">get_collection_stats</td><td>총 문서·파일 수, 기관별 상위 10, 최근 실행 5건</td><td><code>tools/stats.ts</code></td></tr>
+          <tr><td class="mono">collect_documents</td><td>수집기 실행 트리거(키워드·기간·건수)</td><td><code>tools/collect.ts</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>도구 설명은 모델이 언제 어떤 도구를 쓸지 판단하는 근거입니다. 그래서 각 도구의 설명에 “무엇을 필터링할 수 있는지”를 문장으로 적어 두었습니다.</p>
+
+    <h2 id="shapes">입력 스키마</h2>
+<pre>// search_documents
+{
+  keyword?:   string   // 제목·기관명·단위업무 부분 일치
+  startDate?: string   // YYYY-MM-DD (prdctn_dt >= )
+  endDate?:   string   // YYYY-MM-DD (prdctn_dt <= )
+  insttNm?:   string   // 처리기관명 부분 일치
+  oppSeCd?:   string   // 공개구분 코드 (1/2/3/5)
+  limit?:     number   // 기본 20
+  offset?:    number   // 기본 0
+}
+
+// get_document
+{ registNo: string }   // prdctn_instt_regist_no
+
+// collect_documents
+{ keyword?: string, maxCount?: number, startDate?: string, endDate?: string }</pre>
+    <p>검색은 <code>prdctn_dt DESC</code> 정렬을 기본으로 하고, 키워드는 <code>info_sj</code>·<code>proc_instt_nm</code>·<code>unit_job_nm</code> 세 열에 OR로 겁니다. 결과에는 <code>total</code>(정확한 건수)과 <code>offset</code>·<code>limit</code>이 함께 오므로 에이전트가 페이지를 이어갈 수 있습니다.</p>
+
+    <h2 id="resources">리소스 2종</h2>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>URI</th><th>내용</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">documents://recent</td><td>최근 수집 문서 50건(제목·기관·생산일·공개구분·수집시각)</td><td>대화 시작 시 최신 현황 파악</td></tr>
+          <tr><td class="mono">documents://stats</td><td>수집 통계 요약</td><td>규모·분포 질문</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>도구는 “질문에 답하기 위한 호출”, 리소스는 “컨텍스트로 붙여 두는 데이터”입니다. 최근 목록은 리소스로 두어, 에이전트가 필요할 때 도구 호출 없이 읽을 수 있게 했습니다.</p>
+
+    <h2 id="examples">호출 예시</h2>
+<pre>// 1) 키워드 검색
+search_documents({ "keyword": "도서관", "limit": 2 })
+
+{
+  "total": 1284,
+  "offset": 0,
+  "limit": 2,
+  "documents": [
+    {
+      "prdctn_instt_regist_no": "B10CB260939812554000",
+      "info_sj": "2026년 공공도서관 건립·운영 담당자 워크숍 신청",
+      "proc_instt_nm": "서울특별시교육청",
+      "prdctn_dt": "2026-04-02",
+      "opp_se_nm": "공개"
+    }
+  ]
+}</pre>
+<pre>// 2) 상세 + 파일
+get_document({ "registNo": "B10CB260939745090000" })
+
+{
+  "document": {
+    "info_sj": "보도자료 제출(구로도서관 청렴 화초 가꾸기 행사)",
+    "doc_no": "행정지원과-1499",
+    "chrg_dept_nm": "행정지원과",
+    "charger_nm": "이해진",
+    "opp_se_nm": "부분공개"
+  },
+  "files": [
+    { "file_nm": "결재문서본문.pdf", "file_se_dc": "본문", "downloaded": true }
+  ]
+}</pre>
+<pre>// 3) 통계
+get_collection_stats()
+
+{
+  "totalDocuments": 1204,
+  "totalFiles": 986,
+  "topInstitutions": [ { "proc_instt_nm": "서울특별시교육청", "count": 412 } ],
+  "recentRuns": [ { "keyword": "", "total_collected": 50, "status": "done" } ]
+}</pre>
+
+    <h2 id="security">보안</h2>
+    <ul>
+      <li><strong>키는 환경변수로만.</strong> 서비스 롤 키는 서버 프로세스 환경에만 두고, 대화나 로그에 출력하지 않습니다.</li>
+      <li><strong>읽기 중심.</strong> 검색·상세·통계는 SELECT입니다. <code>collect_documents</code>만 로컬 프로세스를 실행하므로, 신뢰하는 작업 공간에서만 켜 두는 것이 좋습니다.</li>
+      <li><strong>RLS.</strong> Supabase 테이블은 SELECT만 공개 정책이 열려 있고, 쓰기는 서비스 키를 가진 쪽만 가능합니다.</li>
+      <li><strong>stdio.</strong> 네트워크 리스너가 없어 원격에서 직접 접근할 수 없습니다. 원격 제공이 필요하면 별도 인증 계층을 앞에 두어야 합니다.</li>
+    </ul>
+
+    <h2 id="extend">확장</h2>
+    <div class="cardgrid">
+      <div class="card"><p class="k">tool</p><b>search_by_file_text</b><p>추출한 파일 본문을 대상으로 하는 검색. <code>files.content</code> 인덱스가 준비되면 바로 붙일 수 있습니다.</p></div>
+      <div class="card"><p class="k">tool</p><b>list_institutions</b><p>기관코드·기관명 사전을 도구로 노출해, 에이전트가 코드 없이 이름으로 필터링하게 합니다.</p></div>
+      <div class="card"><p class="k">resource</p><b>documents://{registNo}</b><p>문서 1건을 리소스 URI로 직접 참조. 인용·링크에 유리합니다.</p></div>
+    </div>
+
+    <h2 id="test">시험</h2>
+<pre># stdio 서버를 띄워 도구 목록과 한 번의 검색을 확인
+node test-mcp.mjs</pre>
+    <p>환경변수가 설정되어 있으면 도구 목록(<code>tools/list</code>)과 <code>search_documents</code> 호출이 순서대로 출력됩니다. 초기 연결 문제는 대부분 ① 키 미설정 ② <code>dist/</code> 미빌드 ③ Supabase 테이블 미생성 세 가지입니다.</p>
+    <div class="note"><b>관련 문서.</b> 수집과 판정 규칙은 <a href="collector.html">수집기</a>, 전체 구조는 <a href="architecture.html">아키텍처</a>를 보세요.</div>
+  </article>
+</div>
+
+<footer><div class="foot"><span>open.go.kr 원문정보 자동 수집 시스템 · MCP</span><span>·</span><a href="index.html">쇼케이스</a><a href="architecture.html">아키텍처</a><a href="collector.html">수집기</a><span style="margin-left:auto">2026-12-04</span></div></footer>
+</body>
+</html>

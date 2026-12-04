@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아키텍처 — open.go.kr 원문정보 자동 수집 시스템</title>
+<meta name="description" content="수집원·수집·해석·저장·서빙·자동화 6계층 구조, 데이터 흐름, 스키마, 저장 전략, 배포 토폴로지.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1622'/%3E%3Cpath d='M16 22h32M16 32h22M16 42h28' stroke='%237fb2ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span><b>open.go.kr 원문정보 수집 시스템</b></a>
+    <nav aria-label="문서">
+      <a href="index.html">쇼케이스</a>
+      <a href="architecture.html" aria-current="page">아키텍처</a>
+      <a href="collector.html">수집기</a>
+      <a href="mcp.html">MCP</a>
+      <a href="https://open-go-kr-archive.vercel.app" target="_blank" rel="noopener">라이브 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Docs 01 · Architecture</p>
+    <h1>여섯 계층으로 나눈 수집 파이프라인</h1>
+    <p>원문정보 한 건이 검색 가능한 데이터가 되기까지의 경로를 계층별로 정리합니다. 각 계층은 교체 가능한 경계로 나뉘어 있어, 로컬 파일 기반 수집과 Supabase 기반 서빙을 같은 코드로 오갈 수 있습니다.</p>
+    <div class="meta"><span>Python 3.8+</span><span>Node ESM</span><span>Next.js App Router</span><span>Supabase / Postgres</span><span>MCP stdio</span><span>GitHub Actions</span></div>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc">
+    <p>목차</p>
+    <ol>
+      <li><a href="#overview">개요</a></li>
+      <li><a href="#layers">계층 구조</a></li>
+      <li><a href="#flow">데이터 흐름</a></li>
+      <li><a href="#storage">저장 전략</a></li>
+      <li><a href="#schema">데이터 모델</a></li>
+      <li><a href="#deploy">배포 토폴로지</a></li>
+      <li><a href="#perf">성능과 한계</a></li>
+      <li><a href="#ops">운영 시나리오</a></li>
+      <li><a href="#tree">디렉터리</a></li>
+    </ol>
+    <a class="back" href="index.html">← 쇼케이스로</a>
+  </aside>
+
+  <article>
+    <h2 id="overview">개요</h2>
+    <p class="lead">정보공개포털(open.go.kr)의 원문정보는 문서 단위로 공개되어 있습니다. 이 시스템은 ① 검색 조건에 맞는 문서 목록을 모으고 ② 각 문서의 상세 메타데이터를 구조화하며 ③ 공개된 파일만 내려받아 ④ 하나의 스키마로 적재한 뒤 ⑤ 웹과 MCP 두 표면으로 제공합니다.</p>
+    <p>설계에서 지킨 세 가지 원칙은 다음과 같습니다.</p>
+    <ul>
+      <li><strong>사이트에 부담을 주지 않는다.</strong> 요청 간 딜레이를 기본으로 두고, 페이지 단위로만 이동하며, 실패는 재시도 후 건너뜁니다.</li>
+      <li><strong>공개된 것만 다룬다.</strong> 비공개·열람제한·국장급 전용 문서는 판정 단계에서 걸러 파일 요청 자체를 보내지 않습니다.</li>
+      <li><strong>한 번 모은 데이터는 다시 쓸 수 있게.</strong> 원문등록번호를 자연 키로 두고, 로컬 파일·SQLite·Postgres 어디에 적재해도 같은 필드 이름을 유지합니다.</li>
+    </ul>
+
+    <h2 id="layers">계층 구조</h2>
+    <div class="flow">
+      <div class="flow-row"><span class="n">01</span><div><b>수집원 · open.go.kr</b><span>목록 조회 API(<code>orginlInfoList.ajax</code>), 상세 HTML(<code>infoListDetl.do</code>), 파일 3단계 API(<code>wonmunFileRequest → wonmunFileFilter → wonmunFileDownload</code>). 세션 쿠키 기반.</span></div></div>
+      <div class="flow-row"><span class="n">02</span><div><b>수집 · Python / Node 실행기</b><span>Python 실행기는 단일 파일 CLI로 정밀 수집, Node 실행기는 브라우저 세션(CDP)과 워커 병렬화로 대량 수집. 둘 다 같은 판정 규칙(<code>can_download</code>)을 씁니다.</span></div></div>
+      <div class="flow-row"><span class="n">03</span><div><b>해석 · 파일 텍스트와 AI 메타데이터</b><span>PDF·HWP·HWPX·DOCX·XLSX에서 텍스트를 추출하고, 필요하면 6W 요약·한 줄 요약·BRM 분류·결재선을 생성합니다.</span></div></div>
+      <div class="flow-row"><span class="n">04</span><div><b>저장 · SQLite / Supabase</b><span>수집 단계는 로컬 SQLite(WAL)에 즉시 적재하고, 서빙이 필요하면 Supabase로 옮깁니다. 스키마는 동일합니다.</span></div></div>
+      <div class="flow-row"><span class="n">05</span><div><b>서빙 · Next.js 대시보드 / MCP 서버</b><span>웹은 사람이 읽는 표면, MCP는 에이전트가 도구로 질의하는 표면입니다. 둘 다 같은 테이블을 읽습니다.</span></div></div>
+      <div class="flow-row"><span class="n">06</span><div><b>자동화 · GitHub Actions</b><span>6시간 주기 수집과 prebuilt 배포. 배포 후 운영 도메인의 HTTP 200을 확인하고 실패 시 워크플로를 실패로 남깁니다.</span></div></div>
+    </div>
+    <div class="note"><b>경계 설계.</b> 수집기는 “파일을 남기는 일”까지만 책임지고, 적재는 <code>supabase_sync.py</code>가 맡습니다. Supabase가 없거나 실패해도 로컬 수집은 그대로 끝나므로, 네트워크나 키 문제가 수집 자체를 막지 않습니다.</div>
+
+    <h2 id="flow">데이터 흐름</h2>
+    <p>한 문서의 처리 순서는 실행기와 무관하게 같습니다.</p>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>단계</th><th>하는 일</th><th>남는 것</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1. 목록</td><td><code>kwd·startDate·endDate·insttCd·othbcSeCd</code>로 페이지를 순회, <code>rtnTotal</code>까지 확인</td><td>원문등록번호·제목·기관·생산일자 목록</td></tr>
+          <tr><td class="mono">2. 상세</td><td>상세 HTML에서 <code>var result = {…}</code> JSON 블록 추출</td><td>12개 메타데이터 필드, <code>fileList[]</code></td></tr>
+          <tr><td class="mono">3. 판정</td><td>공개구분·파일 공개·열람제한일·<code>urtxtYn</code>으로 다운로드 가능 여부 결정</td><td>수집/보류와 사유</td></tr>
+          <tr><td class="mono">4. 파일</td><td>요청 → 개인정보 필터 → 다운로드 3단계 호출</td><td>본문·첨부 파일, 크기, 확장자</td></tr>
+          <tr><td class="mono">5. 저장</td><td><code>metadata.md</code>·파일 저장, (선택) Supabase upsert</td><td>폴더·CSV 로그·테이블 행</td></tr>
+          <tr><td class="mono">6. 해석</td><td>파일 텍스트 추출 → 요약·분류(선택)</td><td>요약·6W·BRM·결재선 컬럼</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>2단계에서 실패하면 해당 문서는 목록 정보만 남기고 넘어갑니다. 이때 <code>status</code>를 <code>meta_only</code>로 두어, 나중에 상세 수집만 다시 돌릴 수 있습니다.</p>
+
+    <h2 id="storage">저장 전략</h2>
+    <div class="cardgrid">
+      <div class="card"><p class="k">local · files</p><b>샤드 폴더</b><p><code>full_collection/0012/44_제목/</code>처럼 100건 단위로 나눠 한 디렉터리에 수만 개 폴더가 몰리지 않게 합니다. <code>migrate_to_shards.mjs</code>는 rename으로 옮기고 원본을 지우지 않습니다.</p></div>
+      <div class="card"><p class="k">local · sqlite</p><b>collection.db</b><p>WAL 모드, 64MB 캐시. 네트워크 왕복과 PostgREST 행 제한 없이 수십만 건을 즉시 적재·질의합니다.</p></div>
+      <div class="card"><p class="k">cloud · supabase</p><b>documents / files</b><p>서빙용. 원문등록번호 unique로 upsert하고, RLS는 SELECT만 공개합니다. 쓰기는 서비스 키를 가진 수집기·워크플로만.</p></div>
+    </div>
+    <div class="note warn"><b>파일 바이너리.</b> 파일은 기본적으로 로컬 파일시스템에 둡니다. Supabase Storage 업로드와 DB base64 저장은 옵션(<code>ENABLE_STORAGE_UPLOAD</code>, <code>ENABLE_DB_FILE_DATA</code>)이며, 11만 건 규모에서는 DB 저장이 용량을 크게 먹으므로 기본값은 꺼져 있습니다.</p></div>
+
+    <h2 id="schema">데이터 모델</h2>
+    <p>세 테이블이면 수집의 전 과정을 설명할 수 있습니다.</p>
+<pre>documents
+  id uuid pk · prdctn_instt_regist_no text unique
+  info_sj · doc_no · proc_instt_nm · chrg_dept_nm · charger_nm
+  prdctn_dt date · prsrv_pd_cd · unit_job_nm
+  opp_se_cd · opp_se_nm · nst_cl_nm · dta_redg_lmtt_end_ymd
+  instt_cd · instt_se_cd · keyword · collected_at · status · note
+
+files
+  id uuid pk · document_id uuid fk
+  file_id · file_nm · file_se_dc · file_byte_num · file_opp_yn
+  downloaded bool · storage_path
+  file_ext · is_archive · archive_entries jsonb
+
+collection_runs
+  id uuid pk · keyword · start_date · end_date
+  total_found · total_collected · started_at · finished_at · status</pre>
+    <p>인덱스는 생산일자(<code>prdctn_dt DESC</code>), 처리기관, 공개구분, 수집시각에 걸려 있어 대시보드의 최근 목록·통계 질의가 정렬 없이 끝납니다.</p>
+
+    <h2 id="deploy">배포 토폴로지</h2>
+    <p>웹 대시보드는 Vercel에, 문서 쇼케이스는 GitHub Pages에 둡니다. Vercel 빌드 CPU 과금을 피하기 위해 배포 경로를 둘로 나눴습니다.</p>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>경로</th><th>트리거</th><th>동작</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">deploy-prebuilt.yml</td><td>main push</td><td>Actions에서 <code>vercel build</code> → <code>vercel deploy --prebuilt</code> → 운영 도메인 HTTP 200 확인</td></tr>
+          <tr><td class="mono">collect.yml</td><td>cron 0 */6 * * *</td><td>최근 7일 구간 수집(키워드·건수 입력 가능)</td></tr>
+          <tr><td class="mono">GitHub Pages</td><td>main /docs</td><td>이 문서와 쇼케이스. 빌드 없이 정적 파일 그대로 제공</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Vercel 프로젝트의 Ignored Build Step을 “Don’t build anything”으로 두면 Git push 때 중복 빌드가 돌지 않습니다. <code>vercel.json</code>의 cron은 <code>/api/collect</code>를 가리키며, 이 엔드포인트는 <code>CRON_SECRET</code> 검증 후 실행 이력만 만듭니다(실제 수집은 Actions 또는 로컬 실행).</p>
+
+    <h2 id="perf">성능과 한계</h2>
+    <ul>
+      <li><strong>처리량.</strong> Python 실행기는 1초 딜레이 기준 분당 약 20~30건(메타데이터), 파일 포함 시 더 느립니다. Node 병렬 실행기는 워커 수에 비례해 늘지만 사이트 응답이 한계입니다.</li>
+      <li><strong>실패 처리.</strong> HTTP 오류 3회 재시도(2·4·8초) 후 해당 항목만 건너뜁니다. 실행 전체를 되돌리지는 않습니다.</li>
+      <li><strong>재개.</strong> 이미 처리된 폴더·행은 건너뜁니다. 장시간 수집은 <code>year_range_collect.mjs</code>의 상태 파일로 이어서 진행합니다.</li>
+      <li><strong>한계.</strong> 상세 페이지 구조가 바뀌면 정규식이 먼저 깨집니다. 파싱 실패가 늘면 상세 HTML을 한 건 저장해 패턴을 다시 맞추는 것이 가장 빠른 진단입니다.</li>
+      <li><strong>인코딩.</strong> 파일명·제목은 <code>html.unescape</code> 후 저장하고, 파일명에 쓸 수 없는 문자는 <code>_</code>로 치환합니다(최대 40자).</li>
+    </ul>
+
+    <h2 id="ops">운영 시나리오</h2>
+    <h3>처음 세팅</h3>
+    <ol>
+      <li>Supabase 프로젝트를 만들고 <code>supabase/migrations/001_initial_schema.sql</code>, <code>002_file_details.sql</code>을 실행합니다.</li>
+      <li>저장소 Secrets에 <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>VERCEL_TOKEN</code>을 넣습니다.</li>
+      <li>Vercel 프로젝트에 <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>를 설정합니다.</li>
+      <li>로컬에서 <code>python collector/open_go_kr_collector.py -k "시험" -n 5</code>로 한 번 돌려 폴더·로그·적재를 확인합니다.</li>
+    </ol>
+    <h3>키 없이 대시보드가 비어 보일 때</h3>
+    <p>웹은 환경변수가 비면 오류 대신 “수집된 문서가 없습니다” 상태로 렌더됩니다. 이 화면이 보이면 Vercel 환경변수와 Supabase 테이블 존재 여부를 먼저 확인하세요. <code>/api/debug</code>가 연결 상태를 진단합니다.</p>
+    <h3>대량 수집</h3>
+    <p>연 단위로 나눠 <code>year_range_collect.mjs</code>를 돌리고, 끝난 뒤 <code>migrate_to_shards.mjs --dry-run</code>으로 이동 계획을 확인한 다음 실제 이동합니다.</p>
+
+    <h2 id="tree">디렉터리</h2>
+<pre>open-go-kr-archive/
+├── collector/            Python·Node 수집기, 파일 해석, SQLite
+├── mcp-server/           MCP 서버 (TypeScript, stdio)
+├── web/                  Next.js 대시보드
+├── supabase/migrations/  스키마
+├── docs/                 이 문서 · GitHub Pages 쇼케이스
+└── .github/workflows/    수집·prebuilt 배포</pre>
+    <div class="note"><b>관련 문서.</b> 실행 옵션과 판정 규칙은 <a href="collector.html">수집기</a>, 도구 명세와 연결 방법은 <a href="mcp.html">MCP 서버</a>에 정리했습니다.</div>
+  </article>
+</div>
+
+<footer><div class="foot"><span>open.go.kr 원문정보 자동 수집 시스템 · 아키텍처</span><span>·</span><a href="index.html">쇼케이스</a><a href="collector.html">수집기</a><a href="mcp.html">MCP</a><span style="margin-left:auto">2026-12-04</span></div></footer>
+</body>
+</html>

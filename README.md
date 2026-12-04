@@ -1,99 +1,109 @@
-# 정보공개포털(open.go.kr) 문서 수집 시스템
+# open.go.kr 원문정보 자동 수집 시스템
 
-정보공개포털의 사전정보공표 문서를 자동으로 수집하고, MCP 서버를 통해 AI 에이전트에서 검색/조회할 수 있으며, Next.js 대시보드로 시각화하는 시스템입니다.
+정보공개포털(open.go.kr)의 **사전정보공표 원문정보**를 자동으로 수집·구조화·적재하고, 웹 대시보드와 MCP 서버 양쪽에서 검색할 수 있게 만든 시스템입니다.
 
-## 아키텍처
+Python 수집기(단일 파일 CLI) · Node 고속 수집기(병렬·연월 분할) · Supabase(Postgres) · MCP 서버(TypeScript, stdio) · Next.js 대시보드로 구성됩니다.
+
+| 구분 | 주소 |
+|---|---|
+| 🖥 **웹 대시보드 (Vercel)** | <https://open-go-kr-archive.vercel.app> |
+| 📚 **문서·쇼케이스 (GitHub Pages)** | <https://changgi.github.io/open-go-kr-archive/> |
+| 🧭 아키텍처 | [docs/architecture.html](docs/architecture.html) |
+| ⚙️ 수집기 | [docs/collector.html](docs/collector.html) |
+| 🔌 MCP 서버 | [docs/mcp.html](docs/mcp.html) |
+
+> 쇼케이스 페이지에는 **인터랙티브 아키텍처**(노드 6계층)와 **원문정보 검색 흐름 시뮬레이터**(목록 조회 → 상세 파싱 → 공개 판정 → 3단계 다운로드 → 적재·MCP 질의)가 있습니다.
+
+---
+
+## 무엇을 하는가
+
+원문정보는 검색 화면에서 한 건씩 열람하도록 만들어져 있습니다. 이 시스템은 그 화면 뒤의 세 가지 표면을 따라가며 데이터를 남깁니다.
+
+1. **목록 조회 API** — 검색 조건(키워드·기간·기관·공개구분)으로 페이지를 순회하며 문서 목록 수집
+2. **상세 HTML** — 페이지 안의 `var result = {…}` JSON 블록에서 12개 메타데이터 필드와 첨부파일 목록 추출
+3. **파일 3단계 API** — `wonmunFileRequest → wonmunFileFilter → wonmunFileDownload`를 거쳐 공개된 파일만 다운로드
+
+수집 결과는 문서별 `metadata.md` + 원문 파일 + `collection_log.csv`로 남고, Supabase가 설정되어 있으면 `documents`·`files`·`collection_runs` 테이블에도 적재됩니다.
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│  open.go.kr │────▶│   Collector   │────▶│  Supabase   │
-│   (API)     │     │  (Python)     │     │  (Postgres) │
-└─────────────┘     └──────────────┘     └──────┬──────┘
-                                                 │
-                          ┌──────────────────────┼──────────────────────┐
-                          │                      │                      │
-                    ┌─────▼─────┐         ┌──────▼──────┐       ┌──────▼──────┐
-                    │ MCP Server│         │ Next.js Web │       │ GitHub      │
-                    │ (TypeScript)        │ Dashboard   │       │ Actions     │
-                    └───────────┘         └─────────────┘       │ (Cron)      │
-                                                                └─────────────┘
+┌──────────────┐   ┌───────────────┐   ┌──────────────┐
+│ open.go.kr   │──▶│   Collector   │──▶│  Supabase    │
+│ 목록·상세·파일│   │ Python / Node │   │  (Postgres)  │
+└──────────────┘   └───────────────┘   └──────┬───────┘
+                                              │
+                    ┌─────────────────────────┼─────────────────────────┐
+                    │                         │                         │
+              ┌─────▼─────┐            ┌──────▼──────┐          ┌───────▼──────┐
+              │ MCP Server│            │ Next.js Web │          │ GitHub       │
+              │ (stdio)   │            │ Dashboard   │          │ Actions(cron)│
+              └───────────┘            └─────────────┘          └──────────────┘
 ```
+
+---
 
 ## 프로젝트 구조
 
 ```
-project_open/
-├── collector/                  # Python 수집기
-│   ├── open_go_kr_collector.py
-│   └── requirements.txt
-├── mcp-server/                 # MCP 서버 (TypeScript)
-│   ├── src/
-│   │   ├── index.ts
-│   │   ├── tools/              # search, detail, collect, stats
-│   │   ├── resources/          # recent, stats
-│   │   └── lib/supabase.ts
-│   ├── package.json
-│   └── tsconfig.json
-├── web/                        # Next.js 대시보드
-├── supabase/
-│   └── migrations/
-│       └── 001_initial_schema.sql
-├── .github/workflows/
-│   └── collect.yml             # 6시간 주기 수집
-├── vercel.json
-└── README.md
+open-go-kr-archive/
+├── collector/                 # 수집기
+│   ├── open_go_kr_collector.py    # Python 정밀 수집기 (목록→상세→파일→로그/ZIP/재개)
+│   ├── supabase_sync.py           # Supabase 동기화 (documents/files/collection_runs)
+│   ├── browser_collect.mjs        # 브라우저 세션(CDP) 기반 목록 수집
+│   ├── turbo_collect.mjs          # 고속 수집
+│   ├── parallel_collect.mjs       # 워커 병렬 상세·파일 수집
+│   ├── year_range_collect.mjs     # 연 단위 전수 수집 (상태 파일로 재개)
+│   ├── detail_collect.mjs         # 파일 텍스트 추출 + AI 요약·분류
+│   ├── file_parser.mjs            # PDF·HWP·HWPX·DOCX·XLSX 텍스트 추출
+│   ├── local_db.mjs               # SQLite(WAL) 로컬 적재
+│   ├── migrate_to_shards.mjs      # 100건 단위 샤드 폴더로 이동
+│   └── status.mjs                 # 수집 진행 현황
+├── mcp-server/                # MCP 서버 (TypeScript, stdio)
+│   ├── src/index.ts
+│   ├── src/tools/             # search · detail · collect · stats
+│   ├── src/resources/         # recent · stats
+│   └── test-mcp.mjs
+├── web/                       # Next.js 대시보드 (App Router)
+│   ├── app/                   # 대시보드 · 문서 목록/상세 · 통계 · API
+│   ├── components/
+│   └── lib/supabase/
+├── supabase/migrations/       # 스키마 (001 초기, 002 파일 상세)
+├── docs/                      # GitHub Pages 쇼케이스 + 문서
+└── .github/workflows/         # collect.yml(6시간 수집) · deploy-prebuilt.yml(Vercel 배포)
 ```
 
-## 설치 및 설정
+---
 
-### 1. 환경변수
+## 빠른 시작
 
-`.env` 파일을 프로젝트 루트 및 `mcp-server/`에 생성:
-
-```env
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_KEY=your-service-role-key
-```
-
-### 2. Supabase 데이터베이스
-
-Supabase 프로젝트를 생성하고 `supabase/migrations/001_initial_schema.sql`을 실행합니다.
-
-### 3. Python 수집기
+### 1. 수집기 (Supabase 없이 바로)
 
 ```bash
 cd collector
 pip install -r requirements.txt
-python open_go_kr_collector.py -k "검색어" -n 50
+
+# 최근 30일, 5건 수집 (메타데이터 + 파일)
+python open_go_kr_collector.py -n 5
+
+# 키워드 + 기관코드 + ZIP
+python open_go_kr_collector.py -k "운영계획" --instt-cd 7010000 -n 50 --zip
+
+# 메타데이터만
+python open_go_kr_collector.py -n 200 --skip-files
 ```
 
-### 4. MCP 서버
+결과: `./open_go_kr_docs/{순번}_{제목}/metadata.md`, `본문_*.pdf`, `collection_log.csv`
 
-```bash
-cd mcp-server
-npm install
-npm run build
-npm start
+### 2. Supabase 적재
+
+`supabase/migrations/001_initial_schema.sql`, `002_file_details.sql`을 실행한 뒤 환경변수를 넣으면 수집기가 같은 실행을 테이블에도 기록합니다.
+
+```env
+SUPABASE_URL=https://<project>.supabase.co
+SUPABASE_SERVICE_KEY=<service-role-key>
 ```
 
-Claude Desktop 설정 (`claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "open-go-kr": {
-      "command": "node",
-      "args": ["path/to/mcp-server/dist/index.js"],
-      "env": {
-        "SUPABASE_URL": "https://your-project.supabase.co",
-        "SUPABASE_SERVICE_KEY": "your-service-role-key"
-      }
-    }
-  }
-}
-```
-
-### 5. 웹 대시보드
+### 3. 웹 대시보드
 
 ```bash
 cd web
@@ -101,38 +111,117 @@ npm install
 npm run dev
 ```
 
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+### 4. MCP 서버
+
+```bash
+cd mcp-server
+npm install && npm run build
+```
+
+```json
+{
+  "mcpServers": {
+    "open-go-kr": {
+      "command": "node",
+      "args": ["/절대경로/open-go-kr-archive/mcp-server/dist/index.js"],
+      "env": {
+        "SUPABASE_URL": "https://<project>.supabase.co",
+        "SUPABASE_SERVICE_KEY": "<service-role-key>"
+      }
+    }
+  }
+}
+```
+
+---
+
 ## MCP 도구
 
 | 도구 | 설명 |
-|------|------|
-| `search_documents` | 키워드, 날짜, 기관, 공개구분으로 문서 검색 |
+|---|---|
+| `search_documents` | 키워드·날짜·기관·공개구분으로 문서 검색 (총 건수 포함) |
 | `get_document` | 원문등록번호로 문서 상세 + 첨부파일 조회 |
-| `collect_documents` | 수집기 실행 트리거 |
-| `get_collection_stats` | 수집 통계 (총 건수, 기관 top 10, 최근 이력) |
+| `get_collection_stats` | 총 문서·파일 수, 기관별 상위 10, 최근 실행 이력 |
+| `collect_documents` | 수집기 실행 트리거 (키워드·기간·건수) |
 
-## MCP 리소스
-
-| URI | 설명 |
-|-----|------|
+| 리소스 URI | 설명 |
+|---|---|
 | `documents://recent` | 최근 수집 문서 50건 |
 | `documents://stats` | 수집 통계 요약 |
+
+---
+
+## 공개 여부 판정
+
+파일 요청을 보내기 전에 아래 규칙으로 거릅니다(Python `can_download` / Node `canDownload` 동일).
+
+| 조건 | 결과 |
+|---|---|
+| `urtxtYn = N` (국장급 이상 전용) | 보류 |
+| `oppSeCd = 3` (비공개) | 보류 |
+| `oppSeCd = 5` 이고 열람제한일 > 오늘 | 보류 |
+| `oppSeCd = 1` (공개) | 수집 |
+| `oppSeCd = 2` 이고 `fileOppYn = Y` | 수집 |
+| 그 외 | 보류 |
+
+보류 건은 파일 요청 없이 `collection_log.csv`의 `비고`에 사유를 남깁니다.
+
+---
+
+## 데이터 모델
+
+| 테이블 | 설명 |
+|---|---|
+| `documents` | 원문등록번호(unique)·제목·문서번호·기관·부서·담당자·생산일자·보존기간·단위업무·공개구분·분류체계·수집시각 |
+| `files` | 문서별 본문/첨부 파일 — 파일 ID·이름·구분·크기·공개 여부·수신 여부·확장자·압축 내역 |
+| `collection_runs` | 실행 이력 — 검색 조건·기간·발견 건수·수집 건수·시작/종료 시각·상태 |
+
+읽기는 공개 정책(SELECT)만 열려 있고, 쓰기는 서비스 키를 가진 수집기·워크플로만 가능합니다.
+
+---
 
 ## 배포
 
 ### Vercel (웹 대시보드)
 
-1. Vercel에 프로젝트를 연결합니다.
-2. 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 설정합니다.
-3. `vercel.json`에 의해 `web/` 디렉토리가 빌드됩니다.
+- `https://open-go-kr-archive.vercel.app`
+- 빌드 CPU 과금을 피하기 위해 **GitHub Actions에서 `vercel build` → `vercel deploy --prebuilt`**로만 배포합니다(`.github/workflows/deploy-prebuilt.yml`).
+- 필요한 Repository secret: `VERCEL_TOKEN` (프로젝트 범위 토큰)
 
 ### GitHub Actions (자동 수집)
 
-1. GitHub 리포지토리 Settings > Secrets에 `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`를 추가합니다.
-2. 6시간마다 자동 수집이 실행됩니다.
-3. Actions 탭에서 수동 실행(workflow_dispatch)도 가능합니다.
+- `.github/workflows/collect.yml` — 6시간마다 최근 7일 구간 수집, 수동 실행(`workflow_dispatch`) 지원
+- 필요한 Repository secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`
 
-## 데이터베이스 테이블
+### GitHub Pages (문서·쇼케이스)
 
-- **documents** - 수집된 문서 메타데이터 (원문등록번호, 제목, 기관, 날짜 등)
-- **files** - 문서 첨부파일 정보
-- **collection_runs** - 수집 실행 이력 및 통계
+- `main` 브랜치 `/docs` 디렉터리를 그대로 게시합니다(빌드 없음).
+- <https://changgi.github.io/open-go-kr-archive/>
+
+---
+
+## 수집 원칙
+
+- **요청 간 딜레이 1초 이상** — 기본값 1.0초, 병렬 실행에서도 워커별 지연
+- **공개 문서만** — 비공개·열람제한·국장급 전용은 요청하지 않고 기록만
+- **실패는 격리** — HTTP 오류 3회 지수 백오프(2·4·8초) 후 해당 항목만 건너뜀
+- **재개 가능** — 처리된 폴더·행은 건너뛰고 이어서 수집
+- **이용조건 준수** — 수집물 재사용 시 공공데이터 이용조건(KOGL)과 출처 표기
+
+---
+
+## 문서
+
+- [docs/architecture.html](docs/architecture.html) — 6계층 구조, 데이터 흐름, 저장 전략, 배포 토폴로지
+- [docs/collector.html](docs/collector.html) — API 명세, 판정 매트릭스, 실행기별 옵션, 트러블슈팅
+- [docs/mcp.html](docs/mcp.html) — 도구·리소스 명세, 연결 방법, 보안
+- [docs/index.html](docs/index.html) — 쇼케이스(인터랙티브 아키텍처 · 검색 흐름 시뮬레이터)
+
+## 라이선스·출처
+
+수집 대상은 정보공개포털에 공개된 원문정보이며, 이 저장소의 코드는 자유롭게 참고·재사용할 수 있습니다. 수집물을 재배포할 때는 원문의 공공데이터 이용조건과 출처를 함께 표기하세요.
