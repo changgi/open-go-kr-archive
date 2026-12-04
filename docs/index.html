@@ -652,7 +652,7 @@
               <label class="vd-field"><span>생산기관</span><input id="vdOrg" type="text"></label>
               <label class="vd-field"><span>담당부서</span><input id="vdDept" type="text"></label>
               <label class="vd-field"><span>생산일자</span><input id="vdDate" type="date"></label>
-              <label class="vd-field"><span>열람제한일 (선택)</span><input id="vdLimit" type="date" disabled></label>
+              <label class="vd-field"><span>열람제한일 (선택)</span><input id="vdLimit" type="date" min="2000-01-01" max="2099-12-31" disabled></label>
               <label class="vd-field wide"><span>원문등록번호 (선택)</span><input id="vdReg" type="text" class="mono" placeholder="B10CB26…" maxlength="24"></label>
             </div>
             <div class="vd-field wide" style="margin-top:11px"><span>첨부 파일 · 접근 제한</span>
@@ -1333,7 +1333,8 @@
     "6":{law:"제9조 제1항 제6호", short:"제6호", text:"성명·주민등록번호 등 개인정보 — 사생활의 비밀·자유를 침해할 우려(공무원 성명·직위는 라목 제외)"},
     "7":{law:"제9조 제1항 제7호", short:"제7호", text:"법인·단체·개인의 경영상·영업상 비밀 — 정당한 이익을 현저히 해칠 우려"},
     "8":{law:"제9조 제1항 제8호", short:"제8호", text:"부동산 투기·매점매석 등으로 특정인에게 이익 또는 불이익을 줄 우려"},
-    none:{law:"제9조 제1항 각 호 해당 없음", short:"해당 없음", text:"공표를 목적으로 작성·취득한 정보(제6호 나목), 공무원의 성명·직위(라목)로 공개 대상"}
+    none:{law:"제9조 제1항 각 호 해당 없음", short:"해당 없음", text:"공표를 목적으로 작성·취득한 정보(제6호 나목), 공무원의 성명·직위(라목)로 공개 대상"},
+    unknown:{law:"근거 호 미지정(검토 필요)", short:"검토 필요", text:"공개구분상 비공개 요소가 있으나 근거 호가 지정되지 않았습니다. 문서 내용에 따라 제5호(내부검토)·제6호(개인정보)·제7호(경영·영업 비밀) 등을 지정하세요."}
   };
 
   var TYPE = {
@@ -1427,10 +1428,13 @@
   function basisOf(d){
     var t = TYPE[d.type] || TYPE.general;
     var keys = t.basis ? t.basis.slice() : [];
-    if(!t.basis){ keys = d.mask.length ? ["6"] : ["none"]; }
-    if((d.opp === "3" || d.opp === "5") && keys.indexOf("none") >= 0){ keys = ["5"]; }
-    if(d.mask.length && keys.indexOf("6") < 0 && keys.indexOf("none") < 0){ keys.push("6"); }
-    if(!keys.length){ keys = ["none"]; }
+    var nonPublic = d.opp !== "1" || d.urtxt === "N";
+    if(!keys.length){ keys = d.mask.length ? ["6"] : ["none"]; }
+    if(nonPublic && keys.length === 1 && keys[0] === "none"){
+      if(d.opp === "3" || d.opp === "5"){ keys = ["5"]; }
+      else { keys = d.mask.length ? ["6"] : ["unknown"]; }
+    }
+    if(d.mask.length && keys.indexOf("6") < 0 && keys.indexOf("5") < 0){ keys.push("6"); }
     return keys;
   }
 
@@ -1452,6 +1456,7 @@
     });
   }
   function syncLimit(){ $("vdLimit").disabled = $("vdOpp").value !== "5"; }
+  function validYmd(v){ return /^[12]\d{3}-\d{2}-\d{2}$/.test(v || "") ? v : ""; }
 
   function docFromForm(){
     var type = $("vdType").value || "general";
@@ -1465,7 +1470,7 @@
       reg:($("vdReg").value || "").trim(),
       opp:$("vdOpp").value,
       urtxt:$("vdUrtxt").checked ? "N" : "Y",
-      limit:$("vdOpp").value === "5" ? ($("vdLimit").value || "") : "",
+      limit:$("vdOpp").value === "5" ? validYmd($("vdLimit").value) : "",
       mask:checkedMasks(),
       files:[
         {nm:f.body.nm, se:"본문", size:f.body.size, oppYn:$("vdFileBody").checked ? "Y" : "N"},
@@ -1586,7 +1591,7 @@
           (d.dept ? ' · ' + esc(d.dept) : '') + ' · ' + esc(d.date || "—") + '</small></td>' +
         '<td>' + esc(OPP_NAME[d.opp] || d.opp) + ' <span class="mono" style="font-size:10px;color:var(--soft)">(' + esc(d.opp) + ')</span></td>' +
         '<td><span class="badge ' + badgeCls(s.cls) + '">' + esc(s.verdict) + '</span></td>' +
-        '<td style="font-size:11px">' + (basis === "해당 없음" ? "—" : "제9조 제1항 " + esc(basis)) + '</td>' +
+        '<td style="font-size:11px">' + (basis === "해당 없음" ? "—" : basis === "검토 필요" ? '<span style="color:#9a5b06">검토 필요</span>' : "제9조 제1항 " + esc(basis)) + '</td>' +
         '<td style="font-size:11px">' + (d.mask.length ? d.mask.length + '종' : '—') + '</td>' +
         '<td style="font-size:11px" title="수집 가능 파일">' + s.oks.length + '/' + d.files.length + ' 파일</td>';
       tr.addEventListener("click", function(){ editDoc(i); });
