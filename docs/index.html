@@ -668,6 +668,38 @@
   .op-page .ob-sub{font-size:10px;color:var(--muted);margin:2px 0 0}
   .ob-mnote{display:none;padding:0 13px 12px;font-size:10px;color:var(--soft);line-height:1.6}
 
+  /* ───── 행정심판 청구서 · 90일 D-day ───── */
+  .ad-calc{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff,#f8fafc);box-shadow:var(--shadow);padding:15px 17px 14px;margin:0 0 18px}
+  .ad-calc-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-bottom:11px}
+  .ad-calc-h b{font-size:13.5px;color:var(--ink);letter-spacing:-.01em}
+  .ad-calc-h span{font-size:11px;color:var(--muted);line-height:1.5}
+  .ad-calc-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px}
+  .ad-calc-in .vd-field > span em{font-style:normal;font-weight:400;color:var(--soft);font-size:9.5px;margin-left:3px}
+  .ad-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+  .ad-day{border:1px solid var(--line-2);border-radius:12px;background:#fff;padding:9px 11px;min-width:0;display:grid;align-content:start}
+  .ad-day .k{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:-.01em;line-height:1.35}
+  .ad-day .k i{font-style:normal;font-size:11px}
+  .ad-day .src{display:block;font-size:10px;color:var(--soft);margin-top:3px;line-height:1.45}
+  .ad-day .dl{display:block;font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--ink);margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .ad-day .dd{display:inline-flex;align-items:center;justify-self:start;gap:4px;margin-top:5px;border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;font-size:10.5px;font-family:var(--mono);color:var(--soft);background:var(--surf);white-space:nowrap}
+  .ad-day.ok{border-color:#b6e6db;background:var(--teal-t)}
+  .ad-day.ok .dl{color:#0a6a5c}.ad-day.ok .dd{border-color:#b6e6db;color:#0a6a5c;background:#fff}
+  .ad-day.warn{border-color:#f0dcb8;background:var(--amber-t)}
+  .ad-day.warn .dl{color:#8a5a08}.ad-day.warn .dd{border-color:#f0dcb8;color:#8a5a08;background:#fff}
+  .ad-day.over{border-color:#f6cdc7;background:var(--red-t)}
+  .ad-day.over .dl{color:var(--red)}.ad-day.over .dd{border-color:#f6cdc7;color:var(--red);background:#fff}
+  .ad-day.empty{background:var(--surf)}
+  .ad-day.empty .dl{color:#98a3b0;font-size:12px;font-weight:600}
+  .ad-day.done{border-color:var(--line-2);background:var(--surf)}
+  .ad-day.done .dl{color:var(--muted);font-weight:600}
+  .ad-day.done .dd{border-color:var(--line-2);color:var(--soft);background:#fff}
+  .ad-calc .ad-nearest{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--line-2);border-radius:9px;background:#fff;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .ad-calc .ad-nearest b{color:var(--ink-3)}
+  .ad-calc .ad-calc-note{margin:9px 0 0;font-size:10px;color:var(--soft);line-height:1.68}
+  .ad-calc .ad-calc-note b{color:var(--ink-3);font-weight:600}
+  .op-page .ad-kinds{margin:-2px 0 10px;text-align:center;font-size:10px;color:var(--muted);letter-spacing:.03em}
+  .op-page .ad-t th,.op-page .ad-t td{font-size:9.6px}
+
   /* 반응형은 위 기본 규칙 뒤에 두어야 이깁니다 */
   @media (max-width:1000px){ .vd-op{grid-template-columns:minmax(0,1fr)} }
   @media (max-width:860px){
@@ -713,6 +745,17 @@
     #obPreview .op-t:not(.ob-t){table-layout:auto}
     #obPreview .op-t:not(.ob-t) th{width:auto!important}
     #obPreview .op-t:not(.ob-t) th:first-child{width:32%!important}
+    .ad-calc{padding:13px 14px 12px}
+    .ad-calc-in{grid-template-columns:minmax(0,1fr)}
+    .ad-days{grid-template-columns:minmax(0,1fr)}
+    #vdTabAdmin{grid-column:1/-1}
+    #adPreview table{min-width:0;font-size:9px}
+    #adPreview th,#adPreview td{padding:2px 4px}
+    #adPreview .op-tscroll{overflow-x:visible;margin:4px 0 8px}
+    #adPreview h1{font-size:16px;letter-spacing:.04em}
+    #adPreview .ad-kinds{font-size:9px;letter-spacing:0}
+    #adPreview .ad-t th:nth-child(2),#adPreview .ad-t td:nth-child(2),
+    #adPreview .ad-t th:nth-child(5),#adPreview .ad-t td:nth-child(5){display:none}
     .ob-mnote{display:block}
     .ob-list{max-height:none}
     .ob-head .vd-ghost{margin-left:0;width:100%;justify-content:center}
@@ -756,6 +799,9 @@
     .vd-checks input{left:0;width:44px;height:44px}
     .vd-checks label::before{left:11px;width:19px;height:19px}
     .vd-checks label:has(input:checked)::after{left:18px}
+    .ob-item{grid-template-columns:44px minmax(0,1fr);gap:6px}
+    .ob-item input{width:44px;height:44px;margin:-6px 0 0}
+    .ob-item .t{min-height:20px}
   }
   @media (max-width:800px){ .foot-base{grid-template-columns:minmax(0,1fr)} }
 
@@ -929,8 +975,8 @@
     <div class="sec-head">
       <div>
                 <p class="sec-no">04 / 공개여부 판정</p>
-        <h2>⚖️ 공개여부 판정 · 분포 요약 · 검토의견서 · 청구서 · 이의신청서</h2>
-        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>로 한눈에 보여 준 뒤 <b>정보공개 검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>정보공개 이의신청서(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <h2>⚖️ 공개여부 판정 · 분포 요약 · 검토의견서 · 청구서 · 이의신청서 · 행정심판 청구서</h2>
+        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 처분 통지일로 <b>90일 불변기간 D-day</b>를 이의신청 30일과 나란히 계산하는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
       </div>
       <div class="flowbar">
         <span class="hint">판정 기준일 <b class="mono" id="vdToday">—</b> · 작성 <b class="mono" id="vdKst">—</b><br>근거 「공공기관의 정보공개에 관한 법률」 제9조 제1항</span>
@@ -942,6 +988,7 @@
       <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> 정보공개 검토의견서<span class="sfx">(.doc)</span></button>
       <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> 정보공개 청구서<span class="sfx">(.doc)</span></button>
       <button class="vd-tab" id="vdTabObjection" type="button" role="tab" aria-selected="false" aria-controls="vdPaneObjection" data-pane="vdPaneObjection"><span class="n">04</span> 정보공개 이의신청서<span class="sfx">(.doc)</span></button>
+      <button class="vd-tab" id="vdTabAdmin" type="button" role="tab" aria-selected="false" aria-controls="vdPaneAdjudication" data-pane="vdPaneAdjudication"><span class="n">05</span> 행정심판 청구서<span class="sfx">(.doc)</span> <span class="mono" id="vdTabDday" hidden></span></button>
     </div>
 
     <div class="vd-pane" id="vdPaneBatch" role="tabpanel" aria-labelledby="vdTabBatch">
@@ -1054,7 +1101,7 @@
       <div class="vd-batch-h">
         <span class="t">제9조 제1항 제1호~제8호 일괄 대조</span>
         <span class="vd-legend"><i class="apply"></i>해당 <i class="review"></i>검토 <i></i>해당 없음</span>
-        <div class="btns"><button class="vd-dl alt" id="vdOpinionGo" type="button">📄 검토의견서 작성</button><button class="vd-dl alt" id="vdObjectionGo" type="button">⚖️ 이의신청서 작성</button></div>
+        <div class="btns"><button class="vd-dl alt" id="vdOpinionGo" type="button">📄 검토의견서 작성</button><button class="vd-dl alt" id="vdObjectionGo" type="button">⚖️ 이의신청서 작성</button><button class="vd-dl alt" id="vdAdminGo" type="button">⏱ 행정심판 청구서</button></div>
       </div>
       <div class="tblwrap">
         <table class="table" id="vdMatrix">
@@ -1223,6 +1270,111 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="vd-pane" id="vdPaneAdjudication" role="tabpanel" aria-labelledby="vdTabAdmin" hidden>
+      <div class="ad-calc" id="adCalc" aria-label="90일 제척기간 D-day 계산기">
+        <div class="ad-calc-h">
+          <b>⏱ 90일 제척기간 D-day</b>
+          <span>처분 통지일을 넣으면 이의신청 30일과 행정심판 90일·180일 기한을 나란히 계산합니다.</span>
+        </div>
+        <div class="ad-calc-in">
+          <label class="vd-field"><span>처분(결정) 통지일</span><input id="adNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
+          <label class="vd-field"><span>처분일(결정일) <em>선택</em></span><input id="adDispose" type="date" min="2000-01-01" max="2099-12-31"></label>
+          <label class="vd-field"><span>이의신청 결정 통지일 <em>선택</em></span><input id="adObjNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
+        </div>
+        <div class="ad-days" id="adDays" aria-live="polite"></div>
+        <p class="ad-nearest" id="adNearest"></p>
+        <p class="ad-calc-note">초일을 산입하지 않고 계산했고(민법 제157조), 말일이 토·일이면 다음 평일로 만료 처리했습니다(민법 제161조). <b>공휴일은 반영하지 않았으니</b> 제출 전 관할 위원회에 확인하세요. 행정심판 90일·180일은 <b>불변기간</b>입니다(행정심판법 제27조 제4항). 정보공개법 제19조 제2항에 따라 이의신청을 거치지 않고 바로 청구할 수 있습니다.</p>
+      </div>
+
+      <div class="vd-op">
+        <div class="vd-panel">
+          <div class="vd-panel-h"><b>청구인 · 피청구인 · 처분 정보</b><span>ADMIN APPEAL</span></div>
+          <div class="vd-body">
+            <p class="vd-form-cap">「정보공개법」 <b>제19조</b>에 따라 비공개·부분공개 결정에 불복하여 「행정심판법」 <b>제28조</b>가 정한 기재사항을 담은 청구서를 만듭니다. 판정 목록의 <b>부분공개·비공개·열람제한 문서</b>를 고르면 처분 내용·청구취지·이유가 자동으로 채워집니다. <b>입력한 값은 페이지를 떠나면 사라지며 어디에도 전송·저장되지 않습니다.</b></p>
+            <div class="ob-head">
+              <span class="obj">심판청구 대상 <b id="adSelCount">0건</b> · 배치에서 고르기</span>
+              <button class="vd-ghost" id="adPickAll" type="button">비공개·부분공개 전체 선택</button>
+            </div>
+            <div class="ob-list" id="adPicks" role="group" aria-label="행정심판 청구 대상 문서 선택"></div>
+            <p class="rq-note" id="adPickNote"></p>
+            <div class="op-fields" id="adForm" autocomplete="off">
+              <label class="vd-field"><span>청구인 구분</span>
+                <select id="adKind">
+                  <option value="person" selected>개인</option>
+                  <option value="org">법인·단체</option>
+                </select>
+              </label>
+              <label class="vd-field"><span id="adNameLbl">성명</span><input id="adName" type="text" maxlength="40" placeholder="인쇄 후 직접 기재해도 됩니다"></label>
+              <label class="vd-field"><span id="adBirthLbl">생년월일</span><input id="adBirth" type="date" min="1900-01-01" max="2026-12-31"></label>
+              <label class="vd-field" id="adRepWrap" hidden><span>대표자 성명</span><input id="adRep" type="text" maxlength="40"></label>
+              <label class="vd-field wide"><span>주소</span><input id="adAddr" type="text" maxlength="120" placeholder="시·도, 시·군·구, 도로명, 상세주소"></label>
+              <label class="vd-field wide"><span>송달장소 (선택)</span><input id="adAddr2" type="text" maxlength="120" placeholder="주소와 다르게 송달받을 곳이 있으면 적습니다"></label>
+              <label class="vd-field"><span>연락처 (전화)</span><input id="adPhone" type="tel" maxlength="24" placeholder="010-0000-0000"></label>
+              <label class="vd-field"><span>전자우편</span><input id="adMail" type="email" maxlength="60" placeholder="name@example.com"></label>
+              <label class="vd-field"><span>대리인 (선택)</span><input id="adAgent" type="text" maxlength="40" placeholder="변호사·법무사 등"></label>
+              <label class="vd-field"><span>대리인 주소 (선택)</span><input id="adAgentAddr" type="text" maxlength="120"></label>
+              <div class="vd-field wide org-row">
+                <span class="org-lab">🏛️ 기관 유형 빠른 프리셋</span>
+                <div class="org-presets" id="adOrgPresets" role="group" aria-label="기관 유형 빠른 프리셋 — 행정심판 청구서"></div>
+                <span class="org-note" id="adOrgNote">중앙부처·교육청·지자체 예시로 기관명·담당부서·관할 위원회를 채웁니다. 실제 기관에 맞게 고쳐 쓰세요.</span>
+              </div>
+              <label class="vd-field"><span>피청구인 (처분을 한 행정청)</span><input id="adOrg" type="text" maxlength="60" placeholder="예: 서울특별시교육청"></label>
+              <label class="vd-field"><span>담당부서 (선택)</span><input id="adDept" type="text" maxlength="40" placeholder="예: 행정지원과"></label>
+              <label class="vd-field wide"><span>피청구인 소재지 (선택)</span><input id="adOrgAddr" type="text" maxlength="120" placeholder="시·도, 시·군·구, 도로명"></label>
+              <label class="vd-field wide"><span>관할 행정심판위원회</span><input id="adCourt" type="text" list="adCourtList" maxlength="60" placeholder="예: 중앙행정심판위원회(국민권익위원회)"></label>
+              <label class="vd-field"><span>심판의 종류</span>
+                <select id="adType">
+                  <option value="cancel" selected>취소심판</option>
+                  <option value="duty">의무이행심판</option>
+                  <option value="both">취소심판 + 의무이행심판</option>
+                </select>
+              </label>
+              <label class="vd-field"><span>처분 통지 문서번호 (선택)</span><input id="adNoticeNo" type="text" class="mono" maxlength="40"></label>
+              <label class="vd-field"><span>당초 정보공개 청구일 (선택)</span><input id="adReqDate" type="date" min="2000-01-01" max="2099-12-31"></label>
+              <label class="vd-field"><span>접수·청구번호 (선택)</span><input id="adReqNo" type="text" class="mono" maxlength="40"></label>
+              <label class="vd-field"><span>청구일</span><input id="adDate" type="date" min="2000-01-01" max="2099-12-31"></label>
+              <div class="vd-field wide">
+                <span>심판청구의 취지 <em style="font-style:normal;font-weight:400;color:var(--soft)">— 선택한 문서로 자동 작성</em></span>
+                <textarea id="adClaim" rows="5" maxlength="2000" placeholder="대상 문서를 고르면 취지가 자동으로 채워집니다."></textarea>
+              </div>
+              <div class="vd-field wide">
+                <span>심판청구의 이유 <em style="font-style:normal;font-weight:400;color:var(--soft)">— 처분 경위·근거 호 반박·기간 준수 자동 작성</em></span>
+                <textarea id="adReason" rows="13" maxlength="6000" placeholder="대상 문서를 고르면 이유가 자동으로 채워집니다. 자유롭게 고쳐 쓰세요."></textarea>
+              </div>
+              <label class="vd-field wide"><span>붙임 (선택)</span><input id="adAttach" type="text" maxlength="80" placeholder="예: 신분증 사본 1부"></label>
+              <label class="vd-field wide"><span>피청구인의 행정심판 고지</span>
+                <select id="adNoti">
+                  <option value="yes" selected>고지받았고 90일 청구기간이 적혀 있었음</option>
+                  <option value="no">고지받지 못했음</option>
+                  <option value="wrong">고지된 기간이 법정 기간과 달랐음</option>
+                </select>
+              </label>
+            </div>
+            <div class="vd-actions">
+              <button class="runbtn" id="adDoc" type="button">⚖️ 행정심판 청구서(.doc) 내려받기</button>
+              <button class="vd-ghost" id="adRewrite" type="button">↻ 취지·이유 자동 작성</button>
+              <button class="vd-ghost" id="adBack" type="button">← 배치로 돌아가기</button>
+              <span class="vd-msg" id="adMsg" aria-live="polite"></span>
+            </div>
+            <div class="op-check" id="adCheck"></div>
+          </div>
+        </div>
+        <div class="vd-panel">
+          <div class="vd-panel-h"><b>A4 미리보기</b><span>PREVIEW</span></div>
+          <div class="vd-body" style="padding:13px">
+            <div class="op-preview"><div class="op-page" id="adPreview"></div></div>
+            <p class="ob-mnote">좁은 화면에서는 읽기 쉽도록 미리보기 표의 생산기관·원문등록번호 열을 줄여 보여 줍니다. 내려받는 .doc에는 모두 들어갑니다.</p>
+          </div>
+        </div>
+      </div>
+      <datalist id="adCourtList">
+        <option value="중앙행정심판위원회(국민권익위원회)"></option>
+        <option value="서울특별시 행정심판위원회"></option>
+        <option value="경기도 행정심판위원회"></option>
+        <option value="서울특별시교육청 행정심판위원회"></option>
+      </datalist>
     </div>
   </div>
 </section>
@@ -2532,7 +2684,7 @@
 
   /* ── 탭 ── */
   function showPane(id){
-    ["vdPaneBatch","vdPaneOpinion","vdPaneRequest","vdPaneObjection"].forEach(function(pid){
+    ["vdPaneBatch","vdPaneOpinion","vdPaneRequest","vdPaneObjection","vdPaneAdjudication"].forEach(function(pid){
       var el = $(pid);
       if(el) el.hidden = pid !== id;
     });
@@ -2545,6 +2697,7 @@
     if(id === "vdPaneOpinion") renderOpinion();
     if(id === "vdPaneRequest") renderRequest();
     if(id === "vdPaneObjection"){ renderObPicks(); renderObjection(); }
+    if(id === "vdPaneAdjudication"){ renderAdPicks(); renderAdjudication(); }
   }
 
   /* ── 검토의견서(.doc) ── */
@@ -3152,7 +3305,8 @@
         L.push("      · " + (LAW[k] ? LAW[k].short : k) + ": " + (HO_OBJ[k] || HO_OBJ.none));
       });
       if(d.mask && d.mask.length){
-        L.push("      · 마스킹된 " + d.mask.map(function(m){ return MASK_LABEL[m] || m; }).join("·") + "은 개인 식별 부분만 가리고 나머지 본문은 공개할 수 있습니다(제14조).");
+        var obmk = d.mask.map(function(m){ return MASK_LABEL[m] || m; }).join("·");
+        L.push("      · 마스킹된 " + obmk + adJosa(obmk) + " 개인 식별 부분만 가리고 나머지 본문은 공개할 수 있습니다(제14조).");
       }
       if(d.opp === "5"){
         L.push("      · 열람제한" + (d.limit ? "일(" + d.limit + ")" : "") + "이 지나면 공개 대상이 되므로, 기간이 지난 부분은 즉시 공개하고 남은 제한 사유가 있으면 다시 밝혀 주시기 바랍니다.");
@@ -3312,7 +3466,7 @@
       '· 결정 — 기관은 이의신청을 받은 날부터 7일 이내에 결정하고 결과를 문서로 통지합니다. 부득이한 경우 그 기간이 끝나는 날의 다음 날부터 7일 범위에서 연장할 수 있습니다(제18조 제3항).<br>' +
       '· 심의 — 국가기관등은 이의신청이 있으면 정보공개심의회를 열어야 합니다. 다만 심의를 이미 거친 사안·단순·반복 청구·법령상 비밀 정보는 열지 않을 수 있고, 그 사유를 문서로 통지합니다(제18조 제2항).<br>' +
       '· 각하·기각 — 이의신청을 각하하거나 기각하면 행정심판 또는 행정소송을 제기할 수 있다는 사실을 결과 통지와 함께 알려야 합니다(제18조 제4항).<br>' +
-      '· 행정심판 — 이의신청을 거치지 않고 바로 청구할 수 있고, 처분이 있음을 안 날부터 90일 이내에 제기합니다(제19조, 「행정기본법」 제36조 제4항).</div>');
+      '· 행정심판 — 이의신청을 거치지 않고 바로 청구할 수 있고, 처분이 있음을 안 날부터 90일(처분일부터 180일) 이내에 제기합니다(제19조, 「행정심판법」 제27조).</div>');
     H.push('<p class="foot">근거 「공공기관의 정보공개에 관한 법률」(법률 제19408호, 시행 2023. 11. 17.) · 서식 참고 「같은 법 시행규칙」 별지 제9호서식 · 신청일 ' + esc(o.date) + ' · open-go-kr-archive</p>');
     return H.join("\n");
   }
@@ -3476,6 +3630,586 @@
   }
   function obMsgClear(){ obMsg("", false); }
 
+  /* ── 행정심판 청구서(.doc) · 90일 D-day ── */
+  var AD_BLANK = "(직접 기재)";
+  var adPick = [];
+  var adReasonDirty = false, adClaimDirty = false;
+  var adSeeded = false;
+  var adCourtAuto = false;
+
+  var AD_COURT_BY_ORG = {
+    "행정안전부":"중앙행정심판위원회(국민권익위원회)",
+    "국가기록원":"중앙행정심판위원회(국민권익위원회)",
+    "서울특별시교육청":"중앙행정심판위원회(국민권익위원회)",
+    "경기도교육청":"중앙행정심판위원회(국민권익위원회)",
+    "경기도 성남시":"경기도 행정심판위원회",
+    "서울특별시":"중앙행정심판위원회(국민권익위원회)"
+  };
+
+  var AD_NOTI = {
+    yes:"비공개·부분공개 결정 통지서에 행정심판을 청구할 수 있다는 사실과 90일의 청구기간이 적혀 있었음.",
+    no:"행정심판을 청구할 수 있다는 사실이나 청구기간을 고지받지 못하였음(행정심판법 제27조 제6항).",
+    wrong:"고지받은 청구기간이 법정 기간(90일)과 다르게 적혀 있었음(행정심판법 제27조 제5항)."
+  };
+
+  var AD_TYPE = {
+    cancel:{label:"취소심판", short:"취소심판 청구"},
+    duty:{label:"의무이행심판", short:"의무이행심판 청구"},
+    both:{label:"취소심판·의무이행심판", short:"취소·의무이행심판 청구"}
+  };
+
+  function adJosa(v){
+    var s = String(v || "");
+    var c = s.charCodeAt(s.length - 1);
+    if(c < 0xAC00 || c > 0xD7A3) return "은";
+    return ((c - 0xAC00) % 28) ? "은" : "는";
+  }
+
+  function adPad(v){ return validYmd(v || ""); }
+
+  function adAddDays(v, n){
+    var d = new Date(v + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  }
+
+  function adNextWeekday(v){
+    var d = new Date(v + "T00:00:00");
+    while(d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    return ymd(d);
+  }
+
+  function adDeadline(v, n){
+    var s = adPad(v);
+    return s ? adNextWeekday(adAddDays(s, n)) : "";
+  }
+
+  function adLeft(dl){
+    if(!dl) return null;
+    return Math.round((new Date(dl + "T00:00:00") - new Date(TODAY + "T00:00:00")) / 86400000);
+  }
+
+  function adTail(l){
+    if(l === null || l === undefined) return "";
+    return l < 0 ? "D+" + Math.abs(l) + " 경과" : (l === 0 ? "오늘 마감" : "D-" + l + " 남음");
+  }
+
+  function adDayCard(o){
+    if(!o.dl){
+      return '<div class="ad-day empty"><span class="k"><i aria-hidden="true">' + o.icon + '</i>' + esc(o.label) + '</span>' +
+        '<span class="src">' + esc(o.src) + '</span><span class="dl">—</span><span class="dd">날짜 입력 대기</span></div>';
+    }
+    var cls = o.days < 0 ? "over" : (o.days <= 7 ? "warn" : "ok");
+    if(o.done) cls = "done";
+    return '<div class="ad-day ' + cls + '"><span class="k"><i aria-hidden="true">' + o.icon + '</i>' + esc(o.label) + '</span>' +
+      '<span class="src">' + esc(o.src) + '</span><span class="dl">' + esc(o.dl) + '</span>' +
+      '<span class="dd">' + esc(o.done ? "이미 거침" : adTail(o.days)) + '</span>' +
+      (o.extra ? '<span class="src">' + esc(o.extra) + '</span>' : '') + '</div>';
+  }
+
+  function renderAdDays(){
+    var host = $("adDays");
+    if(!host) return;
+    var notice = $("adNotice") ? $("adNotice").value : "";
+    var dispose = $("adDispose") ? $("adDispose").value : "";
+    var objNotice = $("adObjNotice") ? $("adObjNotice").value : "";
+    var dOb = adDeadline(notice, 30);
+    var d90 = adDeadline(objNotice || notice, 90);
+    var d90raw = adDeadline(notice, 90);
+    var d180 = adDeadline(dispose || notice, 180);
+    var lOb = adLeft(dOb), l90 = adLeft(d90), l180 = adLeft(d180);
+
+    host.innerHTML = [
+      adDayCard({icon:"📝", label:"이의신청 30일", src:"결정 통지를 받은 날부터 · 정보공개법 제18조 ①", dl:dOb, days:lOb,
+        done:!!objNotice, extra:(objNotice ? "이미 이의신청 결정을 받음 — 남은 기한은 행정심판" : "")}),
+      adDayCard({icon:"⚖️", label:"행정심판 90일",
+        src:(objNotice ? "이의신청 결정 통지를 받은 날부터" : "처분이 있음을 안 날부터") + " · 행정심판법 제27조 ①",
+        dl:d90, days:l90,
+        extra:(objNotice && d90raw ? "원 처분 통지 기준 90일 " + d90raw + " (" + adTail(adLeft(d90raw)) + ")" : "")}),
+      adDayCard({icon:"🗓️", label:"행정심판 180일", src:"처분이 있었던 날부터 · 행정심판법 제27조 ③",
+        dl:d180, days:l180, extra:(dispose || !notice ? "" : "처분일 미입력 — 통지일을 기준으로 계산")})
+    ].join("");
+
+    var near = $("adNearest");
+    if(!near) return;
+    var all = [];
+    if(lOb !== null && !objNotice) all.push({k:"이의신청 30일", d:dOb, l:lOb});
+    if(l90 !== null) all.push({k:"행정심판 90일", d:d90, l:l90});
+    if(l180 !== null) all.push({k:"행정심판 180일", d:d180, l:l180});
+    if(!all.length){
+      near.innerHTML = "처분 통지일을 입력하면 <b>가장 급한 기한</b>과 남은 일수를 알려 드립니다.";
+    } else {
+      var live = all.filter(function(c){ return c.l >= 0; }).sort(function(a, b){ return a.l - b.l; });
+      if(live.length){
+        near.innerHTML = "가장 급한 기한은 <b>" + esc(live[0].k) + " · " + esc(live[0].d) + " (" + esc(adTail(live[0].l)) + ")</b>입니다. " +
+          "이의신청을 거치지 않고 바로 행정심판을 청구할 수 있으니(정보공개법 제19조 ②) 남은 기간이 급하면 바로 준비하세요.";
+      } else {
+        near.innerHTML = "표시된 기한이 모두 지났습니다. 천재지변 등 불가항력으로 기간에 청구하지 못했다면 그 사유가 소멸한 날부터 14일 이내에 청구할 수 있으니(행정심판법 제27조 ②), 제출 전 관할 위원회에 상담하세요.";
+      }
+    }
+
+    var badge = $("vdTabDday");
+    if(badge){
+      var best = all.filter(function(c){ return c.l >= 0; }).sort(function(a, b){ return a.l - b.l; })[0];
+      if(best){ badge.textContent = adTail(best.l).replace(" 남음", ""); badge.hidden = false; }
+      else { badge.textContent = ""; badge.hidden = true; }
+    }
+  }
+
+  function adCandidates(){
+    var out = [];
+    DOCS.forEach(function(d, i){ if(d.opp === "2" || d.opp === "3" || d.opp === "5") out.push(i); });
+    return out;
+  }
+
+  function adSelDocs(){
+    var out = [];
+    adPick.forEach(function(i){ if(DOCS[i]) out.push({i:i, d:DOCS[i]}); });
+    return out;
+  }
+
+  function adMix(sel){
+    var cnt = {2:0, 3:0, 5:0};
+    sel.forEach(function(x){ cnt[x.d.opp] = (cnt[x.d.opp] || 0) + 1; });
+    var mix = [];
+    if(cnt["2"]) mix.push("부분공개 " + cnt["2"] + "건");
+    if(cnt["3"]) mix.push("비공개 " + cnt["3"] + "건");
+    if(cnt["5"]) mix.push("열람제한 " + cnt["5"] + "건");
+    return mix.length ? mix.join("·") : "비공개";
+  }
+
+  function adDocTitle(o){
+    var sel = o.docs;
+    var t = sel.length ? "「" + (sel[0].d.title || "원문정보") + "」" + (sel.length > 1 ? " 외 " + (sel.length - 1) + "건" : "") : "(대상 문서)";
+    var ty = AD_TYPE[o.type] || AD_TYPE.cancel;
+    return t + " " + adMix(sel) + " 결정 " + ty.short;
+  }
+
+  function adClaimText(o){
+    var sel = o.docs;
+    var t = sel.length ? "「" + (sel[0].d.title || "원문정보") + "」" + (sel.length > 1 ? " 외 " + (sel.length - 1) + "건" : "") : "(대상 문서)";
+    var date = o.dispose || o.notice || "(처분일)";
+    var ty = AD_TYPE[o.type] || AD_TYPE.cancel;
+    var L = [];
+    var n = 0;
+    if(ty.label.indexOf("취소") >= 0){
+      L.push(++n + ". 피청구인이 " + date + " 청구인에게 한 " + t + "에 대한 " + adMix(sel) + " 결정" + (o.objNotice ? "(이의신청 기각 결정을 포함한다)" : "") + "을 취소한다.");
+    }
+    if(ty.label.indexOf("의무이행") >= 0 || ty.label.indexOf("취소") >= 0){
+      L.push(++n + ". 피청구인이 청구인에게 위 문서를 공개하는 결정을 하도록 한다.");
+    }
+    return L.join("\n");
+  }
+
+  function adReasonText(){
+    var sel = adSelDocs();
+    if(!sel.length) return "";
+    function v(id){ var el = $(id); return el ? String(el.value || "").trim() : ""; }
+    var reqDate = v("adReqDate") || "(청구일 미기재)";
+    var reqNo = v("adReqNo");
+    var notice = v("adNotice") || "(통지일 미기재)";
+    var noticeNo = v("adNoticeNo");
+    var objNotice = v("adObjNotice");
+    var dispose = v("adDispose");
+    var d90 = adDeadline(objNotice || v("adNotice"), 90);
+    var d90raw = adDeadline(v("adNotice"), 90);
+    var d180 = adDeadline(dispose || v("adNotice"), 180);
+    var L = [];
+
+    L.push("「공공기관의 정보공개에 관한 법률」 제19조 및 「행정심판법」 제27조에 따라 아래와 같이 행정심판을 청구합니다.");
+    L.push("");
+    L.push("1. 처분의 경위");
+    L.push("   가. 청구인은 " + reqDate + " 피청구인에게 「" + (sel[0].d.title || "원문정보") + "」" +
+      (sel.length > 1 ? " 외 " + (sel.length - 1) + "건" : "") + "의 공개를 청구하였습니다." +
+      (reqNo ? " (접수·청구번호 " + reqNo + ")" : ""));
+    L.push("   나. 피청구인은 " + notice + " 위 문서를 " + adMix(sel) + "으로 결정하여 통지하였습니다." +
+      (noticeNo ? " (통지 문서번호 " + noticeNo + ")" : ""));
+    L.push("   다. " + (objNotice
+      ? "청구인은 이 결정에 불복하여 이의신청을 하였고, " + objNotice + " 그 결과를 통지받았습니다. 청구인은 이의신청 결정을 포함하여 이 청구를 합니다."
+      : "청구인은 이 결정에 불복하여 「정보공개법」 제19조 제2항에 따라 이의신청을 거치지 아니하고 이 청구를 합니다."));
+    L.push("");
+    L.push("2. 처분의 위법·부당성");
+    sel.forEach(function(x, n){
+      var d = x.d;
+      var mark = ["가","나","다","라","마","바","사","아","자"][n] || String(n + 1);
+      L.push("   " + mark + ". 「" + (d.title || "문서명 미상") + "」 — " + (OPP_NAME[d.opp] || d.opp) + " 결정");
+      L.push("      · 비공개 사유로 제시된 근거: " + obHoText(d));
+      var b = basisKeys(d);
+      (b.kind === "none" ? ["none"] : b.keys).forEach(function(k){
+        L.push("      · " + (LAW[k] ? LAW[k].short : k) + ": " + (HO_OBJ[k] || HO_OBJ.none));
+      });
+      if(d.mask && d.mask.length){
+        var mk = d.mask.map(function(m){ return MASK_LABEL[m] || m; }).join("·");
+        L.push("      · " + mk + adJosa(mk) + " 개인 식별 부분만 가리고 나머지 본문은 공개할 수 있습니다(제14조).");
+      }
+      if(d.opp === "5"){
+        L.push("      · 열람제한" + (d.limit ? "일(" + d.limit + ")" : "") + "이 지나면 공개 대상이 되므로, 기간이 지난 부분은 즉시 공개하고 남은 제한 사유가 있으면 다시 밝혀 주시기 바랍니다.");
+      }
+      if(d.opp === "3"){
+        L.push("      · 전부 비공개로 결정된 문서이므로 제14조에 따라 공개 가능한 부분이 있는지 다시 검토하여 주시기 바랍니다.");
+      }
+    });
+    L.push("");
+    L.push("3. 청구기간의 준수");
+    L.push("   · 처분이 있음을 안 날(" + notice + ")부터 90일이 되는 " + (d90raw || "(기한 미계산)") + " 이전에, " +
+      "처분이 있었던 날부터 180일이 되는 " + (d180 || "(기한 미계산)") + " 이전에 이 청구서를 제출합니다(행정심판법 제27조 제1항·제3항).");
+    if(objNotice) L.push("   · 이의신청 결정을 통지받은 날(" + objNotice + ")부터 90일이 되는 " + (d90 || "(기한 미계산)") + "도 지나지 않았습니다.");
+    L.push("");
+    L.push("4. 결론");
+    L.push("   · 같은 법 제3조의 공개 원칙과 제9조 제2항(비공개의 필요성이 없어진 정보의 공개), 제14조(부분 공개)에 따라 원 처분을 취소하고 청구한 정보를 공개하는 결정을 하여 주시기 바랍니다.");
+    L.push("   · 비공개를 유지하려면 근거 호와 그 구체적 사유를 문서로 밝혀 주시기 바랍니다(제13조 제5항).");
+    return L.join("\n");
+  }
+
+  function adFromForm(){
+    function v(id){ var el = $(id); return el ? String(el.value || "").trim() : ""; }
+    var sel = adSelDocs();
+    var noti = v("adNoti") || "yes";
+    return {
+      kind:v("adKind") === "org" ? "org" : "person",
+      name:v("adName"), rep:v("adRep"), birth:v("adBirth"),
+      addr:v("adAddr"), addr2:v("adAddr2"), phone:v("adPhone"), mail:v("adMail"),
+      agent:v("adAgent"), agentAddr:v("adAgentAddr"),
+      org:v("adOrg"), dept:v("adDept"), orgAddr:v("adOrgAddr"), court:v("adCourt"),
+      dispose:v("adDispose"), notice:v("adNotice"), objNotice:v("adObjNotice"),
+      noticeNo:v("adNoticeNo"), reqDate:v("adReqDate"), reqNo:v("adReqNo"),
+      date:v("adDate") || TODAY, claim:v("adClaim"), reason:v("adReason"), attach:v("adAttach"),
+      noti:noti, notiText:AD_NOTI[noti] || AD_NOTI.yes,
+      type:(AD_TYPE[v("adType")] ? v("adType") : "cancel"),
+      typeLabel:(AD_TYPE[v("adType")] || AD_TYPE.cancel).label,
+      docs:sel, title:adDocTitle({docs:sel, type:(AD_TYPE[v("adType")] ? v("adType") : "cancel")})
+    };
+  }
+
+  function syncAdLabels(){
+    if(!$("adKind")) return;
+    var org = $("adKind").value === "org";
+    $("adNameLbl").textContent = org ? "명칭" : "성명";
+    $("adBirthLbl").textContent = org ? "설립일 (선택)" : "생년월일";
+    $("adRepWrap").hidden = !org;
+  }
+
+  function updateAdCount(){
+    if($("adSelCount")) $("adSelCount").textContent = adPick.length + "건";
+    var all = $("adPickAll");
+    if(all) all.disabled = !adCandidates().length;
+  }
+
+  function renderAdPicks(){
+    var host = $("adPicks");
+    if(!host) return;
+    var cand = adCandidates();
+    adPick = adPick.filter(function(i){ return cand.indexOf(i) >= 0; });
+    if(!adSeeded && cand.length){ adPick = [cand[0]]; adSeeded = true; }
+    if(!cand.length){
+      host.innerHTML = '<div class="ob-none">심판청구할 <b>비공개·부분공개·열람제한</b> 문서가 없습니다.<br>‘01 다건 일괄 판정’ 탭에서 공개구분을 바꾸면 여기에 나타납니다.</div>';
+    } else {
+      host.innerHTML = cand.map(function(i){
+        var d = DOCS[i];
+        var on = adPick.indexOf(i) >= 0;
+        return '<label class="ob-item' + (on ? " on" : "") + '">' +
+          '<input type="checkbox" value="' + i + '"' + (on ? " checked" : "") + '>' +
+          '<span><span class="t">' + esc(d.title || "(제목 없음)") + '</span>' +
+          '<span class="m"><em>' + esc(d.org || "—") + (d.dept ? " · " + esc(d.dept) : "") + '</em> · ' +
+          esc(OPP_NAME[d.opp] || d.opp) + ' · ' + esc(obHoText(d)) + '</span></span></label>';
+      }).join("");
+    }
+    updateAdCount();
+  }
+
+  function adSetClaim(t){ if($("adClaim")){ $("adClaim").value = t || ""; } adClaimDirty = false; }
+  function adSetReason(t){ if($("adReason")){ $("adReason").value = t || ""; } adReasonDirty = false; }
+
+  function adLines(t){
+    return String(t || "").split("\n").map(function(x){ return x ? esc(x) : "&nbsp;"; }).join("<br>");
+  }
+
+  function adEvidence(o){
+    var rows = [], n = 0;
+    rows.push([++n, "정보공개 결정 통지서 사본", "1부", o.noticeNo || (o.notice ? o.notice + " 통지" : "통지 문서번호 기재")]);
+    rows.push([++n, "정보공개 청구서 사본", "1부", (o.reqDate || "청구일 기재") + (o.reqNo ? " · " + o.reqNo : "")]);
+    if(o.objNotice) rows.push([++n, "이의신청 결정 통지서 사본", "1부", o.objNotice + " 통지"]);
+    rows.push([++n, "대상 문서 목록(별지)", "1부", o.docs.length + "건"]);
+    if(o.attach) rows.push([++n, o.attach, "1부", "청구인 제출"]);
+    return rows;
+  }
+
+  function adRows(o){
+    var sel = o.docs;
+    var H = [];
+    var d90 = adDeadline(o.objNotice || o.notice, 90);
+    var d180 = adDeadline(o.dispose || o.notice, 180);
+    var dispDate = o.dispose || o.notice || "(처분일)";
+
+    H.push('<p class="op-org">행정심판 청구서 · 청구일 ' + esc(o.date) + '</p>');
+    H.push('<div class="op-tscroll"><table class="op-head">' +
+      '<tr><th>접수번호</th><td class="rq-blank">위원회 기재</td><th>접수일</th><td class="rq-blank">위원회 기재</td></tr>' +
+      '<tr><th>관할 위원회</th><td colspan="3">' + esc(o.court || "(관할 행정심판위원회)") + '</td></tr>' +
+      '<tr><th>재결 기간</th><td colspan="3">청구서를 받은 날부터 60일 이내 · 부득이한 경우 위원장이 30일 연장 (행정심판법 제45조)</td></tr>' +
+      '</table></div>');
+    H.push('<h1>행정심판 청구서</h1>');
+    H.push('<p class="ad-kinds">' + esc(o.typeLabel || AD_TYPE.cancel.label) + ' · 정보공개법 제19조 · 행정심판법 제27조·제28조</p>');
+    H.push('<p class="rq-to"><b>수신</b>' + esc(o.court || "(관할 행정심판위원회)") + ' 귀중</p>');
+    H.push('<div class="rq-subj"><b>제목</b>' + esc(o.title) + '</div>');
+    H.push('<p>「공공기관의 정보공개에 관한 법률」 제19조 및 「행정심판법」 제27조에 따라 다음과 같이 행정심판을 청구합니다.</p>');
+
+    H.push('<h2>1. 청구인</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:18%">구분</th><td style="width:32%">' + esc(o.kind === "org" ? "법인·단체" : "개인") + '</td>' +
+      '<th style="width:18%">' + (o.kind === "org" ? "명칭" : "성명") + '</th><td>' + esc(o.name || AD_BLANK) + '</td></tr>' +
+      (o.kind === "org"
+        ? '<tr><th>대표자</th><td>' + esc(o.rep || AD_BLANK) + '</td><th>사업자등록번호</th><td>' + AD_BLANK + '</td></tr>'
+        : '') +
+      '<tr><th>' + (o.kind === "org" ? "설립일" : "생년월일") + '</th><td>' + esc(o.birth || AD_BLANK) + '</td>' +
+        '<th>연락처</th><td>' + esc(o.phone || AD_BLANK) + '</td></tr>' +
+      '<tr><th>주소</th><td colspan="3">' + esc(o.addr || AD_BLANK) + '</td></tr>' +
+      '<tr><th>송달장소</th><td colspan="3">' + esc(o.addr2 || "주소와 같음") + '</td></tr>' +
+      '<tr><th>전자우편</th><td>' + esc(o.mail || AD_BLANK) + '</td><th>대리인</th><td>' +
+        esc(o.agent ? (o.agent + (o.agentAddr ? " (" + o.agentAddr + ")" : "")) : "없음") + '</td></tr>' +
+      '</table></div>');
+
+    H.push('<h2>2. 피청구인</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:22%">기관명</th><td>' + esc(o.org || AD_BLANK) + '</td></tr>' +
+      '<tr><th>담당부서</th><td>' + esc(o.dept || "—") + '</td></tr>' +
+      '<tr><th>소재지</th><td>' + esc(o.orgAddr || "—") + '</td></tr>' +
+      '</table></div>');
+    H.push('<p class="note">피청구인은 처분을 한 행정청입니다(행정심판법 제17조 제1항). 비공개 결정을 한 공공기관의 장이 피청구인이 됩니다.</p>');
+
+    H.push('<h2>3. 심판청구의 대상이 되는 처분</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:24%">처분의 내용</th><td>' + esc(dispDate + "자 정보공개 " + adMix(sel) + " 결정") + (o.objNotice ? esc(" (이의신청 기각 결정 포함)") : "") + '</td></tr>' +
+      '<tr><th>처분일</th><td>' + esc(o.dispose || "(처분일 미기재)") + '</td></tr>' +
+      '<tr><th>처분이 있음을 안 날</th><td>' + esc(o.notice || "(통지일 미기재)") + (o.noticeNo ? ' <span class="m">' + esc(o.noticeNo) + '</span>' : '') + '</td></tr>' +
+      '<tr><th>당초 정보공개 청구</th><td>' + esc(o.reqDate || "(청구일 미기재)") + (o.reqNo ? ' <span class="m">' + esc(o.reqNo) + '</span>' : '') + '</td></tr>' +
+      '<tr><th>이의신청 경과</th><td>' + (o.objNotice ? "이의신청 후 " + esc(o.objNotice) + " 결정 통지" : "거치지 아니함 (정보공개법 제19조 제2항)") + '</td></tr>' +
+      '</table></div>');
+
+    if(sel.length){
+      H.push('<div class="op-tscroll"><table class="op-t ad-t">' +
+        '<thead><tr><th style="width:32%">문서명</th><th style="width:18%">생산기관</th><th style="width:10%">결정</th><th style="width:22%">비공개 사유</th><th style="width:18%">원문등록번호</th></tr></thead><tbody>' +
+        sel.map(function(x){
+          var d = x.d;
+          return '<tr><td>' + esc(d.title || "—") + '</td><td>' + esc(d.org || "—") + (d.dept ? '<br><span class="m">' + esc(d.dept) + '</span>' : '') + '</td>' +
+            '<td>' + esc(OPP_NAME[d.opp] || d.opp) + '</td><td>' + esc(obHoText(d)) + '</td>' +
+            '<td class="m">' + esc(d.reg || "—") + '</td></tr>';
+        }).join("") + '</tbody></table></div>');
+    }
+
+    H.push('<h2>4. 심판청구의 취지</h2>');
+    H.push('<p class="rq-body">' + adLines(o.claim || "(심판청구의 취지를 적으세요)") + '</p>');
+
+    H.push('<h2>5. 심판청구의 이유</h2>');
+    H.push('<p class="rq-body">' + adLines(o.reason || "(심판청구의 이유를 적으세요)") + '</p>');
+
+    H.push('<h2>6. 증거서류 및 첨부서류</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:8%">연번</th><th style="width:46%">서류</th><th style="width:12%">부수</th><th>비고</th></tr>' +
+      adEvidence(o).map(function(r){
+        return '<tr><td class="c">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="c">' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td></tr>';
+      }).join("") + '</table></div>');
+
+    H.push('<h2>7. 행정심판 고지의 유무 및 내용</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:24%">피청구인의 고지</th><td>' + esc(o.notiText) + '</td></tr></table></div>');
+
+    H.push('<p class="rq-body" style="margin-top:12px">「공공기관의 정보공개에 관한 법률」 제19조 및 「행정심판법」 제28조에 따라 위와 같이 행정심판 청구서를 제출합니다.</p>');
+    H.push('<div class="rq-sign"><span><b>청구일</b> ' + esc(o.date) + '</span>' +
+      '<span><b>청구인</b> ' + esc(o.name || AD_BLANK) + ' <em>(서명 또는 인)</em></span>' +
+      (o.kind === "org" ? '<span><b>대표자</b> ' + esc(o.rep || AD_BLANK) + ' <em>(서명 또는 인)</em></span>' : '') + '</div>');
+
+    H.push('<div class="rq-guide"><b>제출 안내</b><br>' +
+      '· 기한 — 처분이 있음을 안 날부터 90일, 처분이 있었던 날부터 180일 이내입니다(행정심판법 제27조 제1항·제3항). 이 건은 ' +
+      (d90 ? '90일 기한 ' + esc(d90) : '90일 기한 (통지일 입력 시 계산)') + ', ' + (d180 ? '180일 기한 ' + esc(d180) : '180일 기한 (처분일 입력 시 계산)') + '입니다.<br>' +
+      '· 제출 — 청구서를 피청구인 또는 관할 행정심판위원회에 제출하고, 피청구인의 수만큼 부본을 함께 냅니다(행정심판법 제23조 제1항). 온라인 행정심판(simpan.go.kr)으로도 낼 수 있습니다.<br>' +
+      '· 비용 — 청구 수수료는 없고, 청구인은 대리인을 선임할 수 있습니다(행정심판법 제18조).<br>' +
+      '· 진행 — 피청구인은 청구서를 받은 날부터 10일 이내에 답변서를 위원회에 냅니다(제24조). 위원회는 60일 이내에 재결하고 부득이하면 위원장이 30일 연장합니다(제45조).<br>' +
+      '· 불복 — 재결에 불복하면 재결서 정본을 받은 날부터 90일 이내에 행정소송을 제기할 수 있습니다(행정소송법 제20조, 정보공개법 제20조).</div>');
+    H.push('<p class="foot">근거 「공공기관의 정보공개에 관한 법률」(법률 제19408호, 시행 2023. 11. 17.) 제19조 · 「행정심판법」(법률 제19269호, 시행 2023. 3. 21.) 제27조·제28조 · 청구일 ' + esc(o.date) + ' · open-go-kr-archive</p>');
+    return H.join("\n");
+  }
+
+  function buildAdminDoc(o){
+    var H = [];
+    H.push('<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">');
+    H.push('<title>' + esc((o.date ? o.date + " " : "") + "행정심판 청구서") + '</title>');
+    H.push('<style>@page{size:A4;margin:20mm 18mm}' +
+      'body{font-family:"맑은 고딕","Malgun Gothic","돋움",Dotum,sans-serif;font-size:10.5pt;color:#111;line-height:1.66;margin:0;word-break:keep-all}' +
+      'h1{font-family:"바탕","Batang",serif;font-size:19pt;text-align:center;letter-spacing:.18em;margin:14px 0 6px;font-weight:700}' +
+      'h2{font-size:11pt;margin:14px 0 5px;padding-bottom:3px;border-bottom:1px solid #333}' +
+      'p{margin:4px 0;text-align:justify}' +
+      'table{border-collapse:collapse;width:100%;margin:5px 0 9px;font-size:9pt;table-layout:fixed}' +
+      'th,td{border:1px solid #777;padding:3px 6px;vertical-align:top;text-align:left;word-break:break-all}' +
+      'th{background:#eef2f7;font-weight:700}' +
+      '.op-head th{width:20%}.op-head td{width:30%}' +
+      '.op-org{font-size:9pt;color:#444;text-align:right;border-bottom:2px solid #222;padding-bottom:4px;margin-bottom:8px}' +
+      '.ad-kinds{text-align:center;font-size:9pt;color:#555;margin:0 0 10px;letter-spacing:.02em}' +
+      '.rq-to{margin:10px 0 0;font-size:10pt}' +
+      '.rq-to b,.rq-subj b{margin-right:7px}' +
+      '.rq-subj{margin:5px 0 8px;padding:5px 8px;border-top:1.5pt solid #333;border-bottom:1px solid #aaa;font-size:11pt}' +
+      '.rq-body{font-size:10.5pt;line-height:1.72}' +
+      '.rq-blank{color:#8a97a6}' +
+      '.rq-sign{margin-top:16px;text-align:right;font-size:10.5pt;line-height:1.85}' +
+      '.rq-sign span{display:block}' +
+      '.rq-sign em{font-style:normal;color:#555}' +
+      '.rq-guide{margin-top:16px;border:1px solid #9aa8b8;background:#f7f9fc;padding:8px 10px;font-size:8.6pt;line-height:1.6;color:#2b3846}' +
+      '.note{font-size:8.6pt;color:#555}' +
+      '.m{font-family:Consolas,"Courier New",monospace;font-size:8.2pt}' +
+      '.c{text-align:center}' +
+      '.ad-t th,.ad-t td{font-size:8.4pt}' +
+      '.ad-t thead{display:table-header-group}' +
+      'h2{page-break-after:avoid}' +
+      'tr{page-break-inside:avoid}' +
+      '.foot{margin-top:18px;border-top:1px solid #bbb;padding-top:6px;font-size:8pt;color:#555}' +
+      '.op-tscroll{overflow:visible}' +
+      '</style></head><body>');
+    H.push(adRows(o));
+    H.push('</body></html>');
+    return H.join("\n");
+  }
+
+  function adFileName(o){
+    return "open-go-kr_행정심판_청구서_" + String(o.date || TODAY).replace(/-/g, "") + ".doc";
+  }
+
+  function adSelfCheck(full, o){
+    var bad = (full.match(/\uFFFD/g) || []).length;
+    var d90 = adDeadline(o.objNotice || o.notice, 90);
+    var d180 = adDeadline(o.dispose || o.notice, 180);
+    var when = String(o.date || TODAY);
+    var in90 = !!d90 && when <= d90;
+    var in180 = !!d180 && when <= d180;
+    return [
+      {ok: full.charCodeAt(0) === 0xFEFF, t:"UTF-8 BOM(\\uFEFF) 머리말"},
+      {ok: /<meta charset="utf-8">/i.test(full), t:"charset=utf-8 선언"},
+      {ok: full.indexOf("@page{size:A4") >= 0, t:"A4 용지 @page 설정"},
+      {ok: bad === 0, t:"깨진 문자(U+FFFD) " + bad + "건"},
+      {ok: full.indexOf("제19조") >= 0 && full.indexOf("행정심판법") >= 0, t:"근거 조문 — 정보공개법 제19조 · 행정심판법"},
+      {ok: full.indexOf("제27조") >= 0 && full.indexOf("90일") >= 0, t:"청구기간 — 행정심판법 제27조 · 90일"},
+      {ok: full.indexOf("제28조") >= 0, t:"청구서 기재사항 — 행정심판법 제28조"},
+      {ok: o.docs.length > 0, t: o.docs.length ? "심판청구 대상 " + o.docs.length + "건" : "심판청구 대상 미선택"},
+      {ok: !!o.notice, t: o.notice ? "처분 통지일 " + o.notice : "처분 통지일 빈칸"},
+      {ok: !!o.court, t: o.court ? "관할 위원회 " + o.court : "관할 위원회 빈칸"},
+      {ok: in90, t: d90 ? (in90 ? "90일 기한 " + d90 + " 이내" : "90일 기한 경과 — " + d90) : "90일 기한 미계산"},
+      {ok: in180, t: d180 ? (in180 ? "180일 기한 " + d180 + " 이내" : "180일 기한 경과 — " + d180) : "180일 기한 미계산"},
+      {ok: (o.claim || "").indexOf("취소") >= 0 || (o.claim || "").indexOf("공개하는 결정") >= 0, t:"청구취지 — 처분의 취소·공개 결정"},
+      {ok: (o.reason || "").length >= 80, t: (o.reason || "").length >= 80 ? "청구이유 " + o.reason.length + "자" : "청구이유가 짧거나 비었습니다"},
+      {ok: full.indexOf("증거서류") >= 0, t:"증거서류·첨부서류 목록"},
+      {ok: full.indexOf("서명 또는 인") >= 0, t:"청구인 서명·날인란"},
+      {ok: !/undefined|NaN|\$\{/.test(full), t:"빈 값·템플릿 잔여 없음"}
+    ];
+  }
+
+  function renderAdjudication(){
+    if(!$("adPreview")) return;
+    var o = adFromForm();
+    $("adPreview").innerHTML = adRows(o);
+    renderAdDays();
+
+    var note = $("adPickNote");
+    if(note){
+      if(!adCandidates().length){
+        note.textContent = "판정 탭에서 비공개·부분공개 문서를 만들면 여기에서 골라 행정심판 청구서에 담을 수 있습니다.";
+      } else if(!o.docs.length){
+        note.textContent = "대상 문서를 하나 이상 고르세요.";
+      } else {
+        note.innerHTML = "선택 <b>" + o.docs.length + "건</b> — " + esc(adMix(o.docs)) + ". " +
+          ((adReasonDirty || adClaimDirty)
+            ? "취지·이유를 직접 고친 상태이므로 선택이 바뀌어도 덮어쓰지 않습니다 — ‘↻ 취지·이유 자동 작성’으로 다시 채울 수 있습니다."
+            : "처분 내용·취지·이유는 선택과 근거 호·통지일에 맞춰 자동으로 작성됩니다.");
+      }
+    }
+
+    var items = adSelfCheck("\uFEFF" + buildAdminDoc(o), o);
+    var bad = items.filter(function(x){ return !x.ok; }).length;
+    $("adCheck").innerHTML = '<p class="op-check-h">내보내기 사전 검증 — ' +
+      (bad ? '<b style="color:var(--red)">' + bad + '건 확인 필요</b>' : '<b style="color:var(--teal)">' + items.length + '/' + items.length + ' 통과</b>') + '</p>' +
+      items.map(function(x){
+        return '<div><span class="ck ' + (x.ok ? "ok" : "no") + '">' + (x.ok ? "✓" : "!") + '</span><span>' + esc(x.t) + '</span></div>';
+      }).join("");
+  }
+
+  function adOnInput(e){
+    var id = e.target && e.target.id;
+    if(id === "adNotice" || id === "adDispose" || id === "adObjNotice" || id === "adReqDate"){
+      if(!adReasonDirty) adSetReason(adReasonText());
+      if(!adClaimDirty) adSetClaim(adClaimText(adFromForm()));
+    }
+    if(id === "adClaim") adClaimDirty = true;
+    if(id === "adReason") adReasonDirty = true;
+    renderAdjudication();
+    adMsgClear();
+  }
+
+  function initAdjudication(){
+    if(!$("adPreview")) return;
+    $("adDate").value = TODAY;
+    initOrgPresets("adOrgPresets", "adOrg", "adDept", "adOrgNote", function(){
+      var org = $("adOrg") ? String($("adOrg").value || "").trim() : "";
+      var hint = AD_COURT_BY_ORG[org];
+      if(hint && $("adCourt") && (!adCourtAuto || !String($("adCourt").value || "").trim())){
+        $("adCourt").value = hint;
+        adCourtAuto = true;
+      }
+      renderAdjudication();
+    });
+    $("adCourt").addEventListener("input", function(){ adCourtAuto = false; });
+
+    $("adForm").addEventListener("input", adOnInput);
+    $("adCalc").addEventListener("input", adOnInput);
+    $("adKind").addEventListener("change", function(){ syncAdLabels(); renderAdjudication(); });
+    $("adNoti").addEventListener("change", function(){ renderAdjudication(); });
+    $("adType").addEventListener("change", function(){
+      adSetClaim(adClaimText(adFromForm()));
+      renderAdjudication();
+    });
+    $("adPicks").addEventListener("change", function(e){
+      var cb = e.target;
+      if(!cb || cb.type !== "checkbox") return;
+      var i = Number(cb.value);
+      if(cb.checked){ if(adPick.indexOf(i) < 0) adPick.push(i); }
+      else { adPick = adPick.filter(function(x){ return x !== i; }); }
+      renderAdPicks();
+      if(!adReasonDirty) adSetReason(adReasonText());
+      if(!adClaimDirty) adSetClaim(adClaimText(adFromForm()));
+      renderAdjudication();
+      adMsgClear();
+    });
+    $("adPickAll").addEventListener("click", function(){
+      adPick = adCandidates();
+      renderAdPicks();
+      adSetReason(adReasonText());
+      adSetClaim(adClaimText(adFromForm()));
+      renderAdjudication();
+      adMsg(adPick.length + "건을 심판청구 대상으로 잡았습니다.", true);
+    });
+    $("adRewrite").addEventListener("click", function(){
+      adSetReason(adReasonText());
+      adSetClaim(adClaimText(adFromForm()));
+      renderAdjudication();
+      adMsg("선택한 문서·근거 호·통지일로 취지와 이유를 다시 채웠습니다.", true);
+    });
+    $("adDoc").addEventListener("click", function(){
+      var o = adFromForm();
+      save(adFileName(o), "\uFEFF" + buildAdminDoc(o), "application/msword", $("adMsg"));
+      renderAdjudication();
+    });
+    $("adBack").addEventListener("click", function(){ showPane("vdPaneBatch"); });
+    syncAdLabels();
+    renderAdPicks();
+    adSetClaim(adClaimText(adFromForm()));
+    adSetReason(adReasonText());
+    renderAdjudication();
+  }
+
+  function adMsg(text, ok){
+    var el = $("adMsg");
+    if(!el) return;
+    el.textContent = text || "";
+    el.className = "vd-msg" + (ok ? " on" : "");
+  }
+  function adMsgClear(){ adMsg("", false); }
+
   /* ── 초기화 · 이벤트 ── */
   function init(){
     if(!$("vdTable")) return;
@@ -3589,6 +4323,7 @@
     });
     if($("vdOpinionGo")) $("vdOpinionGo").addEventListener("click", function(){ showPane("vdPaneOpinion"); });
     if($("vdObjectionGo")) $("vdObjectionGo").addEventListener("click", function(){ showPane("vdPaneObjection"); });
+    if($("vdAdminGo")) $("vdAdminGo").addEventListener("click", function(){ showPane("vdPaneAdjudication"); });
     if($("opBack")) $("opBack").addEventListener("click", function(){ showPane("vdPaneBatch"); });
     if($("vdDel")) $("vdDel").addEventListener("click", function(){
       if(editingIdx < 0){ msg("삭제할 행을 먼저 선택하세요.", false); return; }
@@ -3607,6 +4342,7 @@
     initOpinion();
     initRequest();
     initObjection();
+    initAdjudication();
   }
 
   if(document.readyState === "loading"){
