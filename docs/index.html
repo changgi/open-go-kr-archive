@@ -631,6 +631,10 @@
     .vd-rsn .r.none{grid-column:auto}
   }
   @media (max-width:560px){
+    .vd-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:0}
+    .vd-tab{justify-content:center;text-align:center;font-size:11.5px;padding:9px 5px;white-space:normal;line-height:1.32}
+    .vd-tab .n{display:none}
+    .vd-tab .sfx{display:none}
     .vd-bar{height:40px;margin:0 14px}
     .vd-dist-title{flex-wrap:wrap;gap:2px 8px}
     .vd-dist-title b{white-space:nowrap}
@@ -830,8 +834,8 @@
 
     <div class="vd-tabs" role="tablist" aria-label="공개여부 판정 도구">
       <button class="vd-tab on" id="vdTabBatch" type="button" role="tab" aria-selected="true" aria-controls="vdPaneBatch" data-pane="vdPaneBatch"><span class="n">01</span> 다건 일괄 판정 <span class="mono" id="vdTabCount">5건</span></button>
-      <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> 정보공개 검토의견서(.doc)</button>
-      <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> 정보공개 청구서(.doc)</button>
+      <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> 정보공개 검토의견서<span class="sfx">(.doc)</span></button>
+      <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> 정보공개 청구서<span class="sfx">(.doc)</span></button>
     </div>
 
     <div class="vd-pane" id="vdPaneBatch" role="tabpanel" aria-labelledby="vdTabBatch">
