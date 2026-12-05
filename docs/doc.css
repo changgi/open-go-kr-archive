@@ -1,6 +1,6 @@
 /* open-go-kr-archive · docs 공통 스타일 */
 :root{
-  --ink:#0a1622; --ink-2:#16283c; --body:#2c3a4b; --muted:#5c6b7d; --soft:#8895a5;
+  --ink:#0a1622; --ink-2:#16283c; --body:#2c3a4b; --muted:#5c6b7d; --soft:#5b6b7d;
   --line:#e3e8ef; --line-2:#cfd7e2; --paper:#fff; --surf:#f6f8fb; --surf-2:#eef2f8;
   --blue:#1f5fe0; --blue-d:#153fa6; --blue-t:#eaf1ff; --teal:#0d8070; --amber:#9a5b06; --red:#b42318;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -88,3 +88,30 @@ footer .foot{max-width:1120px;margin:0 auto;padding:0 28px;display:flex;flex-wra
 footer a{color:var(--muted);border:0}
 footer a:hover{color:var(--blue-d)}
 
+
+/* ───────── Design 17 · A+ 접근성 패스 (문서 공통) ───────── */
+a, button{transition:color .15s ease, background-color .15s ease, border-color .15s ease}
+article p, article li, .lead, .note, .card p, .flow-row span{font-size:15px;line-height:1.76}
+table{font-size:14px}
+th{font-size:11px}
+td.mono, th.mono{font-size:12px}
+.card .k, .hero .meta span, .toc p{font-size:11px}
+footer .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;align-items:start}
+footer .fcol{display:grid;gap:6px;align-content:start}
+footer .fcol b{color:var(--ink);font-size:12.5px;font-weight:600}
+footer .fcol span{font-size:12px;color:#4a5a6d;line-height:1.7}
+footer .fcol a{font-size:12px;color:var(--blue-d);display:inline-flex;align-items:center}
+footer .fcol a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+footer .fcol .mono{font-family:var(--mono);color:#3f4f61}
+@media (max-width:760px){
+  footer .foot{grid-template-columns:minmax(0,1fr)}
+  footer a{min-height:44px;max-width:none}
+  .top nav a, .toc a, .brand{min-height:44px;display:inline-flex;align-items:center}
+  .note a{display:inline-flex;align-items:center;min-height:44px}
+  .toc a{display:flex}
+  a.btn, button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
