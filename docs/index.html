@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
-<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·CSV 내보내기.">
+<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기.">
 <link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
 <meta property="og:title" content="open.go.kr 원문정보 자동 수집 시스템">
 <meta property="og:description" content="수집기 · Supabase · MCP 서버 · Next.js 대시보드 — 인터랙티브 아키텍처와 검색 흐름 쇼케이스">
@@ -697,6 +697,63 @@
   .ad-calc .ad-nearest b{color:var(--ink-3)}
   .ad-calc .ad-calc-note{margin:9px 0 0;font-size:10px;color:var(--soft);line-height:1.68}
   .ad-calc .ad-calc-note b{color:var(--ink-3);font-weight:600}
+  /* .ics 캘린더 내려받기 · 4개 기한 */
+  .ad-calc-h .ad-ics{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);border-radius:9px;
+    background:#fff;color:var(--ink-2);font-size:11.5px;font-weight:700;padding:7px 11px;letter-spacing:-.01em;white-space:nowrap;
+    transition:border-color .18s,color .18s,background .18s}
+  .ad-calc-h .ad-ics:hover{border-color:var(--blue);color:var(--blue-d);background:var(--blue-t)}
+  .ad-calc-h .ad-ics:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .ad-calc-in{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ad-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media (max-width:1040px){
+    .ad-calc-in{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ad-days{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+  /* ───── 기관별 공개구분 비교 ───── */
+  .vd-org{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+  .vd-org-top{display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center;padding:15px 18px 12px}
+  .vd-org-tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .vd-org-tools select{font:inherit;font-size:11.5px;color:var(--ink-2);border:1px solid var(--line-2);border-radius:8px;
+    background:#fff;padding:6px 8px;max-width:190px;min-width:0}
+  .vd-org-tools select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t2)}
+  .vd-org .tblwrap{margin:0 18px;border-color:var(--line)}
+  .vd-org .table{min-width:0;table-layout:fixed;font-size:15px}
+  .vd-org .table th:nth-child(2),.vd-org .table th:nth-child(3),
+  .vd-org .table th:nth-child(4),.vd-org .table th:nth-child(5){width:9.5%}
+  .vd-org .table th:nth-child(6){width:28%}
+  .vd-org .table th,.vd-org .table td{padding:7px 9px}
+  .vd-org .table td.n{text-align:left;font-family:var(--mono);font-size:15px;color:var(--ink-3);white-space:nowrap}
+  .vd-org .table td.name b{display:block;font-size:15px;font-weight:650;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .vd-org .table td.name small{display:block;font-size:11.5px;color:var(--soft);margin-top:1px;font-family:var(--mono)}
+  .vd-org .table td.rate{width:26%}
+  .vd-org .rt{display:flex;align-items:center;gap:8px}
+  .vd-org .rt .bar{flex:1 1 auto;height:8px;border-radius:5px;background:var(--surf-2);overflow:hidden;display:flex;min-width:40px}
+  .vd-org .rt .bar i{display:block;height:100%}
+  .vd-org .rt .bar i.p{background:#0d8070}
+  .vd-org .rt .bar i.q{background:#c08a1c}
+  .vd-org .rt b{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);white-space:nowrap;min-width:46px;text-align:right}
+  .vd-org-foot{padding:9px 18px 14px;font-size:10.5px;color:var(--soft);line-height:1.65;border-top:1px dashed var(--line);margin-top:6px}
+  .vd-org-foot b{color:var(--ink-3);font-weight:600}
+  .vd-org-mob{display:none}
+  @media (max-width:560px){
+    .vd-org-top{padding:13px 14px 10px}
+    .vd-org-tools{margin-left:0;width:100%}
+    .vd-org-tools select{flex:1 1 auto;max-width:none}
+    .vd-org .tblwrap{margin:0 14px}
+    .vd-org .table th,.vd-org .table td{padding:6px 6px}
+    .vd-org .table th:nth-child(2),.vd-org .table td:nth-child(2),
+    .vd-org .table th:nth-child(3),.vd-org .table td:nth-child(3),
+    .vd-org .table th:nth-child(5),.vd-org .table td:nth-child(5){display:none}
+    .vd-org .table th:nth-child(4){width:16%}
+    .vd-org .table th:nth-child(6){width:32%}
+    .vd-org .table td.rate{width:32%}
+    .vd-org .rt{gap:6px}
+    .vd-org .rt b{min-width:38px;font-size:11px}
+    .vd-org .rt .bar{min-width:26px}
+    .vd-org-mob{display:inline}
+    .vd-org-foot{padding:8px 14px 12px}
+  }
   .op-page .ad-kinds{margin:-2px 0 10px;text-align:center;font-size:10px;color:var(--muted);letter-spacing:.03em}
   .op-page .ad-t th,.op-page .ad-t td{font-size:9.6px}
 
@@ -975,8 +1032,8 @@
     <div class="sec-head">
       <div>
                 <p class="sec-no">04 / 공개여부 판정</p>
-        <h2>⚖️ 공개여부 판정 · 분포 요약 · 검토의견서 · 청구서 · 이의신청서 · 행정심판 청구서</h2>
-        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 처분 통지일로 <b>90일 불변기간 D-day</b>를 이의신청 30일과 나란히 계산하는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <h2>⚖️ 공개여부 판정 · 기관별 비교 · 검토의견서 · 청구서 · 이의신청서 · 행정심판 청구서</h2>
+        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>와 <b>기관별 공개율 비교표</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>기관별 비교 브리핑(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 청구일·처분 통지일로 <b>10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) D-day</b>를 나란히 계산하고 <b>법정 마감일을 캘린더(.ics) 알림</b>으로 내려받는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
       </div>
       <div class="flowbar">
         <span class="hint">판정 기준일 <b class="mono" id="vdToday">—</b> · 작성 <b class="mono" id="vdKst">—</b><br>근거 「공공기관의 정보공개에 관한 법률」 제9조 제1항</span>
@@ -1072,6 +1129,30 @@
       </div>
       <div class="vd-rsn" id="vdReasons"></div>
       <div class="vd-dist-foot" id="vdDistFoot"></div>
+    </div>
+
+    <div class="vd-org" id="vdOrgs" role="group" aria-labelledby="vdOrgH">
+      <div class="vd-org-top">
+        <div class="vd-dist-title"><span class="ico" aria-hidden="true">🏛️</span><b id="vdOrgH">기관별 공개·부분공개·비공개 비교</b><small id="vdOrgMeta">—</small></div>
+        <div class="vd-org-tools">
+          <select id="vdOrgFilter" aria-label="비교할 기관 선택"></select>
+          <select id="vdOrgSort" aria-label="정렬 기준">
+            <option value="n">건수 많은 순</option>
+            <option value="rate">공개율 높은 순</option>
+            <option value="rateAsc">공개율 낮은 순</option>
+            <option value="name">기관명 순</option>
+          </select>
+          <button class="vd-dl alt" id="vdOrgDoc" type="button">⤓ 기관별 비교 브리핑 (.doc)</button>
+        </div>
+      </div>
+      <div class="tblwrap">
+        <table class="table" id="vdOrgTable">
+          <caption class="skip">기관별 공개·부분공개·비공개 비율 비교</caption>
+          <thead><tr><th>생산기관</th><th>완전공개</th><th>부분공개</th><th>비공개</th><th>보류</th><th>공개율</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="vd-org-foot" id="vdOrgFoot" aria-live="polite">—</div>
     </div>
 
     <div class="vd-batch">
@@ -1275,17 +1356,19 @@
     <div class="vd-pane" id="vdPaneAdjudication" role="tabpanel" aria-labelledby="vdTabAdmin" hidden>
       <div class="ad-calc" id="adCalc" aria-label="90일 제척기간 D-day 계산기">
         <div class="ad-calc-h">
-          <b>⏱ 90일 제척기간 D-day</b>
-          <span>처분 통지일을 넣으면 이의신청 30일과 행정심판 90일·180일 기한을 나란히 계산합니다.</span>
+          <b>⏱ 정보공개 처리기한 D-day</b>
+          <span>청구일·처분 통지일을 넣으면 10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) 기한을 나란히 계산하고, 법정 마감일을 캘린더 알림으로 내려받을 수 있습니다.</span>
+          <button class="ad-ics" id="adIcs" type="button">⤓ 캘린더(.ics)</button>
         </div>
         <div class="ad-calc-in">
+          <label class="vd-field"><span>정보공개 청구일 <em>10일 결정 기한</em></span><input id="adReqDay" type="date" min="2000-01-01" max="2099-12-31"></label>
           <label class="vd-field"><span>처분(결정) 통지일</span><input id="adNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
           <label class="vd-field"><span>처분일(결정일) <em>선택</em></span><input id="adDispose" type="date" min="2000-01-01" max="2099-12-31"></label>
           <label class="vd-field"><span>이의신청 결정 통지일 <em>선택</em></span><input id="adObjNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
         </div>
         <div class="ad-days" id="adDays" aria-live="polite"></div>
         <p class="ad-nearest" id="adNearest"></p>
-        <p class="ad-calc-note">초일을 산입하지 않고 계산했고(민법 제157조), 말일이 토·일이면 다음 평일로 만료 처리했습니다(민법 제161조). <b>공휴일은 반영하지 않았으니</b> 제출 전 관할 위원회에 확인하세요. 행정심판 90일·180일은 <b>불변기간</b>입니다(행정심판법 제27조 제4항). 정보공개법 제19조 제2항에 따라 이의신청을 거치지 않고 바로 청구할 수 있습니다.</p>
+        <p class="ad-calc-note">청구 결정 10일은 <b>청구일</b>부터, 이의신청 30일·행정심판 90일은 처분(결정) <b>통지일</b>부터, 행정심판 180일은 <b>처분일</b>부터 계산합니다. 초일을 산입하지 않았고(민법 제157조), 말일이 토·일이면 다음 평일로 만료 처리했습니다(민법 제161조). <b>공휴일은 반영하지 않았으니</b> 제출 전 관할 위원회에 확인하세요. 행정심판 90일·180일은 <b>불변기간</b>입니다(행정심판법 제27조 제4항). 정보공개법 제19조 제2항에 따라 이의신청을 거치지 않고 바로 청구할 수 있습니다.</p>
       </div>
 
       <div class="vd-op">
@@ -2338,6 +2421,7 @@
     renderSum();
     renderMatrix();
     renderDist();
+    renderOrg();
     rqPickOptions();
     if($("opPreview")) renderOpinion();
     if($("rqPreview")) renderRequest();
@@ -2530,6 +2614,210 @@
 
     $("vdDistFoot").innerHTML = "문서 1건이 여러 호에 동시에 해당할 수 있어 사유별 건수의 합은 대상 건수보다 클 수 있습니다. " +
       "‘검토’는 해당 여부를 추가로 검토해야 하는 문서 수이며, 최종 공개 여부는 기관의 비공개 세부 기준(제9조 제3항)과 정보공개심의회 심의를 따릅니다.";
+  }
+
+  /* ── 기관별 공개·부분공개·비공개 비교 ── */
+  function orgStats(){
+    var map = {}, keys = [];
+    DOCS.forEach(function(d, i){
+      var name = String(d.org || "").trim() || "기관 미상";
+      if(!map[name]){
+        map[name] = {name:name, n:0, pass:0, part:0, block:0, hold:0, files:0, ok:0, idx:[], reasons:{}, masks:{}, review:0};
+        keys.push(name);
+      }
+      var o = map[name], s = summarize(d), kind = verdictKind(d);
+      o.n++; o[kind]++;
+      o.files += d.files.length;
+      o.ok += s.oks.length;
+      o.idx.push(i + 1);
+      var bk = basisKeys(d);
+      if(bk.kind === "review") o.review++;
+      bk.keys.forEach(function(h){ if(h !== "none") o.reasons[h] = (o.reasons[h] || 0) + 1; });
+      d.mask.forEach(function(m){ o.masks[m] = 1; });
+    });
+    return keys.map(function(k){
+      var o = map[k];
+      o.open = o.pass + o.part;
+      o.rate = o.n ? o.open * 100 / o.n : 0;
+      o.fileRate = o.files ? o.ok * 100 / o.files : 0;
+      var top = null, topN = 0;
+      Object.keys(o.reasons).forEach(function(h){
+        if(o.reasons[h] > topN){ topN = o.reasons[h]; top = h; }
+      });
+      o.topReason = top;
+      o.topReasonN = topN;
+      o.maskList = Object.keys(o.masks);
+      return o;
+    });
+  }
+
+  function orgFilterValue(){
+    var sel = $("vdOrgFilter");
+    return sel && sel.value ? sel.value : "all";
+  }
+
+  function orgRows(){
+    var rows = orgStats();
+    var sel = orgFilterValue();
+    if(sel !== "all") rows = rows.filter(function(o){ return o.name === sel; });
+    var sort = $("vdOrgSort") ? $("vdOrgSort").value : "n";
+    var byName = function(a, b){ return a.name.localeCompare(b.name, "ko"); };
+    rows.sort(function(a, b){
+      if(sort === "rate") return b.rate - a.rate || b.n - a.n || byName(a, b);
+      if(sort === "rateAsc") return a.rate - b.rate || b.n - a.n || byName(a, b);
+      if(sort === "name") return byName(a, b);
+      return b.n - a.n || b.rate - a.rate || byName(a, b);
+    });
+    return rows;
+  }
+
+  function syncOrgFilter(){
+    var sel = $("vdOrgFilter");
+    if(!sel) return;
+    var names = orgStats().map(function(o){ return o.name; });
+    var keep = sel.value && (sel.value === "all" || names.indexOf(sel.value) >= 0) ? sel.value : "all";
+    sel.innerHTML = '<option value="all">전체 기관 ' + names.length + '곳</option>' +
+      names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("");
+    sel.value = keep;
+  }
+
+  function orgBar(o){
+    var p = o.n ? o.pass * 100 / o.n : 0;
+    var q = o.n ? o.part * 100 / o.n : 0;
+    return '<span class="rt"><span class="bar" aria-hidden="true">' +
+      '<i class="p" style="width:' + p.toFixed(2) + '%"></i>' +
+      '<i class="q" style="width:' + q.toFixed(2) + '%"></i>' +
+      '</span><b>' + fmtPct(o.rate) + '</b></span>';
+  }
+
+  function orgTotals(rows){
+    var t = {n:0, pass:0, part:0, block:0, hold:0, files:0, ok:0, review:0, masks:{}};
+    rows.forEach(function(o){
+      t.n += o.n; t.pass += o.pass; t.part += o.part; t.block += o.block; t.hold += o.hold;
+      t.files += o.files; t.ok += o.ok; t.review += o.review;
+      o.maskList.forEach(function(m){ t.masks[m] = 1; });
+    });
+    t.open = t.pass + t.part;
+    t.rate = t.n ? t.open * 100 / t.n : 0;
+    return t;
+  }
+
+  function renderOrg(){
+    var tb = $("vdOrgTable") ? $("vdOrgTable").querySelector("tbody") : null;
+    if(!tb) return;
+    syncOrgFilter();
+    var rows = orgRows();
+    var t = orgTotals(rows);
+    tb.innerHTML = rows.map(function(o){
+      return '<tr>' +
+        '<td class="name"><b>' + esc(o.name) + '</b><small>문서 ' + o.idx.join("·") + '번 · 파일 ' + o.ok + '/' + o.files + '</small></td>' +
+        '<td class="n">' + o.pass + '</td>' +
+        '<td class="n">' + o.part + '</td>' +
+        '<td class="n">' + o.block + '</td>' +
+        '<td class="n">' + o.hold + '</td>' +
+        '<td class="rate">' + orgBar(o) + '</td></tr>';
+    }).join("");
+    var meta = $("vdOrgMeta");
+    if(meta) meta.textContent = (orgFilterValue() === "all" ? rows.length + "곳 · " : "1곳 · ") + t.n + "건 · 공개율 " + fmtPct(t.rate);
+    var foot = $("vdOrgFoot");
+    if(!foot) return;
+    foot.innerHTML = rows.length
+      ? '<b>읽는 법</b> — 공개율은 (완전공개 + 부분공개) ÷ 대상 건수입니다. 막대의 초록은 완전공개, 주황은 부분공개 비중이고 나머지는 비공개·보류입니다. ' +
+        '보류는 열람제한 기간이 지났지만 재판정 전이라 수집기가 계속 보류한 문서입니다. ' +
+        '<span class="vd-org-mob">좁은 화면에서는 완전공개·부분공개·보류 열을 숨기고 비공개 건수와 공개율 막대로 보여 줍니다. </span>' +
+        '「기관별 비교 브리핑(.doc)」은 지금 고른 기관·정렬 그대로 A4 1부로 내려받습니다. 기준일 <b>' + TODAY + '</b> · 외부 전송 0건'
+      : '현재 조건에 맞는 기관이 없습니다. 위 판정 배치에 문서를 추가하거나 기관 필터를 ‘전체 기관’으로 되돌리세요.';
+  }
+
+  function orgBarsText(rate){
+    var n = Math.round(rate / 10), s = "";
+    for(var i = 0; i < 10; i++) s += (i < n ? "█" : "░");
+    return s;
+  }
+
+  function reasonLabel(h){
+    if(!h || !LAW[h]) return "—";
+    return LAW[h].short + " " + (HO_TAG[h] || "");
+  }
+
+  function buildOrgDoc(rows, filter){
+    var now = new Date();
+    var t = orgTotals(rows);
+    var scope = filter === "all" ? "전체 기관 " + rows.length + "곳" : rows[0].name;
+    var ranked = rows.slice().sort(function(a, b){ return b.rate - a.rate || b.n - a.n; });
+    var hi = ranked[0], lo = ranked[ranked.length - 1];
+    var partTop = rows.slice().sort(function(a, b){ return (b.n ? b.part / b.n : 0) - (a.n ? a.part / a.n : 0) || b.part - a.part; })[0];
+    var blockTop = rows.slice().sort(function(a, b){ return (b.n ? b.block / b.n : 0) - (a.n ? a.block / a.n : 0) || b.block - a.block; })[0];
+    var maskNames = Object.keys(t.masks).map(function(m){ return MASK_LABEL[m] || m; });
+
+    var H = [];
+    H.push('<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">');
+    H.push('<title>정보공개 동향·기관별 비교 브리핑</title>');
+    H.push('<style>@page{size:A4;margin:20mm 18mm}body{font-family:"맑은 고딕","Malgun Gothic","돋움",sans-serif;font-size:10.5pt;color:#111;line-height:1.7}' +
+      'h1{font-size:19pt;margin:0 0 4px;letter-spacing:-.5px}h2{font-size:12.5pt;margin:22px 0 6px;border-bottom:1px solid #333;padding-bottom:3px}' +
+      'h3{font-size:11pt;margin:16px 0 4px}p{margin:4px 0}table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9pt}' +
+      'th,td{border:1px solid #888;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eef2f7;font-weight:600}' +
+      '.meta{font-size:9pt;color:#555}.note{font-size:9pt;color:#444}.foot{margin-top:24px;font-size:8.5pt;color:#666;border-top:1px solid #bbb;padding-top:6px}' +
+      '.b{font-weight:700}.num{text-align:right}.c{text-align:center}.bar{font-family:Consolas,monospace;font-size:9pt;color:#0d8070;letter-spacing:0}' +
+      '.kpi td{text-align:center}.kpi b{font-size:13pt;display:block}</style></head><body>');
+
+    H.push('<h1>정보공개 동향 · 기관별 비교 브리핑</h1>');
+    H.push('<p class="meta">판정 기준일 ' + TODAY + ' · 생성 ' + stamp(now) + ' · 범위 ' + esc(scope) + ' · 대상 ' + t.n + '건 · open.go.kr 원문정보 수집기 판정 규칙</p>');
+
+    H.push('<h2>1. 요약</h2>');
+    H.push('<p>이 브리핑은 정보공개포털(open.go.kr) 원문정보 판정 배치를 <span class="b">생산기관별</span>로 묶어 공개·부분공개·비공개 비율을 비교한 참고 자료입니다. 수집기의 파일 판정 함수 <span style="font-family:Consolas,monospace">can_download()</span>와 「공공기관의 정보공개에 관한 법률」(이하 “정보공개법”) 제9조 제1항 제1호부터 제8호까지의 대조 결과를 그대로 집계했으며, 계산과 문서 생성은 모두 브라우저 안에서 끝나 외부로 나간 데이터는 없습니다.</p>');
+    H.push('<table class="kpi"><tr><th>대상 기관</th><th>대상 문서</th><th>공개율</th><th>완전공개</th><th>부분공개</th><th>비공개</th><th>보류</th><th>수집 가능 파일</th></tr>' +
+      '<tr><td class="b">' + rows.length + '곳</td><td class="b">' + t.n + '건</td><td class="b">' + fmtPct(t.rate) + '</td>' +
+      '<td>' + t.pass + '</td><td>' + t.part + '</td><td>' + t.block + '</td><td>' + t.hold + '</td>' +
+      '<td>' + t.ok + ' / ' + t.files + '</td></tr></table>');
+    H.push('<p class="note">공개율 = (완전공개 + 부분공개) ÷ 대상 문서 수. 보류는 열람제한 기간이 지났으나 재판정 전이라 수집기가 계속 보류한 문서입니다(정보공개법 제9조 제2항). 마스킹이 필요한 개인정보는 ' + (maskNames.length ? maskNames.length + '종(' + esc(maskNames.join(", ")) + ')' : '없음') + '입니다.</p>');
+
+    H.push('<h2>2. 기관별 공개·부분공개·비공개 비율</h2>');
+    H.push('<table><tr><th style="width:24%">생산기관</th><th class="c">대상</th><th class="c">완전공개</th><th class="c">부분공개</th><th class="c">비공개</th><th class="c">보류</th><th class="c">공개율</th><th class="c" style="width:22%">공개율 막대</th></tr>');
+    rows.forEach(function(o){
+      H.push('<tr><td class="b">' + esc(o.name) + '<br><span class="note">문서 ' + o.idx.join("·") + '번 · 파일 ' + o.ok + '/' + o.files + '</span></td>' +
+        '<td class="c">' + o.n + '</td><td class="c">' + o.pass + '</td><td class="c">' + o.part + '</td>' +
+        '<td class="c">' + o.block + '</td><td class="c">' + o.hold + '</td><td class="c b">' + fmtPct(o.rate) + '</td>' +
+        '<td class="c"><span class="bar">' + orgBarsText(o.rate) + '</span></td></tr>');
+    });
+    H.push('</table>');
+    H.push('<p class="note">문서 1건은 판정 결과 하나로만 집계합니다(완전공개·부분공개·비공개·보류 중 하나). 부분공개는 공개 파일만 수집하되 원문에는 비공개 부분이 남아 있으므로, 배포 전 마스킹과 분리(정보공개법 제14조)가 필요합니다.</p>');
+
+    H.push('<h2>3. 기관별 주요 비공개 사유</h2>');
+    H.push('<table><tr><th style="width:26%">생산기관</th><th>1순위 사유</th><th class="c" style="width:12%">건수</th><th>그 밖의 사유</th></tr>');
+    rows.forEach(function(o){
+      var rest = Object.keys(o.reasons).filter(function(h){ return h !== o.topReason; })
+        .sort(function(a, b){ return o.reasons[b] - o.reasons[a]; })
+        .map(function(h){ return reasonLabel(h) + ' ' + o.reasons[h] + '건'; }).join(' · ');
+      H.push('<tr><td class="b">' + esc(o.name) + '</td><td>' + (o.topReason ? esc(LAW[o.topReason].law + ' — ' + LAW[o.topReason].text) : '해당 호 없음(공개 대상)') +
+        '</td><td class="c">' + (o.topReason ? o.topReasonN : 0) + '</td><td>' + (rest ? esc(rest) : '—') + '</td></tr>');
+    });
+    H.push('</table>');
+    H.push('<p class="note">사유는 문서 단위이며, 한 문서가 여러 호에 동시에 해당할 수 있어 사유별 건수의 합은 대상 건수보다 클 수 있습니다.</p>');
+
+    H.push('<h2>4. 동향 해석</h2>');
+    H.push('<p><span class="b">전체.</span> ' + esc(scope) + '의 대상 문서 ' + t.n + '건 가운데 공개(완전+부분) ' + t.open + '건으로 공개율 ' + fmtPct(t.rate) + '이고, 비공개 ' + t.block + '건·보류 ' + t.hold + '건입니다. 수집 가능 파일은 ' + t.ok + '/' + t.files + '건입니다.</p>');
+    if(rows.length > 1){
+      H.push('<p><span class="b">기관 간 차이.</span> 공개율이 가장 높은 기관은 ' + esc(hi.name) + '(' + hi.n + '건 중 ' + hi.open + '건, ' + fmtPct(hi.rate) + ')이고, 가장 낮은 기관은 ' + esc(lo.name) + '(' + lo.n + '건 중 ' + lo.open + '건, ' + fmtPct(lo.rate) + ')입니다. 두 기관의 격차는 ' + fmtPct(hi.rate - lo.rate) + '입니다.</p>');
+    } else {
+      H.push('<p><span class="b">기관 간 차이.</span> 대상 기관이 1곳이라 기관 간 비교는 제한적입니다. 같은 조건으로 다른 기관 문서를 추가하면 비교표가 함께 갱신됩니다.</p>');
+    }
+    H.push('<p><span class="b">부분공개.</span> ' + (partTop && partTop.part ? '부분공개 비중이 가장 큰 기관은 ' + esc(partTop.name) + '(부분공개 ' + partTop.part + '/' + partTop.n + '건, ' + fmtPct(partTop.n ? partTop.part * 100 / partTop.n : 0) + ')입니다. ' : '부분공개로 판정된 문서는 없습니다. ') +
+      '부분공개는 공개 가능한 부분과 비공개 부분을 분리해 공개한다는 원칙(제14조)에 따라 마스킹·분리 배포 계획을 먼저 세워야 합니다.</p>');
+    H.push('<p><span class="b">비공개.</span> ' + (blockTop && blockTop.block ? '비공개 비율이 가장 높은 기관은 ' + esc(blockTop.name) + '(비공개 ' + blockTop.block + '/' + blockTop.n + '건, ' + fmtPct(blockTop.n ? blockTop.block * 100 / blockTop.n : 0) + ')이고 주된 사유는 ' + esc(blockTop.topReason ? reasonLabel(blockTop.topReason) : '해당 호 없음') + '입니다. ' : '비공개로 판정된 문서는 없습니다. ') +
+      '비공개 결정 시에는 제13조 제5항에 따라 제9조 제1항 각 호 중 어느 호에 해당하는지와 불복 방법을 결정 통지서에 밝혀야 합니다.</p>');
+    if(t.hold) H.push('<p><span class="b">보류.</span> 보류 ' + t.hold + '건은 열람제한 기간이 지났지만 수집기가 재판정 전까지 계속 보류한 문서입니다. 제9조 제2항에 따라 비공개의 필요성이 없어졌는지 재판정해 공개구분을 갱신해야 합니다.</p>');
+    if(t.review) H.push('<p><span class="b">검토 필요.</span> 근거 호를 추가로 검토해야 하는 문서가 ' + t.review + '건 있습니다. 문서 내용에 따라 제5호(내부검토)·제6호(개인정보)·제7호(경영·영업 비밀) 등을 지정하세요.</p>');
+
+    H.push('<h2>5. 활용과 유의사항</h2>');
+    H.push('<p>1. 이 브리핑은 판정 배치를 기관별로 집계한 자동 요약으로, 최종 공개 여부는 기관의 비공개 세부 기준(제9조 제3항)과 정보공개심의회 심의를 따릅니다.</p>');
+    H.push('<p>2. 기관명은 판정 배치의 생산기관 입력값을 그대로 씁니다. 표기가 다르면(예: “경기도 성남시”와 “성남시”) 서로 다른 기관으로 집계되므로, 같은 기관은 같은 표기로 맞춰 주세요.</p>');
+    H.push('<p>3. 부서 단위·연도 단위 비교가 필요하면 배치를 나눠 판정한 뒤 각각 내려받아 나란히 비교하세요.</p>');
+    H.push('<p>4. 이 문서는 사용자의 브라우저 안에서만 생성되었으며, 어떤 데이터도 외부로 전송되지 않았습니다.</p>');
+
+    H.push('<p class="foot">open-go-kr-archive · GitHub Pages 쇼케이스에서 생성 · 범위 ' + esc(scope) + ' · 근거 법령 「공공기관의 정보공개에 관한 법률」(법률 제19408호, 시행 2023. 11. 17.)</p>');
+    H.push('</body></html>');
+    return H.join("\n");
   }
 
   function editDoc(i){
@@ -3707,19 +3995,147 @@
       (o.extra ? '<span class="src">' + esc(o.extra) + '</span>' : '') + '</div>';
   }
 
+  /* ── 법정 마감일 .ics (RFC 5545) ── */
+  function icsBytes(ch){ return encodeURIComponent(ch).replace(/%[0-9A-F]{2}/g, "x").length; }
+
+  function icsFold(line){
+    var out = [], cur = "", bytes = 0, limit = 75;
+    for(var i = 0; i < line.length; i++){
+      var cp = line.codePointAt(i);
+      var ch = String.fromCodePoint(cp);
+      if(cp > 0xFFFF) i++;
+      var b = icsBytes(ch);
+      if(bytes + b > limit){ out.push(cur); cur = ""; bytes = 0; limit = 74; }
+      cur += ch; bytes += b;
+    }
+    out.push(cur);
+    return out.join("\r\n ");
+  }
+
+  function icsText(v){
+    return String(v == null ? "" : v)
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r?\n/g, "\\n");
+  }
+
+  function icsUTC(d){
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + "T" +
+      p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + "Z";
+  }
+
+  function icsNextDay(v){
+    var d = new Date(v + "T00:00:00");
+    d.setDate(d.getDate() + 1);
+    return ymd(d);
+  }
+
+  function icsPlan(){
+    var pick = function(id){ return adPad($(id) ? $(id).value : ""); };
+    var req = adPad($("adReqDay") ? $("adReqDay").value : "") || adPad($("adReqDate") ? $("adReqDate").value : "");
+    var notice = pick("adNotice");
+    var dispose = pick("adDispose");
+    var objNotice = pick("adObjNotice");
+    var rows = [];
+
+    if(req){
+      rows.push({id:"decide10", label:"청구 결정 10일", date:adDeadline(req, 10),
+        src:"정보공개 청구일 " + req + "부터 10일",
+        law:"정보공개법 제11조 제1항 — 공공기관은 청구를 받은 날부터 10일 이내에 공개 여부를 결정해야 합니다.",
+        note:"부득이한 사유가 있으면 그 기간의 만료일 다음 날부터 10일 범위에서 연장할 수 있습니다(제11조 제2항). 연장 시 최종 기한은 " + adDeadline(req, 20) + "입니다."});
+    }
+    if(notice){
+      rows.push({id:"objection30", label:"이의신청 30일", date:adDeadline(notice, 30),
+        src:"처분(결정) 통지일 " + notice + "부터 30일",
+        law:"정보공개법 제18조 제1항 — 비공개·부분공개 결정 통지를 받은 날부터 30일 이내에 문서로 이의신청할 수 있습니다.",
+        note:"이의신청은 처분을 한 공공기관에 제출합니다. 기간 안에 이의신청하지 않으면 원칙적으로 다툴 수 없습니다."});
+    }
+    var d90base = objNotice || notice;
+    if(d90base){
+      rows.push({id:"admin90", label:"행정심판 90일", date:adDeadline(d90base, 90),
+        src:(objNotice ? "이의신청 결정 통지일 " : "처분(결정) 통지일 ") + d90base + "부터 90일",
+        law:"행정심판법 제27조 제1항 — 처분이 있음을 안 날부터 90일 이내에 청구해야 합니다(불변기간).",
+        note:"정보공개법 제19조 제2항에 따라 이의신청을 거치지 않고 바로 행정심판을 청구할 수 있습니다."});
+    }
+    var d180base = dispose || notice;
+    if(d180base){
+      rows.push({id:"admin180", label:"행정심판 180일", date:adDeadline(d180base, 180),
+        src:(dispose ? "처분일 " : "처분(결정) 통지일 ") + d180base + "부터 180일",
+        law:"행정심판법 제27조 제3항 — 처분이 있었던 날부터 180일이 지나면 청구할 수 없습니다(불변기간).",
+        note:"90일 기한과 별개로 함께 지켜야 하는 최장 기한입니다."});
+    }
+    return rows;
+  }
+
+  function buildICS(){
+    var plan = icsPlan();
+    if(!plan.length) return "";
+    var now = new Date(), stamp = icsUTC(now);
+    var url = "https://changgi.github.io/open-go-kr-archive/#verdict";
+    var L = [];
+    L.push("BEGIN:VCALENDAR");
+    L.push("VERSION:2.0");
+    L.push("PRODID:-//changgi//open-go-kr-archive//\uC815\uBCF4\uACF5\uAC1C \uCC98\uB9AC\uAE30\uD55C//KO");
+    L.push("CALSCALE:GREGORIAN");
+    L.push("METHOD:PUBLISH");
+    L.push("X-WR-CALNAME:" + icsText("정보공개 처리기한 (open.go.kr 원문정보)"));
+    L.push("X-WR-CALDESC:" + icsText("정보공개법·행정심판법 법정 마감일. open-go-kr-archive 쇼케이스에서 생성했으며 외부 전송은 없습니다."));
+    L.push("X-WR-TIMEZONE:Asia/Seoul");
+    plan.forEach(function(p){
+      var left = adLeft(p.date);
+      L.push("BEGIN:VEVENT");
+      L.push("UID:" + p.id + "-" + p.date.replace(/-/g, "") + "@open-go-kr-archive");
+      L.push("DTSTAMP:" + stamp);
+      L.push("DTSTART;VALUE=DATE:" + p.date.replace(/-/g, ""));
+      L.push("DTEND;VALUE=DATE:" + icsNextDay(p.date).replace(/-/g, ""));
+      L.push("SUMMARY:" + icsText("[정보공개] " + p.label + " 마감" + (left !== null ? " (" + adTail(left) + ")" : "")));
+      L.push("DESCRIPTION:" + icsText([
+        p.law,
+        "기산 — " + p.src,
+        "마감일 — " + p.date + (left !== null ? " (" + adTail(left) + ")" : ""),
+        p.note,
+        "계산 — 초일 불산입(민법 제157조), 말일이 토·일이면 다음 평일로 만료(민법 제161조). 공휴일은 반영하지 않았습니다.",
+        "생성 — " + stampKST(now) + " · open-go-kr-archive 쇼케이스"
+      ].filter(Boolean).join("\n")));
+      L.push("CATEGORIES:" + icsText("정보공개,법정기한"));
+      L.push("TRANSP:TRANSPARENT");
+      L.push("STATUS:CONFIRMED");
+      L.push("URL:" + url);
+      L.push("BEGIN:VALARM");
+      L.push("TRIGGER:-P7D");
+      L.push("ACTION:DISPLAY");
+      L.push("DESCRIPTION:" + icsText("[정보공개] " + p.label + " 마감 7일 전 — " + p.date));
+      L.push("END:VALARM");
+      L.push("BEGIN:VALARM");
+      L.push("TRIGGER:-P1D");
+      L.push("ACTION:DISPLAY");
+      L.push("DESCRIPTION:" + icsText("[정보공개] " + p.label + " 마감 내일 — " + p.date));
+      L.push("END:VALARM");
+      L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(icsFold).join("\r\n") + "\r\n";
+  }
+
   function renderAdDays(){
     var host = $("adDays");
     if(!host) return;
     var notice = $("adNotice") ? $("adNotice").value : "";
     var dispose = $("adDispose") ? $("adDispose").value : "";
     var objNotice = $("adObjNotice") ? $("adObjNotice").value : "";
+    var reqDay = $("adReqDay") ? $("adReqDay").value : "";
+    var d10 = adDeadline(reqDay, 10);
     var dOb = adDeadline(notice, 30);
     var d90 = adDeadline(objNotice || notice, 90);
     var d90raw = adDeadline(notice, 90);
     var d180 = adDeadline(dispose || notice, 180);
-    var lOb = adLeft(dOb), l90 = adLeft(d90), l180 = adLeft(d180);
+    var l10 = adLeft(d10), lOb = adLeft(dOb), l90 = adLeft(d90), l180 = adLeft(d180);
 
     host.innerHTML = [
+      adDayCard({icon:"📥", label:"청구 결정 10일", src:"청구를 받은 날부터 · 정보공개법 제11조 ①", dl:d10, days:l10,
+        extra:(reqDay ? "부득이하면 " + adDeadline(reqDay, 20) + "까지 연장(제11조 ②)" : "")}),
       adDayCard({icon:"📝", label:"이의신청 30일", src:"결정 통지를 받은 날부터 · 정보공개법 제18조 ①", dl:dOb, days:lOb,
         done:!!objNotice, extra:(objNotice ? "이미 이의신청 결정을 받음 — 남은 기한은 행정심판" : "")}),
       adDayCard({icon:"⚖️", label:"행정심판 90일",
@@ -3733,11 +4149,12 @@
     var near = $("adNearest");
     if(!near) return;
     var all = [];
+    if(l10 !== null) all.push({k:"청구 결정 10일", d:d10, l:l10});
     if(lOb !== null && !objNotice) all.push({k:"이의신청 30일", d:dOb, l:lOb});
     if(l90 !== null) all.push({k:"행정심판 90일", d:d90, l:l90});
     if(l180 !== null) all.push({k:"행정심판 180일", d:d180, l:l180});
     if(!all.length){
-      near.innerHTML = "처분 통지일을 입력하면 <b>가장 급한 기한</b>과 남은 일수를 알려 드립니다.";
+      near.innerHTML = "청구일이나 처분 통지일을 입력하면 <b>가장 급한 기한</b>과 남은 일수를 알려 드립니다.";
     } else {
       var live = all.filter(function(c){ return c.l >= 0; }).sort(function(a, b){ return a.l - b.l; });
       if(live.length){
@@ -4131,7 +4548,9 @@
 
   function adOnInput(e){
     var id = e.target && e.target.id;
-    if(id === "adNotice" || id === "adDispose" || id === "adObjNotice" || id === "adReqDate"){
+    if(id === "adReqDay" && $("adReqDate")) $("adReqDate").value = e.target.value;
+    if(id === "adReqDate" && $("adReqDay")) $("adReqDay").value = e.target.value;
+    if(id === "adNotice" || id === "adDispose" || id === "adObjNotice" || id === "adReqDate" || id === "adReqDay"){
       if(!adReasonDirty) adSetReason(adReasonText());
       if(!adClaimDirty) adSetClaim(adClaimText(adFromForm()));
     }
@@ -4157,6 +4576,12 @@
 
     $("adForm").addEventListener("input", adOnInput);
     $("adCalc").addEventListener("input", adOnInput);
+    if($("adIcs")) $("adIcs").addEventListener("click", function(){
+      var body = buildICS();
+      if(!body){ adMsg("청구일이나 처분 통지일을 먼저 입력하세요.", false); return; }
+      save("open-go-kr_정보공개_처리기한_" + fileTag() + ".ics", body, "text/calendar");
+      adMsg("법정 기한 " + icsPlan().length + "건을 캘린더(.ics)로 내려받았습니다 — 외부 전송 0건.", true);
+    });
     $("adKind").addEventListener("change", function(){ syncAdLabels(); renderAdjudication(); });
     $("adNoti").addEventListener("change", function(){ renderAdjudication(); });
     $("adType").addEventListener("change", function(){
@@ -4297,6 +4722,14 @@
     });
     $("vdDoc").addEventListener("click", function(){
       save("open-go-kr_공개여부_판정_보고서_" + fileTag() + ".doc", "\uFEFF" + buildReport(), "application/msword");
+    });
+    if($("vdOrgFilter")) $("vdOrgFilter").addEventListener("change", function(){ renderOrg(); });
+    if($("vdOrgSort")) $("vdOrgSort").addEventListener("change", function(){ renderOrg(); });
+    if($("vdOrgDoc")) $("vdOrgDoc").addEventListener("click", function(){
+      var rows = orgRows();
+      if(!rows.length){ msg("비교할 기관이 없습니다. 판정 배치를 확인하세요.", false); return; }
+      save("open-go-kr_정보공개_동향_기관별_비교_" + fileTag() + ".doc", "\uFEFF" + buildOrgDoc(rows, orgFilterValue()), "application/msword");
+      msg("기관별 비교 브리핑을 내려받았습니다 — " + rows.length + "곳 · 외부 전송 0건.", true);
     });
     $("vdReset").addEventListener("click", function(){
       DOCS = clonePresets();
