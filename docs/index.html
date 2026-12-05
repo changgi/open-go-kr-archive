@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
-<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조), 정보공개 검토의견서(.doc)·CSV 내보내기.">
+<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·CSV 내보내기.">
 <link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
 <meta property="og:title" content="open.go.kr 원문정보 자동 수집 시스템">
 <meta property="og:description" content="수집기 · Supabase · MCP 서버 · Next.js 대시보드 — 인터랙티브 아키텍처와 검색 흐름 쇼케이스">
@@ -541,8 +541,112 @@
   .op-page .op-sign th{text-align:center}
   .op-page .op-sign td.sgn{height:26px}
 
+  /* ───── 판정 분포 요약 바 ───── */
+  .vd-dist{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+  .vd-dist-top{display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center;padding:15px 18px 13px}
+  .vd-dist-title{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .vd-dist-title .ico{font-size:14px;line-height:1}
+  .vd-dist-title b{font-size:14px;color:var(--ink);letter-spacing:-.015em}
+  .vd-dist-title small{font-family:var(--mono);font-size:10.5px;color:var(--soft);white-space:nowrap}
+  .vd-dist-kpi{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+  .vd-kpi{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;
+    background:var(--surf);font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .vd-kpi b{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);font-weight:650}
+  .vd-bar{display:flex;gap:3px;height:48px;margin:0 18px;border-radius:9px;overflow:hidden;background:var(--surf-2)}
+  .vd-bar .seg{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
+    min-width:8px;color:#fff;transition:flex-grow .35s ease;overflow:hidden;cursor:default}
+  .vd-bar .seg b{font-family:var(--mono);font-size:12.5px;font-weight:700;line-height:1.15}
+  .vd-bar .seg small{font-size:9.5px;line-height:1.2;opacity:.92;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .vd-bar .seg.pass{background:linear-gradient(180deg,#139682,#0a6d5f)}
+  .vd-bar .seg.part{background:linear-gradient(180deg,#d99c2d,#b57810)}
+  .vd-bar .seg.block{background:linear-gradient(180deg,#c63a2c,#9d1d13)}
+  .vd-bar .seg.hold{background:linear-gradient(180deg,#75849a,#54637a)}
+  .vd-bar .seg.narrow small{display:none}
+  .vd-bar .seg.tiny b{font-size:10px}
+  .vd-dist-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 18px 14px}
+  .vd-lg{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:7px;align-items:center;
+    padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .vd-lg i{width:9px;height:9px;border-radius:2px;flex:none}
+  .vd-lg.pass i{background:#0d8070}
+  .vd-lg.part i{background:#c08a1c}
+  .vd-lg.block i{background:#b42318}
+  .vd-lg.hold i{background:#64748b}
+  .vd-lg .l{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vd-lg .v{font-family:var(--mono);font-size:12px;font-weight:650;color:var(--ink-3);white-space:nowrap}
+  .vd-lg .v em{font-style:normal;font-size:10px;color:var(--soft);font-weight:500;margin-left:4px}
+  .vd-lg.zero{opacity:.55;background:var(--surf)}
+  .vd-dist-rh{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:baseline;padding:13px 18px 5px;border-top:1px solid var(--line)}
+  .vd-dist-rh b{font-size:12px;color:var(--ink-3);letter-spacing:-.01em}
+  .vd-dist-rh span{font-size:10.5px;color:var(--soft)}
+  .vd-dist-rh .lg{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);white-space:nowrap}
+  .vd-dist-rh .lg i{width:7px;height:7px;border-radius:2px;display:inline-block;margin-left:9px}
+  .vd-dist-rh .lg i.ap{background:var(--red);opacity:.85}
+  .vd-dist-rh .lg i.rv{background:var(--amber);opacity:.45}
+  .vd-rsn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 26px;padding:3px 18px 6px}
+  .vd-rsn .r{display:grid;grid-template-columns:104px minmax(0,1fr) 42px;gap:8px;align-items:center;padding:3px 0}
+  .vd-rsn .r .k{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .vd-rsn .r .k b{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);font-weight:650;white-space:nowrap}
+  .vd-rsn .r .k span{font-size:10.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vd-rsn .r .track{height:9px;border-radius:5px;background:var(--surf-2);overflow:hidden;display:flex}
+  .vd-rsn .r .track i{display:block;height:100%;border-radius:0}
+  .vd-rsn .r .track i.ap{background:var(--red);opacity:.85}
+  .vd-rsn .r .track i.rv{background:var(--amber);opacity:.42}
+  .vd-rsn .r .n{font-family:var(--mono);font-size:10.5px;text-align:right;color:var(--ink-3);white-space:nowrap}
+  .vd-rsn .r .n em{font-style:normal;color:var(--soft);font-size:9.5px;margin-left:2px}
+  .vd-rsn .r.zero{opacity:.5}
+  .vd-rsn .r.none{grid-column:1/-1;margin-top:3px;padding-top:6px;border-top:1px dashed var(--line)}
+  .vd-rsn .r.none .track i{background:#c7d1dd}
+  .vd-dist-foot{padding:6px 18px 14px;font-size:10.5px;color:var(--soft);line-height:1.7}
+
+  /* ───── 정보공개 청구서 ───── */
+  .rq-picks{display:flex;gap:7px;align-items:stretch;margin-bottom:12px}
+  .rq-picks select{flex:1 1 auto;min-width:0}
+  .rq-picks .vd-ghost{flex:none}
+  .rq-method{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin-top:2px}
+  .rq-method label{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--body);line-height:1.5}
+  .rq-method input{width:15px;height:15px;margin-top:2px;accent-color:var(--blue);flex:none}
+  .vd-field[hidden]{display:none!important}
+  .rq-note{font-size:10.5px;color:var(--soft);line-height:1.7;margin-top:8px}
+  .op-page .rq-to{margin:10px 0 0;font-size:11px;color:var(--body)}
+  .op-page .rq-to b{color:var(--ink-3);margin-right:6px}
+  .op-page .rq-subj{margin:5px 0 8px;padding:5px 8px;border-top:1.5px solid var(--ink-3);border-bottom:1px solid var(--line-2);font-size:11.5px}
+  .op-page .rq-subj b{color:var(--ink-3);margin-right:7px}
+  .op-page .rq-body{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:11px;line-height:1.68}
+  .op-page .rq-list{display:grid;gap:2px;font-size:11px;line-height:1.6}
+  .op-page .rq-list div{display:grid;grid-template-columns:15px minmax(0,1fr);gap:4px}
+  .op-page .rq-list .ck{color:var(--ink-3);text-align:center}
+  .op-page .rq-blank{color:#98a3b0}
+  .op-page .rq-sign{margin-top:12px;display:grid;gap:2px;text-align:right;font-size:11px;line-height:1.75}
+  .op-page .rq-sign span{display:block}
+  .op-page .rq-sign b{color:var(--ink-3)}
+  .op-page .rq-sign em{font-style:normal;color:var(--muted)}
+  .op-page .rq-guide{margin-top:12px;border:1px solid #c9d3df;background:#f7f9fc;padding:7px 9px;font-size:10px;line-height:1.66;color:#3d4b5c;border-radius:2px}
+  .op-page .rq-guide b{color:var(--ink-3)}
+
   /* 반응형은 위 기본 규칙 뒤에 두어야 이깁니다 */
   @media (max-width:1000px){ .vd-op{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:860px){
+    .vd-dist-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .vd-rsn{grid-template-columns:minmax(0,1fr)}
+    .vd-rsn .r.none{grid-column:auto}
+  }
+  @media (max-width:560px){
+    .vd-bar{height:40px;margin:0 14px}
+    .vd-dist-title{flex-wrap:wrap;gap:2px 8px}
+    .vd-dist-title b{white-space:nowrap}
+    .vd-dist-title small{white-space:normal}
+    .vd-bar .seg small{display:none}
+    .vd-dist-top{padding:13px 14px 11px}
+    .vd-dist-kpi{margin-left:0;width:100%}
+    .vd-dist-legend{padding:9px 14px 12px}
+    .vd-dist-rh{padding:11px 14px 4px}
+    .vd-rsn{padding:2px 14px 4px}
+    .vd-rsn .r{grid-template-columns:92px minmax(0,1fr) 38px;gap:6px}
+    .vd-dist-foot{padding:6px 14px 12px}
+    .rq-method{grid-template-columns:minmax(0,1fr)}
+    .rq-picks{flex-wrap:wrap}
+    .rq-picks .vd-ghost{flex:1 1 auto;justify-content:center}
+  }
   @media (max-width:520px){
     .vd-tab{padding:9px 10px;font-size:12.5px;gap:6px}
     .vd-tab .mono{display:none}
@@ -716,8 +820,8 @@
     <div class="sec-head">
       <div>
                 <p class="sec-no">04 / 공개여부 판정</p>
-        <h2>⚖️ 공개여부 판정 시뮬레이터 · 다건 일괄 판정 · 검토의견서</h2>
-        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 그 결과를 <b>정보공개 검토의견서(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <h2>⚖️ 공개여부 판정 · 분포 요약 · 검토의견서 · 정보공개 청구서</h2>
+        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>로 한눈에 보여 준 뒤 <b>정보공개 검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
       </div>
       <div class="flowbar">
         <span class="hint">판정 기준일 <b class="mono" id="vdToday">—</b> · 작성 <b class="mono" id="vdKst">—</b><br>근거 「공공기관의 정보공개에 관한 법률」 제9조 제1항</span>
@@ -727,6 +831,7 @@
     <div class="vd-tabs" role="tablist" aria-label="공개여부 판정 도구">
       <button class="vd-tab on" id="vdTabBatch" type="button" role="tab" aria-selected="true" aria-controls="vdPaneBatch" data-pane="vdPaneBatch"><span class="n">01</span> 다건 일괄 판정 <span class="mono" id="vdTabCount">5건</span></button>
       <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> 정보공개 검토의견서(.doc)</button>
+      <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> 정보공개 청구서(.doc)</button>
     </div>
 
     <div class="vd-pane" id="vdPaneBatch" role="tabpanel" aria-labelledby="vdTabBatch">
@@ -795,6 +900,21 @@
         <div class="vd-panel-h"><b>판정 결과</b><span>VERDICT</span></div>
         <div class="vd-body" id="vdResult"></div>
       </aside>
+    </div>
+
+    <div class="vd-dist" id="vdDist" role="group" aria-labelledby="vdDistH">
+      <div class="vd-dist-top">
+        <div class="vd-dist-title"><span class="ico" aria-hidden="true">📊</span><b id="vdDistH">다건 판정 결과 분포 요약</b><small id="vdDistMeta">—</small></div>
+        <div class="vd-dist-kpi" id="vdDistKpi"></div>
+      </div>
+      <div class="vd-bar" id="vdBar" role="img" aria-label="판정 분포"></div>
+      <div class="vd-dist-legend" id="vdLegend"></div>
+      <div class="vd-dist-rh">
+        <b>주요 비공개 사유 분포</b><span>「정보공개법」 제9조 제1항 각 호 · 문서 단위</span>
+        <span class="lg"><i class="ap"></i>해당<i class="rv"></i>검토 필요</span>
+      </div>
+      <div class="vd-rsn" id="vdReasons"></div>
+      <div class="vd-dist-foot" id="vdDistFoot"></div>
     </div>
 
     <div class="vd-batch">
@@ -868,6 +988,60 @@
           <div class="vd-panel-h"><b>A4 미리보기</b><span>PREVIEW</span></div>
           <div class="vd-body" style="padding:13px">
             <div class="op-preview"><div class="op-page" id="opPreview"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vd-pane" id="vdPaneRequest" role="tabpanel" aria-labelledby="vdTabRequest" hidden>
+      <div class="vd-op">
+        <div class="vd-panel">
+          <div class="vd-panel-h"><b>청구인 · 청구 대상 정보</b><span>REQUEST</span></div>
+          <div class="vd-body">
+            <p class="vd-form-cap">「정보공개법」 제10조 제1항이 정한 <b>청구인의 성명·생년월일·주소·연락처</b>, <b>청구 정보의 내용</b>, <b>공개방법</b>을 그대로 담는 청구서입니다. 판정 목록에서 문서를 고르면 제목·대상 기관·청구 내용이 채워집니다. <b>입력한 값은 페이지를 떠날 때 사라지며 어디에도 전송·저장되지 않습니다.</b></p>
+            <div class="rq-picks">
+              <select id="rqPick" aria-label="판정 목록에서 문서 선택"></select>
+              <button class="vd-ghost" id="rqPickGo" type="button">이 문서로 채우기</button>
+            </div>
+            <p class="rq-note" id="rqPickedNote"></p>
+            <div class="op-fields" id="rqForm" autocomplete="off">
+              <label class="vd-field"><span>청구인 구분</span>
+                <select id="rqKind">
+                  <option value="person" selected>개인</option>
+                  <option value="org">법인·단체</option>
+                </select>
+              </label>
+              <label class="vd-field"><span id="rqNameLbl">성명</span><input id="rqName" type="text" maxlength="40" placeholder="인쇄 후 직접 기재해도 됩니다"></label>
+              <label class="vd-field"><span id="rqBirthLbl">생년월일</span><input id="rqBirth" type="date" min="1900-01-01" max="2026-12-31"></label>
+              <label class="vd-field"><span id="rqRrnLbl">주민등록번호 (선택)</span><input id="rqRrn" type="text" class="mono" maxlength="14" placeholder="본인 확인이 필요할 때만"></label>
+              <label class="vd-field" id="rqRepWrap" hidden><span>대표자 성명</span><input id="rqRep" type="text" maxlength="40"></label>
+              <label class="vd-field wide"><span>주소</span><input id="rqAddr" type="text" maxlength="120" placeholder="시·도, 시·군·구, 도로명, 상세주소"></label>
+              <label class="vd-field"><span>연락처 (전화)</span><input id="rqPhone" type="tel" maxlength="24" placeholder="010-0000-0000"></label>
+              <label class="vd-field"><span>전자우편</span><input id="rqMail" type="email" maxlength="60" placeholder="name@example.com"></label>
+              <label class="vd-field"><span>대상 기관</span><input id="rqOrg" type="text" maxlength="60" placeholder="예: 서울특별시교육청"></label>
+              <label class="vd-field"><span>담당부서 (선택)</span><input id="rqDept" type="text" maxlength="40" placeholder="예: 행정지원과"></label>
+              <label class="vd-field wide"><span>청구 제목</span><input id="rqTitle" type="text" maxlength="120" placeholder="예: 「2026년 겨울 독서캠프」 운영 결과 보도자료 원문 공개 청구"></label>
+              <label class="vd-field wide"><span>청구 내용</span><textarea id="rqContent" rows="7" maxlength="2000" placeholder="공개를 청구하는 정보의 내용을 구체적으로 적으세요. 문서명·생산기관·생산일자·원문등록번호가 있으면 함께 적으면 특정이 빨라집니다."></textarea></label>
+              <div class="vd-field wide"><span>공개방법</span>
+                <div class="rq-method" id="rqMethods"></div>
+                <p class="rq-note">전자적 형태로 보유한 정보를 전자파일로 요청하면 기관은 정보의 성질상 현저히 곤란한 경우를 제외하고 요청에 따라야 합니다(제15조 제1항).</p>
+              </div>
+              <label class="vd-field wide"><span>붙임 (선택)</span><input id="rqAttach" type="text" maxlength="80" placeholder="예: 신분증 사본 1부"></label>
+              <label class="vd-field"><span>청구일</span><input id="rqDate" type="date" min="2000-01-01" max="2099-12-31"></label>
+              <label class="vd-field"><span>기타 공개방법 (선택)</span><input id="rqEtc" type="text" maxlength="60" placeholder="‘기타’를 골랐을 때만 적습니다"></label>
+            </div>
+            <div class="vd-actions">
+              <button class="runbtn" id="rqDoc" type="button">📝 정보공개 청구서(.doc) 내려받기</button>
+              <button class="vd-ghost" id="rqBack" type="button">← 배치로 돌아가기</button>
+              <span class="vd-msg" id="rqMsg" aria-live="polite"></span>
+            </div>
+            <div class="op-check" id="rqCheck"></div>
+          </div>
+        </div>
+        <div class="vd-panel">
+          <div class="vd-panel-h"><b>A4 미리보기</b><span>PREVIEW</span></div>
+          <div class="vd-body" style="padding:13px">
+            <div class="op-preview"><div class="op-page" id="rqPreview"></div></div>
           </div>
         </div>
       </div>
@@ -1584,7 +1758,7 @@
       else { verdict = "보류"; cls = "part"; why = "열람제한 기간(" + d.limit + ")이 지났지만 수집기는 재판정 전까지 계속 보류합니다."; }
     }
     else if(d.opp === "1"){ verdict = "완전공개"; cls = "pass"; why = "공개구분 1(공개) — 모든 파일을 요청합니다."; }
-    else if(oks.length){ verdict = "부분공개"; cls = "part"; why = "공개구분 2(부분공개) — 공개 파일 " + oks.length + "/" + d.files.length + "건만 수집합니다."; }
+    else if(oks.length){ verdict = "부분공개"; cls = "part"; why = "공개구분 2(부분공개) — 공개 파일 " + oks.length + "/" + d.files.length + "건을 수집합니다."; }
     else { verdict = "비공개"; cls = "block"; why = "공개구분 2이지만 공개된 파일이 없습니다."; }
     return {verdict:verdict, cls:cls, why:why, oks:oks};
   }
@@ -1829,7 +2003,10 @@
     if($("vdTabCount")) $("vdTabCount").textContent = DOCS.length + "건";
     renderSum();
     renderMatrix();
+    renderDist();
+    rqPickOptions();
     if($("opPreview")) renderOpinion();
+    if($("rqPreview")) renderRequest();
   }
 
   /* ── 제9조 제1항 호 대조표 ── */
@@ -1880,6 +2057,145 @@
       '<span>수집 가능 파일 <b>' + ok + '/' + files + '</b></span>' +
       '<span>마스킹 항목 <b>' + kinds + '종</b></span>' +
       '<span style="margin-left:auto">기준일 <b>' + TODAY + '</b> · 외부 전송 0건</span>';
+  }
+
+  /* ── 분포 요약 바 ── */
+  var VD_KINDS = [
+    {k:"pass", name:"완전공개", note:"파일 전부 수집"},
+    {k:"part", name:"부분공개", note:"공개 파일만 수집"},
+    {k:"block", name:"비공개", note:"파일 요청 차단"},
+    {k:"hold", name:"보류", note:"재판정 필요"}
+  ];
+
+  function verdictKind(d){
+    var v = summarize(d).verdict;
+    return v === "완전공개" ? "pass" : v === "부분공개" ? "part" : v === "보류" ? "hold" : "block";
+  }
+
+  /* 0.1% 단위로 나누되 합이 정확히 100이 되게 보정 */
+  function pctAll(counts, total){
+    if(!total) return counts.map(function(){ return 0; });
+    var raw = counts.map(function(n){ return n * 100 / total; });
+    var out = raw.map(function(x){ return Math.floor(x * 10) / 10; });
+    var sum = out.reduce(function(a, b){ return a + b; }, 0);
+    var diff = Math.round((100 - sum) * 10);
+    var order = raw.map(function(x, i){ return {i:i, f:x - out[i], n:counts[i]}; })
+      .filter(function(o){ return o.n > 0; })
+      .sort(function(a, b){ return b.f - a.f; });
+    for(var j = 0; j < diff && order.length; j++){
+      var t = order[j % order.length].i;
+      out[t] = Math.round((out[t] + 0.1) * 10) / 10;
+    }
+    return out;
+  }
+
+  function fmtPct(x){
+    var r = Math.round(x * 10) / 10;
+    return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + "%";
+  }
+
+  function reasonRollup(){
+    var byHo = {}, none = [];
+    HO_IDS.forEach(function(k){ byHo[k] = {ap:[], rv:[]}; });
+    DOCS.forEach(function(d, i){
+      var n = i + 1;
+      var bk = basisKeys(d);
+      if(bk.kind === "none"){ none.push(n); return; }
+      hoMatrix(d).forEach(function(r){
+        if(r.st === "apply") byHo[r.k].ap.push(n);
+        else if(r.st === "review") byHo[r.k].rv.push(n);
+      });
+    });
+    return {byHo:byHo, none:none};
+  }
+
+  function renderDist(){
+    var host = $("vdDist");
+    if(!host) return;
+    var n = DOCS.length;
+    var counts = {pass:0, part:0, block:0, hold:0};
+    var files = 0, okFiles = 0, mu = {}, reviewDocs = 0;
+    DOCS.forEach(function(d){
+      var s = summarize(d);
+      counts[verdictKind(d)]++;
+      files += d.files.length;
+      okFiles += s.oks.length;
+      d.mask.forEach(function(m){ mu[m] = 1; });
+      if(basisKeys(d).kind === "review") reviewDocs++;
+    });
+    var roll = reasonRollup();
+    var arr = VD_KINDS.map(function(v){ return counts[v.k]; });
+    var pcts = pctAll(arr, n);
+
+    $("vdDistMeta").textContent = n + "건 · 기준일 " + TODAY;
+
+    /* 누적 막대 */
+    var label = VD_KINDS.filter(function(v){ return counts[v.k] > 0; }).map(function(v, i){
+      var idx = VD_KINDS.indexOf(v);
+      return v.name + " " + counts[v.k] + "건(" + fmtPct(pcts[idx]) + ")";
+    }).join(" · ");
+    var bar = $("vdBar");
+    bar.setAttribute("aria-label", "판정 분포 — " + label);
+    bar.innerHTML = VD_KINDS.map(function(v, i){
+      var c = counts[v.k];
+      if(!c) return "";
+      var p = pcts[i];
+      var cls = "seg " + v.k + (p < 12 ? " narrow" : "") + (p < 6 ? " tiny" : "");
+      return '<div class="' + cls + '" style="flex:' + c + ' 1 0" title="' + esc(v.name + " " + c + "건 · " + fmtPct(p) + " · " + v.note) + '">' +
+        '<b>' + c + '</b><small>' + esc(v.name) + ' ' + esc(fmtPct(p)) + '</small></div>';
+    }).join("");
+
+    /* 범례 */
+    $("vdLegend").innerHTML = VD_KINDS.map(function(v, i){
+      var c = counts[v.k];
+      return '<div class="vd-lg ' + v.k + (c ? "" : " zero") + '" title="' + esc(v.name + " — " + v.note) + '">' +
+        '<i></i><span class="l">' + esc(v.name) + '</span>' +
+        '<span class="v">' + c + '건<em>' + (c ? esc(fmtPct(pcts[i])) : "—") + '</em></span></div>';
+    }).join("");
+
+    /* KPI */
+    var topHo = null, topN = 0;
+    HO_IDS.forEach(function(k){
+      var c = roll.byHo[k].ap.length;
+      if(c > topN){ topN = c; topHo = k; }
+    });
+    $("vdDistKpi").innerHTML = [
+      ["수집 가능 파일", okFiles + " / " + files],
+      ["마스킹 항목", Object.keys(mu).length + "종"],
+      ["검토 필요", reviewDocs + "건"],
+      ["최다 사유", topHo ? LAW[topHo].short + " " + topN + "건" : "—"]
+    ].map(function(x){
+      return '<span class="vd-kpi">' + esc(x[0]) + ' <b>' + esc(x[1]) + '</b></span>';
+    }).join("");
+
+    /* 사유 분포 */
+    var rows = HO_IDS.map(function(k){
+      var ap = roll.byHo[k].ap, rv = roll.byHo[k].rv;
+      var c = ap.length + rv.length;
+      var num = c === 0 ? "0건" : (ap.length ? ap.length + "건" + (rv.length ? "+" + rv.length : "") : "검토 " + rv.length);
+      var tip = c
+        ? LAW[k].law + " — 해당 " + ap.length + "건" + (rv.length ? " · 검토 " + rv.length + "건" : "") +
+          (ap.length ? " (" + ap.join(", ") + "번)" : "") + (rv.length ? " (" + rv.join(", ") + "번)" : "")
+        : LAW[k].law + " — 해당 문서 없음";
+      return '<div class="r' + (c ? "" : " zero") + '" title="' + esc(tip) + '">' +
+        '<div class="k"><b>' + esc(LAW[k].short) + '</b><span>' + esc(HO_TAG[k]) + '</span></div>' +
+        '<div class="track">' +
+          (ap.length ? '<i class="ap" style="flex:' + ap.length + ' 1 0"></i>' : "") +
+          (rv.length ? '<i class="rv" style="flex:' + rv.length + ' 1 0"></i>' : "") +
+          '<i style="flex:' + Math.max(0, n - c) + ' 1 0;background:transparent"></i>' +
+        '</div>' +
+        '<div class="n">' + num + '</div>' +
+      '</div>';
+    }).join("");
+    rows += '<div class="r none" title="' + esc("제9조 제1항 각 호 해당 없음 — 공개 대상" + (roll.none.length ? " (" + roll.none.join(", ") + "번)" : "")) + '">' +
+      '<div class="k"><b>공개</b><span>각 호 해당 없음</span></div>' +
+      '<div class="track"><i style="flex:' + roll.none.length + ' 1 0;background:#c7d1dd"></i>' +
+        '<i style="flex:' + Math.max(0, n - roll.none.length) + ' 1 0;background:transparent"></i></div>' +
+      '<div class="n">' + roll.none.length + '건</div></div>';
+    $("vdReasons").innerHTML = rows;
+
+    $("vdDistFoot").innerHTML = "문서 1건이 여러 호에 동시에 해당할 수 있어 사유별 건수의 합은 대상 건수보다 클 수 있습니다. " +
+      "‘검토’는 해당 여부를 추가로 검토해야 하는 문서 수이며, 최종 공개 여부는 기관의 비공개 세부 기준(제9조 제3항)과 정보공개심의회 심의를 따릅니다.";
   }
 
   function editDoc(i){
@@ -2034,7 +2350,7 @@
 
   /* ── 탭 ── */
   function showPane(id){
-    ["vdPaneBatch","vdPaneOpinion"].forEach(function(pid){
+    ["vdPaneBatch","vdPaneOpinion","vdPaneRequest"].forEach(function(pid){
       var el = $(pid);
       if(el) el.hidden = pid !== id;
     });
@@ -2045,6 +2361,7 @@
       b.tabIndex = on ? 0 : -1;
     });
     if(id === "vdPaneOpinion") renderOpinion();
+    if(id === "vdPaneRequest") renderRequest();
   }
 
   /* ── 검토의견서(.doc) ── */
@@ -2277,6 +2594,274 @@
     renderOpinion();
   }
 
+  /* ── 정보공개 청구서(.doc) ── */
+  var RQ_METHODS = [
+    {k:"file", label:"전자파일 (정보통신망 제공)"},
+    {k:"copy", label:"사본·복제물 교부"},
+    {k:"view", label:"열람 (방문)"},
+    {k:"mail", label:"우편 발송 (사본)"},
+    {k:"etc", label:"기타"}
+  ];
+  var RQ_DEFAULT = ["file"];
+  var RQ_BLANK = "(직접 기재)";
+  var rqPickIdx = 0;
+
+  function rqMethodsUI(){
+    var host = $("rqMethods");
+    if(!host) return;
+    host.innerHTML = RQ_METHODS.map(function(m){
+      return '<label><input type="checkbox" value="' + m.k + '"' + (RQ_DEFAULT.indexOf(m.k) >= 0 ? " checked" : "") + '><span>' + esc(m.label) + '</span></label>';
+    }).join("");
+  }
+
+  function rqMethodsPicked(){
+    var out = [];
+    document.querySelectorAll("#rqMethods input[type=checkbox]").forEach(function(cb){ if(cb.checked) out.push(cb.value); });
+    return out;
+  }
+
+  function rqModeLabel(k){
+    var m = RQ_METHODS.filter(function(x){ return x.k === k; })[0];
+    return m ? m.label : k;
+  }
+
+  function rqFromForm(){
+    function v(id){ var el = $(id); return el ? String(el.value || "").trim() : ""; }
+    return {
+      kind:v("rqKind") === "org" ? "org" : "person",
+      name:v("rqName"), rep:v("rqRep"), birth:v("rqBirth"), rrn:v("rqRrn"), addr:v("rqAddr"),
+      phone:v("rqPhone"), mail:v("rqMail"), org:v("rqOrg"), dept:v("rqDept"),
+      title:v("rqTitle"), content:v("rqContent"), attach:v("rqAttach"),
+      date:v("rqDate") || TODAY, etc:v("rqEtc"), methods:rqMethodsPicked()
+    };
+  }
+
+  function syncRqLabels(){
+    if(!$("rqKind")) return;
+    var org = $("rqKind").value === "org";
+    $("rqNameLbl").textContent = org ? "명칭" : "성명";
+    $("rqRrnLbl").textContent = org ? "사업자등록번호 (선택)" : "주민등록번호 (선택)";
+    $("rqBirthLbl").textContent = org ? "설립일 (선택)" : "생년월일";
+    $("rqRepWrap").hidden = !org;
+  }
+
+  function rqPickOptions(){
+    var sel = $("rqPick");
+    if(!sel) return;
+    var keep = rqPickIdx;
+    sel.innerHTML = DOCS.map(function(d, i){
+      return '<option value="' + i + '">' + esc((i + 1) + ". " + (d.title || "(제목 없음)")) + '</option>';
+    }).join("");
+    if(keep >= 0 && keep < DOCS.length){ sel.value = String(keep); }
+    else { rqPickIdx = 0; sel.value = "0"; }
+  }
+
+  function rqDocOf(){ return rqPickIdx >= 0 && rqPickIdx < DOCS.length ? DOCS[rqPickIdx] : null; }
+
+  function rqFillFrom(i){
+    var d = DOCS[i];
+    if(!d) return;
+    rqPickIdx = i;
+    $("rqOrg").value = d.org || "";
+    $("rqDept").value = d.dept || "";
+    $("rqTitle").value = "「" + (d.title || "원문정보") + "」 원문 파일 공개 청구";
+    var lines = [];
+    lines.push("정보공개포털(open.go.kr)에 공표된 원문정보 가운데 아래 문서의 본문·첨부 파일 일체를 청구합니다.");
+    lines.push("");
+    lines.push("· 문서명: " + (d.title || "—"));
+    lines.push("· 생산기관: " + (d.org || "—") + (d.dept ? " / " + d.dept : ""));
+    lines.push("· 생산일자: " + (d.date || "—") + (d.reg ? "  ·  원문등록번호 " + d.reg : ""));
+    lines.push("· 공개구분: " + (OPP_NAME[d.opp] || d.opp) + (d.limit ? " (열람제한일 " + d.limit + ")" : ""));
+    if(d.opp === "2" || d.opp === "5"){
+      lines.push("");
+      lines.push("일부가 비공개 대상이라면 「공공기관의 정보공개에 관한 법률」 제14조에 따라 공개 가능한 부분과 비공개 부분을 분리하여 공개하여 주시기 바랍니다.");
+    }
+    $("rqContent").value = lines.join("\n");
+    renderRequest();
+  }
+
+  function rqRows(o){
+    var d = rqDocOf();
+    var H = [];
+    H.push('<p class="op-org">정보공개 청구서 · 청구일 ' + esc(o.date) + '</p>');
+    H.push('<div class="op-tscroll"><table class="op-head">' +
+      '<tr><th>접수번호</th><td class="rq-blank">기관 기재</td><th>접수일</th><td class="rq-blank">기관 기재</td></tr>' +
+      '<tr><th>처리기간</th><td colspan="3">청구를 받은 날부터 10일 이내 (제11조 제1항 · 부득이한 경우 10일 범위 연장)</td></tr>' +
+      '</table></div>');
+    H.push('<h1>정보공개 청구서</h1>');
+    H.push('<p class="rq-to"><b>수신</b>' + esc(o.org || "○○○") + ' 귀하' + (o.dept ? ' <span class="m">(' + esc(o.dept) + ')</span>' : '') + '</p>');
+    H.push('<div class="rq-subj"><b>제목</b>' + esc(o.title || "(청구 제목)") + '</div>');
+    H.push('<p>「공공기관의 정보공개에 관한 법률」 제10조에 따라 다음과 같이 정보의 공개를 청구합니다.</p>');
+
+    H.push('<h2>1. 청구인</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:18%">구분</th><td style="width:32%">' + esc(o.kind === "org" ? "법인·단체" : "개인") + '</td>' +
+      '<th style="width:18%">' + (o.kind === "org" ? "명칭" : "성명") + '</th><td>' + esc(o.name || RQ_BLANK) + '</td></tr>' +
+      (o.kind === "org" ? '<tr><th>대표자</th><td>' + esc(o.rep || RQ_BLANK) + '</td><th>사업자등록번호</th><td>' + esc(o.rrn || "해당 없음") + '</td></tr>' : '') +
+      '<tr><th>' + (o.kind === "org" ? "설립일" : "생년월일") + '</th><td>' + esc(o.birth || RQ_BLANK) + '</td>' +
+        '<th>' + (o.kind === "org" ? "—" : "주민등록번호") + '</th><td>' + esc(o.kind === "org" ? "—" : (o.rrn || "해당 없음(본인 확인 필요 시)")) + '</td></tr>' +
+      '<tr><th>주소</th><td colspan="3">' + esc(o.addr || RQ_BLANK) + '</td></tr>' +
+      '<tr><th>연락처</th><td>' + esc(o.phone || RQ_BLANK) + '</td><th>전자우편</th><td>' + esc(o.mail || RQ_BLANK) + '</td></tr>' +
+      '</table></div>');
+
+    if(d){
+      H.push('<h2>2. 청구 대상 정보</h2>');
+      H.push('<div class="op-tscroll"><table class="op-t">' +
+        '<tr><th style="width:18%">문서명</th><td colspan="3">' + esc(d.title || "—") + '</td></tr>' +
+        '<tr><th>생산기관</th><td style="width:32%">' + esc(d.org || "—") + (d.dept ? ' / ' + esc(d.dept) : '') + '</td>' +
+          '<th style="width:18%">생산일자</th><td>' + esc(d.date || "—") + '</td></tr>' +
+        '<tr><th>원문등록번호</th><td class="m">' + esc(d.reg || "—") + '</td><th>공개구분</th><td>' + esc(OPP_NAME[d.opp] || d.opp) + ' (' + esc(d.opp) + ')</td></tr>' +
+        '</table></div>');
+    }
+
+    var no = d ? 3 : 2;
+    H.push('<h2>' + no + '. 청구 내용</h2>');
+    var body = (o.content || "").split("\n").map(function(x){ return x ? esc(x) : "&nbsp;"; }).join("<br>");
+    H.push('<p class="rq-body">' + (body || "(청구 내용을 적으세요)") + '</p>');
+
+    H.push('<h2>' + (no + 1) + '. 공개방법</h2>');
+    H.push('<div class="rq-list">' + RQ_METHODS.map(function(m){
+      var on = o.methods.indexOf(m.k) >= 0;
+      var lbl = m.k === "etc" && o.etc ? "기타 — " + o.etc : m.label;
+      return '<div><span class="ck">' + (on ? "☑" : "□") + '</span><span>' + esc(lbl) + '</span></div>';
+    }).join("") + '</div>');
+    if(!o.methods.length) H.push('<p class="note">공개방법을 하나 이상 선택하세요. 전자적 형태로 보유한 정보는 전자파일 제공을 요청할 수 있습니다(제15조 제1항).</p>');
+
+    H.push('<h2>' + (no + 2) + '. 붙임</h2>');
+    H.push('<p>' + esc(o.attach || "없음") + '</p>');
+
+    H.push('<div class="rq-sign"><span><b>청구일</b> ' + esc(o.date) + '</span>' +
+      '<span><b>청구인</b> ' + esc(o.name || RQ_BLANK) + ' <em>(서명 또는 인)</em></span>' +
+      (o.kind === "org" ? '<span><b>대표자</b> ' + esc(o.rep || RQ_BLANK) + ' <em>(서명 또는 인)</em></span>' : '') + '</div>');
+
+    H.push('<div class="rq-guide"><b>처리 절차 안내</b><br>' +
+      '· 접수 — 청구서(전자문서 포함)를 해당 정보를 보유·관리하는 공공기관에 제출합니다(제10조 제1항).<br>' +
+      '· 결정 — 청구를 받은 날부터 10일 이내에 공개 여부를 결정합니다(제11조 제1항). 부득이한 경우 그 기간이 끝나는 날의 다음 날부터 10일 범위에서 연장하고, 연장 사실·사유를 문서로 통지합니다(제11조 제2항).<br>' +
+      '· 통지 — 공개를 결정하면 공개의 일시·장소 등을 밝혀 통지합니다(제13조 제1항). 비공개로 결정하면 근거 호를 포함한 비공개 이유와 불복의 방법·절차를 구체적으로 밝혀 문서로 통지합니다(제13조 제5항).<br>' +
+      '· 부분공개 — 비공개 부분과 공개 가능한 부분이 섞여 있으면 분리해 공개합니다(제14조).<br>' +
+      '· 전자적 공개 — 전자적 형태로 보유한 정보를 전자적 형태로 요청하면 정보의 성질상 현저히 곤란한 경우를 제외하고 요청에 따릅니다(제15조 제1항).<br>' +
+      '· 비용 — 공개·우송에 드는 비용은 실비 범위에서 청구인이 부담합니다(제17조 제1항).<br>' +
+      '· 불복 — 결정 통지를 받은 날부터 30일 이내에 문서로 이의신청을 할 수 있습니다(제18조 제1항).</div>');
+    H.push('<p class="foot">근거 「공공기관의 정보공개에 관한 법률」(법률 제19408호, 시행 2023. 11. 17.) · 청구일 ' + esc(o.date) + ' · open-go-kr-archive</p>');
+    return H.join("\n");
+  }
+
+  function buildRequestDoc(o){
+    var H = [];
+    H.push('<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">');
+    H.push('<title>' + esc((o.date ? o.date + " " : "") + "정보공개 청구서") + '</title>');
+    H.push('<style>@page{size:A4;margin:20mm 18mm}' +
+      'body{font-family:"맑은 고딕","Malgun Gothic","돋움",Dotum,sans-serif;font-size:10.5pt;color:#111;line-height:1.66;margin:0;word-break:keep-all}' +
+      'h1{font-family:"바탕","Batang",serif;font-size:20pt;text-align:center;letter-spacing:.24em;margin:14px 0 8px;font-weight:700}' +
+      'h2{font-size:11pt;margin:14px 0 5px;padding-bottom:3px;border-bottom:1px solid #333}' +
+      'p{margin:4px 0;text-align:justify}' +
+      'table{border-collapse:collapse;width:100%;margin:5px 0 9px;font-size:9pt;table-layout:fixed}' +
+      'th,td{border:1px solid #777;padding:3px 6px;vertical-align:top;text-align:left;word-break:break-all}' +
+      'th{background:#eef2f7;font-weight:700}' +
+      '.op-head th{width:20%}.op-head td{width:30%}' +
+      '.op-org{font-size:9pt;color:#444;text-align:right;border-bottom:2px solid #222;padding-bottom:4px;margin-bottom:8px}' +
+      '.rq-to{margin:10px 0 0;font-size:10pt}' +
+      '.rq-to b,.rq-subj b{margin-right:7px}' +
+      '.rq-subj{margin:5px 0 8px;padding:5px 8px;border-top:1.5pt solid #333;border-bottom:1px solid #aaa;font-size:11pt}' +
+      '.rq-body{font-size:10.5pt;line-height:1.72}' +
+      '.rq-list{font-size:10.5pt;line-height:1.8}' +
+      '.rq-list div{margin:1px 0}' +
+      '.rq-list .ck{display:inline-block;width:15px}' +
+      '.rq-blank{color:#8a97a6}' +
+      '.rq-sign{margin-top:16px;text-align:right;font-size:10.5pt;line-height:1.85}' +
+      '.rq-sign span{display:block}' +
+      '.rq-sign em{font-style:normal;color:#555}' +
+      '.rq-guide{margin-top:16px;border:1px solid #9aa8b8;background:#f7f9fc;padding:8px 10px;font-size:8.8pt;line-height:1.62;color:#2b3846}' +
+      '.note{font-size:8.6pt;color:#555}' +
+      '.m{font-family:Consolas,"Courier New",monospace;font-size:8.4pt}' +
+      '.foot{margin-top:18px;border-top:1px solid #bbb;padding-top:6px;font-size:8pt;color:#555}' +
+      '.op-tscroll{overflow:visible}' +
+      '</style></head><body>');
+    H.push(rqRows(o));
+    H.push('</body></html>');
+    return H.join("\n");
+  }
+
+  function rqFileName(o){
+    return "open-go-kr_정보공개_청구서_" + String(o.date || TODAY).replace(/-/g, "") + ".doc";
+  }
+
+  function rqSelfCheck(full, o){
+    var bad = (full.match(/\uFFFD/g) || []).length;
+    return [
+      {ok: full.charCodeAt(0) === 0xFEFF, t:"UTF-8 BOM(\\uFEFF) 머리말"},
+      {ok: /<meta charset="utf-8">/i.test(full), t:"charset=utf-8 선언"},
+      {ok: full.indexOf("@page{size:A4") >= 0, t:"A4 용지 @page 설정"},
+      {ok: bad === 0, t:"깨진 문자(U+FFFD) " + bad + "건"},
+      {ok: full.indexOf("제10조") >= 0 && full.indexOf("제10조 제1항") >= 0, t:"근거 조문 — 제10조(청구방법)"},
+      {ok: true, t: o.name ? "청구인 성명 " + o.name : "청구인 성명 빈칸 — 인쇄 후 직접 기재"},
+      {ok: o.methods.length > 0, t: "공개방법 " + (o.methods.length ? o.methods.map(rqModeLabel).join(" · ") : "미선택")},
+      {ok: !!o.title, t: o.title ? "청구 제목" : "청구 제목 빈칸"},
+      {ok: full.indexOf("10일 이내") >= 0, t:"처리기간 안내(10일)"},
+      {ok: full.indexOf("서명 또는 인") >= 0, t:"청구인 서명란"},
+      {ok: !/undefined|NaN|\$\{/.test(full), t:"빈 값·템플릿 잔여 없음"}
+    ];
+  }
+
+  function renderRequest(){
+    if(!$("rqPreview")) return;
+    var o = rqFromForm();
+    $("rqPreview").innerHTML = rqRows(o);
+    var d = rqDocOf();
+    var note = $("rqPickedNote");
+    if(note){
+      if(d){
+        var s = summarize(d), bk = basisKeys(d);
+        note.innerHTML = "선택한 문서의 판정 — <b>" + esc(s.verdict) + "</b> · " +
+          esc(bk.kind === "none" ? "제9조 제1항 각 호 해당 없음" : bk.keys.map(function(k){ return LAW[k].law; }).join(", ") + (bk.kind === "review" ? " (검토 필요)" : "")) +
+          " · 수집 가능 파일 " + s.oks.length + "/" + d.files.length;
+      } else {
+        note.textContent = "판정 목록에서 문서를 고르면 제목·대상 기관·청구 내용이 채워집니다.";
+      }
+    }
+    var items = rqSelfCheck("\uFEFF" + buildRequestDoc(o), o);
+    var bad = items.filter(function(x){ return !x.ok; }).length;
+    $("rqCheck").innerHTML = '<p class="op-check-h">내보내기 사전 검증 — ' +
+      (bad ? '<b style="color:var(--red)">' + bad + '건 확인 필요</b>' : '<b style="color:var(--teal)">' + items.length + '/' + items.length + ' 통과</b>') + '</p>' +
+      items.map(function(x){
+        return '<div><span class="ck ' + (x.ok ? "ok" : "no") + '">' + (x.ok ? "✓" : "!") + '</span><span>' + esc(x.t) + '</span></div>';
+      }).join("");
+  }
+
+  function initRequest(){
+    if(!$("rqPreview")) return;
+    rqMethodsUI();
+    $("rqDate").value = TODAY;
+    $("rqForm").addEventListener("input", function(){ renderRequest(); rqMsgClear(); });
+    $("rqKind").addEventListener("change", function(){ syncRqLabels(); renderRequest(); });
+    $("rqPick").addEventListener("change", function(){
+      rqPickIdx = Number($("rqPick").value) || 0;
+      rqFillFrom(rqPickIdx);
+      rqMsg("배치 " + (rqPickIdx + 1) + "번 문서로 제목·대상을 채웠습니다.", true);
+    });
+    $("rqPickGo").addEventListener("click", function(){
+      rqPickIdx = Number($("rqPick").value) || 0;
+      rqFillFrom(rqPickIdx);
+      rqMsg("배치 " + (rqPickIdx + 1) + "번 문서로 제목·대상을 채웠습니다.", true);
+    });
+    $("rqDoc").addEventListener("click", function(){
+      var o = rqFromForm();
+      save(rqFileName(o), "\uFEFF" + buildRequestDoc(o), "application/msword", $("rqMsg"));
+      renderRequest();
+    });
+    $("rqBack").addEventListener("click", function(){ showPane("vdPaneBatch"); });
+    syncRqLabels();
+    rqFillFrom(0);
+  }
+
+  function rqMsg(text, ok){
+    var el = $("rqMsg");
+    if(!el) return;
+    el.textContent = text || "";
+    el.className = "vd-msg" + (ok ? " on" : "");
+  }
+  function rqMsgClear(){ rqMsg("", false); }
+
   /* ── 초기화 · 이벤트 ── */
   function init(){
     if(!$("vdTable")) return;
@@ -2405,6 +2990,7 @@
     renderResult(DOCS[0]);
     renderBatch();
     initOpinion();
+    initRequest();
   }
 
   if(document.readyState === "loading"){
