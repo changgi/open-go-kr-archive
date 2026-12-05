@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
-<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·CSV 내보내기.">
+<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·CSV 내보내기.">
 <link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
 <meta property="og:title" content="open.go.kr 원문정보 자동 수집 시스템">
 <meta property="og:description" content="수집기 · Supabase · MCP 서버 · Next.js 대시보드 — 인터랙티브 아키텍처와 검색 흐름 쇼케이스">
@@ -623,6 +623,47 @@
   .op-page .rq-guide{margin-top:12px;border:1px solid #c9d3df;background:#f7f9fc;padding:7px 9px;font-size:10px;line-height:1.66;color:#3d4b5c;border-radius:2px}
   .op-page .rq-guide b{color:var(--ink-3)}
 
+  /* ───── 기관 유형 빠른 프리셋 (청구서·이의신청서 공용) ───── */
+  .org-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .org-lab{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:-.01em;white-space:nowrap}
+  .org-presets{display:inline-flex;flex-wrap:wrap;gap:5px}
+  .org-preset{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);background:#fff;border-radius:999px;
+    padding:4px 10px;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink-3);cursor:pointer;line-height:1.4;transition:.14s}
+  .org-preset:hover{border-color:var(--blue-t2);background:var(--blue-t);color:var(--blue-d)}
+  .org-preset:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .org-preset .ic{font-size:12px;line-height:1}
+  .org-note{flex-basis:100%;font-size:10px;color:var(--soft);line-height:1.55;margin-top:1px}
+  .org-note.on{color:var(--blue-d)}
+
+  /* ───── 정보공개 이의신청서 ───── */
+  .ob-list{display:grid;gap:6px;margin:3px 0 5px;max-height:228px;overflow:auto;padding:1px 2px 1px 0}
+  .ob-item{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:start;border:1px solid var(--line);
+    border-radius:9px;padding:7px 9px;background:#fff;cursor:pointer;transition:.12s}
+  .ob-item:hover{border-color:var(--blue-t2);background:var(--blue-t)}
+  .ob-item.on{border-color:var(--blue-t2);background:var(--blue-t);box-shadow:inset 0 0 0 1px var(--blue-t2)}
+  .ob-item input{width:15px;height:15px;margin:2px 0 0;accent-color:var(--blue)}
+  .ob-item .t{display:block;font-size:12px;font-weight:600;color:var(--ink-3);line-height:1.45;overflow-wrap:anywhere}
+  .ob-item .m{display:block;font-size:10px;color:var(--soft);line-height:1.5;margin-top:2px;font-family:var(--mono)}
+  .ob-item .m em{font-style:normal;font-family:var(--sans)}
+  .ob-none{border:1px dashed var(--line-2);border-radius:9px;padding:12px;font-size:11.5px;color:var(--soft);line-height:1.6;text-align:center}
+  .ob-deadline{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:5px;border:1px solid var(--line-2);border-radius:8px;
+    padding:4px 9px;font-size:11.5px;color:var(--muted);background:var(--surf);line-height:1.5}
+  .ob-deadline b{font-family:var(--mono);color:var(--ink-3);font-weight:650}
+  .ob-deadline em{font-style:normal;font-family:var(--mono);font-size:10.5px}
+  .ob-deadline.ok{border-color:#b6e6db;background:var(--teal-t);color:#0a6a5c}
+  .ob-deadline.ok b{color:#0a6a5c}
+  .ob-deadline.warn{border-color:#f0dcb8;background:var(--amber-t);color:#8a5a08}
+  .ob-deadline.warn b{color:#8a5a08}
+  .ob-deadline.over{border-color:#f6cdc7;background:var(--red-t);color:var(--red)}
+  .ob-deadline.over b{color:var(--red)}
+  .ob-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 9px}
+  .ob-head .obj{font-size:11.5px;color:var(--muted)}
+  .ob-head .obj b{color:var(--ink-3)}
+  .ob-head .vd-ghost{margin-left:auto}
+  .ob-head .vd-ghost[disabled]{opacity:.45;cursor:not-allowed}
+  .op-page .ob-t td,.op-page .ob-t th{font-size:10px}
+  .op-page .ob-sub{font-size:10px;color:var(--muted);margin:2px 0 0}
+
   /* 반응형은 위 기본 규칙 뒤에 두어야 이깁니다 */
   @media (max-width:1000px){ .vd-op{grid-template-columns:minmax(0,1fr)} }
   @media (max-width:860px){
@@ -631,8 +672,9 @@
     .vd-rsn .r.none{grid-column:auto}
   }
   @media (max-width:560px){
-    .vd-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:0}
-    .vd-tab{justify-content:center;text-align:center;font-size:11.5px;padding:9px 5px;white-space:normal;line-height:1.32}
+    .vd-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:0}
+    .vd-tab{justify-content:center;text-align:center;font-size:11.5px;padding:9px 5px;white-space:normal;line-height:1.32;border-bottom:1px solid var(--line)}
+    .vd-tab.on{border-bottom-color:var(--blue)}
     .vd-tab .n{display:none}
     .vd-tab .sfx{display:none}
     .vd-bar{height:40px;margin:0 14px}
@@ -654,6 +696,12 @@
     #rqPreview th,#rqPreview td{padding:2px 4px}
     #rqPreview .op-tscroll{overflow-x:visible;margin:4px 0 8px}
     #rqPreview h1{font-size:16px;letter-spacing:.14em}
+    #obPreview table{min-width:0;font-size:9px}
+    #obPreview th,#obPreview td{padding:2px 4px}
+    #obPreview .op-tscroll{overflow-x:visible;margin:4px 0 8px}
+    #obPreview h1{font-size:15px;letter-spacing:.02em}
+    .ob-list{max-height:none}
+    .ob-head .vd-ghost{margin-left:0;width:100%;justify-content:center}
   }
   @media (max-width:520px){
     .vd-tab{padding:9px 10px;font-size:12.5px;gap:6px}
@@ -828,8 +876,8 @@
     <div class="sec-head">
       <div>
                 <p class="sec-no">04 / 공개여부 판정</p>
-        <h2>⚖️ 공개여부 판정 · 분포 요약 · 검토의견서 · 정보공개 청구서</h2>
-        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>로 한눈에 보여 준 뒤 <b>정보공개 검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <h2>⚖️ 공개여부 판정 · 분포 요약 · 검토의견서 · 청구서 · 이의신청서</h2>
+        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>로 한눈에 보여 준 뒤 <b>정보공개 검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>정보공개 이의신청서(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
       </div>
       <div class="flowbar">
         <span class="hint">판정 기준일 <b class="mono" id="vdToday">—</b> · 작성 <b class="mono" id="vdKst">—</b><br>근거 「공공기관의 정보공개에 관한 법률」 제9조 제1항</span>
@@ -840,6 +888,7 @@
       <button class="vd-tab on" id="vdTabBatch" type="button" role="tab" aria-selected="true" aria-controls="vdPaneBatch" data-pane="vdPaneBatch"><span class="n">01</span> 다건 일괄 판정 <span class="mono" id="vdTabCount">5건</span></button>
       <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> 정보공개 검토의견서<span class="sfx">(.doc)</span></button>
       <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> 정보공개 청구서<span class="sfx">(.doc)</span></button>
+      <button class="vd-tab" id="vdTabObjection" type="button" role="tab" aria-selected="false" aria-controls="vdPaneObjection" data-pane="vdPaneObjection"><span class="n">04</span> 정보공개 이의신청서<span class="sfx">(.doc)</span></button>
     </div>
 
     <div class="vd-pane" id="vdPaneBatch" role="tabpanel" aria-labelledby="vdTabBatch">
@@ -1026,6 +1075,11 @@
               <label class="vd-field wide"><span>주소</span><input id="rqAddr" type="text" maxlength="120" placeholder="시·도, 시·군·구, 도로명, 상세주소"></label>
               <label class="vd-field"><span>연락처 (전화)</span><input id="rqPhone" type="tel" maxlength="24" placeholder="010-0000-0000"></label>
               <label class="vd-field"><span>전자우편</span><input id="rqMail" type="email" maxlength="60" placeholder="name@example.com"></label>
+              <div class="vd-field wide org-row">
+                <span class="org-lab">🏛️ 기관 유형 빠른 프리셋</span>
+                <div class="org-presets" id="rqOrgPresets" role="group" aria-label="기관 유형 빠른 프리셋 — 청구서"></div>
+                <span class="org-note" id="rqOrgNote">중앙부처·교육청·지자체 예시로 기관명과 담당부서를 채웁니다. 실제 기관에 맞게 고쳐 쓰세요.</span>
+              </div>
               <label class="vd-field"><span>대상 기관</span><input id="rqOrg" type="text" maxlength="60" placeholder="예: 서울특별시교육청"></label>
               <label class="vd-field"><span>담당부서 (선택)</span><input id="rqDept" type="text" maxlength="40" placeholder="예: 행정지원과"></label>
               <label class="vd-field wide"><span>청구 제목</span><input id="rqTitle" type="text" maxlength="120" placeholder="예: 「2026년 겨울 독서캠프」 운영 결과 보도자료 원문 공개 청구"></label>
@@ -1050,6 +1104,68 @@
           <div class="vd-panel-h"><b>A4 미리보기</b><span>PREVIEW</span></div>
           <div class="vd-body" style="padding:13px">
             <div class="op-preview"><div class="op-page" id="rqPreview"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vd-pane" id="vdPaneObjection" role="tabpanel" aria-labelledby="vdTabObjection" hidden>
+      <div class="vd-op">
+        <div class="vd-panel">
+          <div class="vd-panel-h"><b>이의신청 대상 · 신청인 · 통지 정보</b><span>OBJECTION</span></div>
+          <div class="vd-body">
+            <p class="vd-form-cap">「정보공개법」 <b>제18조 제1항</b>은 비공개·부분공개 결정 통지를 받은 날부터 <b>30일 이내</b>에 문서로 이의신청할 수 있게 합니다. 판정 목록의 <b>부분공개·비공개·열람제한 문서</b>를 고르면 비공개 사유(제9조 제1항 각 호)와 <b>분리공개(제14조)</b> 요지가 자동으로 채워집니다. <b>입력한 값은 페이지를 떠나면 사라지며 어디에도 전송·저장되지 않습니다.</b></p>
+            <div class="ob-head">
+              <span class="obj">이의신청 대상 <b id="obSelCount">0건</b> · 배치에서 고르기</span>
+              <button class="vd-ghost" id="obPickAll" type="button">비공개·부분공개 전체 선택</button>
+            </div>
+            <div class="ob-list" id="obPicks" role="group" aria-label="이의신청 대상 문서 선택"></div>
+            <p class="rq-note" id="obPickNote"></p>
+            <div class="op-fields" id="obForm" autocomplete="off">
+              <label class="vd-field"><span>신청인 구분</span>
+                <select id="obKind">
+                  <option value="person" selected>개인</option>
+                  <option value="org">법인·단체</option>
+                </select>
+              </label>
+              <label class="vd-field"><span id="obNameLbl">성명</span><input id="obName" type="text" maxlength="40" placeholder="인쇄 후 직접 기재해도 됩니다"></label>
+              <label class="vd-field"><span id="obBirthLbl">생년월일</span><input id="obBirth" type="date" min="1900-01-01" max="2026-12-31"></label>
+              <label class="vd-field" id="obRepWrap" hidden><span>대표자 성명</span><input id="obRep" type="text" maxlength="40"></label>
+              <label class="vd-field wide"><span>주소</span><input id="obAddr" type="text" maxlength="120" placeholder="시·도, 시·군·구, 도로명, 상세주소"></label>
+              <label class="vd-field"><span>연락처 (전화)</span><input id="obPhone" type="tel" maxlength="24" placeholder="010-0000-0000"></label>
+              <label class="vd-field"><span>전자우편</span><input id="obMail" type="email" maxlength="60" placeholder="name@example.com"></label>
+              <div class="vd-field wide org-row">
+                <span class="org-lab">🏛️ 기관 유형 빠른 프리셋</span>
+                <div class="org-presets" id="obOrgPresets" role="group" aria-label="기관 유형 빠른 프리셋 — 이의신청서"></div>
+                <span class="org-note" id="obOrgNote">중앙부처·교육청·지자체 예시로 기관명과 담당부서를 채웁니다. 실제 기관에 맞게 고쳐 쓰세요.</span>
+              </div>
+              <label class="vd-field"><span>대상 기관 (결정한 기관)</span><input id="obOrg" type="text" maxlength="60" placeholder="예: 서울특별시교육청"></label>
+              <label class="vd-field"><span>담당부서 (선택)</span><input id="obDept" type="text" maxlength="40" placeholder="예: 행정지원과"></label>
+              <label class="vd-field"><span>당초 청구일</span><input id="obReqDate" type="date" min="2000-01-01" max="2099-12-31"></label>
+              <label class="vd-field"><span>접수·청구번호 (선택)</span><input id="obReqNo" type="text" class="mono" maxlength="40"></label>
+              <label class="vd-field"><span>결정 통지일</span><input id="obNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
+              <label class="vd-field"><span>통지 문서번호 (선택)</span><input id="obNoticeNo" type="text" class="mono" maxlength="40"></label>
+              <label class="vd-field"><span>이의신청일</span><input id="obDate" type="date" min="2000-01-01" max="2099-12-31"></label>
+              <div class="vd-field"><span>이의신청 기한 (자동 계산)</span><div class="ob-deadline" id="obDeadline">통지일을 입력하면 계산됩니다</div></div>
+              <div class="vd-field wide">
+                <span>이의신청의 취지 및 이유 <em style="font-style:normal;font-weight:400;color:var(--soft)">— 선택한 문서·근거 호로 자동 작성</em></span>
+                <textarea id="obReason" rows="9" maxlength="4000" placeholder="대상 문서를 고르면 비공개 사유와 분리공개 요지가 자동으로 채워집니다. 자유롭게 고쳐 쓰세요."></textarea>
+              </div>
+              <label class="vd-field wide"><span>붙임 (선택)</span><input id="obAttach" type="text" maxlength="80" placeholder="예: 결정 통지서 사본 1부"></label>
+            </div>
+            <div class="vd-actions">
+              <button class="runbtn" id="obDoc" type="button">⚖️ 정보공개 이의신청서(.doc) 내려받기</button>
+              <button class="vd-ghost" id="obRewrite" type="button">↻ 취지 자동 작성</button>
+              <button class="vd-ghost" id="obBack" type="button">← 배치로 돌아가기</button>
+              <span class="vd-msg" id="obMsg" aria-live="polite"></span>
+            </div>
+            <div class="op-check" id="obCheck"></div>
+          </div>
+        </div>
+        <div class="vd-panel">
+          <div class="vd-panel-h"><b>A4 미리보기</b><span>PREVIEW</span></div>
+          <div class="vd-body" style="padding:13px">
+            <div class="op-preview"><div class="op-page" id="obPreview"></div></div>
           </div>
         </div>
       </div>
@@ -2358,7 +2474,7 @@
 
   /* ── 탭 ── */
   function showPane(id){
-    ["vdPaneBatch","vdPaneOpinion","vdPaneRequest"].forEach(function(pid){
+    ["vdPaneBatch","vdPaneOpinion","vdPaneRequest","vdPaneObjection"].forEach(function(pid){
       var el = $(pid);
       if(el) el.hidden = pid !== id;
     });
@@ -2370,6 +2486,7 @@
     });
     if(id === "vdPaneOpinion") renderOpinion();
     if(id === "vdPaneRequest") renderRequest();
+    if(id === "vdPaneObjection"){ renderObPicks(); renderObjection(); }
   }
 
   /* ── 검토의견서(.doc) ── */
@@ -2840,6 +2957,7 @@
     if(!$("rqPreview")) return;
     rqMethodsUI();
     $("rqDate").value = TODAY;
+    initOrgPresets("rqOrgPresets", "rqOrg", "rqDept", "rqOrgNote", function(){ renderRequest(); });
     $("rqForm").addEventListener("input", function(){ renderRequest(); rqMsgClear(); });
     $("rqKind").addEventListener("change", function(){ syncRqLabels(); renderRequest(); });
     $("rqPick").addEventListener("change", function(){
@@ -2869,6 +2987,436 @@
     el.className = "vd-msg" + (ok ? " on" : "");
   }
   function rqMsgClear(){ rqMsg("", false); }
+
+  /* ── 기관 유형 빠른 프리셋 (청구서 · 이의신청서 공용) ── */
+  var ORG_PRESETS = [
+    {k:"central", icon:"🏛️", label:"중앙부처", items:[["행정안전부","정보공개제도과"],["국가기록원","행정지원과"]]},
+    {k:"edu", icon:"🎓", label:"교육청", items:[["서울특별시교육청","행정지원과"],["경기도교육청","감사관"]]},
+    {k:"local", icon:"🏙️", label:"지자체", items:[["경기도 성남시","행정지원과"],["서울특별시","정보공개과"]]}
+  ];
+
+  function initOrgPresets(hostId, orgId, deptId, noteId, onFill){
+    var host = $(hostId);
+    if(!host || !$(orgId)) return;
+    var cursor = {};
+    host.innerHTML = ORG_PRESETS.map(function(p, i){
+      return '<button class="org-preset" type="button" data-i="' + i + '" aria-label="' + esc(p.label) +
+        ' 예시 기관으로 기관명·담당부서 채우기"><span class="ic" aria-hidden="true">' + p.icon + '</span>' + esc(p.label) + '</button>';
+    }).join("");
+    host.addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest(".org-preset") : null;
+      if(!b) return;
+      var p = ORG_PRESETS[Number(b.getAttribute("data-i"))];
+      if(!p) return;
+      var n = cursor[p.k] || 0;
+      var item = p.items[n % p.items.length];
+      cursor[p.k] = n + 1;
+      $(orgId).value = item[0];
+      if($(deptId)) $(deptId).value = item[1];
+      var note = noteId ? $(noteId) : null;
+      if(note){
+        note.textContent = "예시 — " + item[0] + " · " + item[1] + (p.items.length > 1 ? " (같은 유형을 다시 누르면 다른 예시)" : "");
+        note.classList.add("on");
+      }
+      if(onFill) onFill();
+    });
+  }
+
+  /* ── 정보공개 이의신청서(.doc) ── */
+  var OB_BLANK = "(직접 기재)";
+  var obPick = [];
+  var obDirty = false;
+  var obSeeded = false;
+
+  var HO_OBJ = {
+    "1":"제1호에 따라 비밀·비공개로 규정한 법률 조문과 근거를 구체적으로 밝혀 주시기 바랍니다. 그런 규정이 없다면 비공개 사유가 존재하지 않는 것입니다.",
+    "2":"국가안전보장·국방·통일·외교관계 등 국가의 중대한 이익을 현저히 해칠 우려가 있다는 점을 구체적으로 소명하여 주시기 바랍니다.",
+    "3":"국민의 생명·신체 및 재산의 보호에 현저한 지장을 초래할 우려가 있다는 사유를 구체적으로 밝혀 주시기 바랍니다.",
+    "4":"진행 중인 재판·수사 등에 해당한다면 사건번호와 진행 경과를 밝혀 주시고, 종결된 사안이라면 제9조 제2항에 따라 공개로 전환하여 주시기 바랍니다.",
+    "5":"의사결정·내부검토 과정이 이미 종결되었다면 제9조 제2항에 따라 비공개의 필요성이 없어진 것으로 보아 공개하여 주시기 바랍니다. 진행 중이라 하더라도 비공개 단계와 종료 예정일을 밝혀 주시기 바랍니다.",
+    "6":"성명·연락처 등 개인을 식별할 수 있는 부분만 마스킹하고 나머지 부분은 제14조에 따라 분리하여 공개하여 주시기 바랍니다. 담당 공무원의 성명·직위는 제6호 라목에 따라 공개 대상입니다.",
+    "7":"경영상·영업상 비밀로 보호할 정당한 이익과 공개로 현저히 침해되는 이익을 구체적으로 소명하여 주시기 바랍니다.",
+    "8":"부동산 투기·매점매석 등으로 특정인에게 이익 또는 불이익을 줄 우려가 있다는 구체적 근거를 밝혀 주시기 바랍니다.",
+    "none":"비공개 근거 호가 특정되지 않았으므로 제3조의 공개 원칙에 따라 공개하여 주시기 바랍니다."
+  };
+
+  function obCandidates(){
+    var out = [];
+    DOCS.forEach(function(d, i){ if(d.opp === "2" || d.opp === "3" || d.opp === "5") out.push(i); });
+    return out;
+  }
+
+  function obSelDocs(){
+    var out = [];
+    obPick.forEach(function(i){ if(DOCS[i]) out.push({i:i, d:DOCS[i]}); });
+    return out;
+  }
+
+  function obTitle(sel){
+    if(!sel.length) return "(이의신청 대상 문서)";
+    var t = "「" + (sel[0].d.title || "원문정보") + "」";
+    if(sel.length > 1) t += " 외 " + (sel.length - 1) + "건";
+    return t + " 비공개·부분공개 결정에 대한 이의신청";
+  }
+
+  function obHoText(d){
+    var b = basisKeys(d);
+    if(b.kind === "none") return "제9조 제1항 각 호 해당 없음";
+    var shorts = b.keys.map(function(k){ return LAW[k] ? LAW[k].short : k; });
+    return "제9조 제1항 " + shorts.join("·") + (b.kind === "review" ? " (검토 필요)" : "");
+  }
+
+  function obReasonText(){
+    var sel = obSelDocs();
+    if(!sel.length) return "";
+    var cnt = {1:0, 2:0, 3:0, 5:0};
+    sel.forEach(function(x){ cnt[x.d.opp] = (cnt[x.d.opp] || 0) + 1; });
+    var mix = [];
+    if(cnt["2"]) mix.push("부분공개 " + cnt["2"] + "건");
+    if(cnt["3"]) mix.push("비공개 " + cnt["3"] + "건");
+    if(cnt["5"]) mix.push("열람제한 " + cnt["5"] + "건");
+    var L = [];
+    L.push("「공공기관의 정보공개에 관한 법률」 제18조 제1항에 따라 아래와 같이 이의신청을 합니다.");
+    L.push("");
+    L.push("1. 이의신청의 취지");
+    L.push("   가. " + (/* 당초 청구일 */ ($("obReqDate") && $("obReqDate").value ? $("obReqDate").value : "(청구일 미기재)")) + " 청구한 정보에 대한 " + mix.join("·") + " 결정을 취소하고, 청구한 정보 전부를 공개하는 결정을 하여 주시기 바랍니다.");
+    L.push("   나. 부득이 전부 공개가 어렵다면 같은 법 제14조에 따라 공개 가능한 부분과 비공개 부분을 분리하여 공개하여 주시기 바랍니다.");
+    L.push("   다. 아직 공개되지 않은 본문·첨부 파일도 같은 법 제15조 제1항에 따라 전자파일로 제공하여 주시기 바랍니다.");
+    L.push("");
+    L.push("2. 이의신청의 이유");
+    sel.forEach(function(x, n){
+      var d = x.d;
+      var mark = ["가","나","다","라","마","바","사","아","자"][n] || String(n + 1);
+      L.push("   " + mark + ". 「" + (d.title || "문서명 미상") + "」 — " + (OPP_NAME[d.opp] || d.opp) + " 결정");
+      L.push("      · 비공개 사유로 제시된 근거: " + obHoText(d));
+      var b = basisKeys(d);
+      (b.kind === "none" ? ["none"] : b.keys).forEach(function(k){
+        L.push("      · " + (LAW[k] ? LAW[k].short : k) + ": " + (HO_OBJ[k] || HO_OBJ.none));
+      });
+      if(d.mask && d.mask.length){
+        L.push("      · 마스킹된 " + d.mask.map(function(m){ return MASK_LABEL[m] || m; }).join("·") + "은 개인 식별 부분만 가리고 나머지 본문은 공개할 수 있습니다(제14조).");
+      }
+      if(d.opp === "5"){
+        L.push("      · 열람제한" + (d.limit ? "일(" + d.limit + ")" : "") + "이 지나면 공개 대상이 되므로, 기간이 지난 부분은 즉시 공개하고 남은 제한 사유가 있으면 다시 밝혀 주시기 바랍니다.");
+      }
+      if(d.opp === "3"){
+        L.push("      · 전부 비공개로 결정된 문서이므로, 제14조에 따라 공개 가능한 부분이 있는지 다시 검토하여 주시기 바랍니다.");
+      }
+    });
+    L.push("");
+    L.push("3. 그 밖의 사항");
+    L.push("   · 같은 법 제3조의 공개 원칙과 제9조 제2항(비공개의 필요성이 없어진 정보의 공개)을 다시 적용하여 주시기 바랍니다.");
+    L.push("   · 비공개 결정을 유지하려면 근거 호와 그 구체적 사유를 문서로 밝혀 주시기 바랍니다(제13조 제5항).");
+    L.push("   · 같은 법 제18조 제2항에 따라 정보공개심의회를 열어 심의하여 주시기 바랍니다.");
+    return L.join("\n");
+  }
+
+  function obDeadlineOf(notice){
+    var v = validYmd(notice);
+    if(!v) return "";
+    var d = new Date(v + "T00:00:00");
+    d.setDate(d.getDate() + 30);
+    return ymd(d);
+  }
+
+  function obDaysLeft(dl){
+    if(!dl) return null;
+    var a = new Date(TODAY + "T00:00:00"), b = new Date(dl + "T00:00:00");
+    return Math.round((b - a) / 86400000);
+  }
+
+  function obFromForm(){
+    function v(id){ var el = $(id); return el ? String(el.value || "").trim() : ""; }
+    var sel = obSelDocs();
+    return {
+      kind:v("obKind") === "org" ? "org" : "person",
+      name:v("obName"), rep:v("obRep"), birth:v("obBirth"), addr:v("obAddr"),
+      phone:v("obPhone"), mail:v("obMail"), org:v("obOrg"), dept:v("obDept"),
+      reqDate:v("obReqDate"), reqNo:v("obReqNo"), notice:v("obNotice"), noticeNo:v("obNoticeNo"),
+      date:v("obDate") || TODAY, reason:v("obReason"), attach:v("obAttach"),
+      docs:sel, title:obTitle(sel)
+    };
+  }
+
+  function syncObLabels(){
+    if(!$("obKind")) return;
+    var org = $("obKind").value === "org";
+    $("obNameLbl").textContent = org ? "명칭" : "성명";
+    $("obBirthLbl").textContent = org ? "설립일 (선택)" : "생년월일";
+    $("obRepWrap").hidden = !org;
+  }
+
+  function updateObCount(){
+    var n = obPick.length;
+    if($("obSelCount")) $("obSelCount").textContent = n + "건";
+    var all = $("obPickAll");
+    if(all) all.disabled = !obCandidates().length;
+  }
+
+  function renderObPicks(){
+    var host = $("obPicks");
+    if(!host) return;
+    var cand = obCandidates();
+    obPick = obPick.filter(function(i){ return cand.indexOf(i) >= 0; });
+    if(!obSeeded && cand.length){ obPick = [cand[0]]; obSeeded = true; }
+    if(!cand.length){
+      host.innerHTML = '<div class="ob-none">이의신청할 <b>비공개·부분공개·열람제한</b> 문서가 없습니다.<br>‘01 다건 일괄 판정’ 탭에서 공개구분을 바꾸면 여기에 나타납니다.</div>';
+    } else {
+      host.innerHTML = cand.map(function(i){
+        var d = DOCS[i];
+        var on = obPick.indexOf(i) >= 0;
+        return '<label class="ob-item' + (on ? " on" : "") + '">' +
+          '<input type="checkbox" value="' + i + '"' + (on ? " checked" : "") + '>' +
+          '<span><span class="t">' + esc(d.title || "(제목 없음)") + '</span>' +
+          '<span class="m"><em>' + esc(d.org || "—") + (d.dept ? " · " + esc(d.dept) : "") + '</em> · ' +
+          esc(OPP_NAME[d.opp] || d.opp) + ' · ' + esc(obHoText(d)) + '</span></span></label>';
+      }).join("");
+    }
+    updateObCount();
+  }
+
+  function obSetReason(text){
+    if(!$("obReason")) return;
+    $("obReason").value = text || "";
+    obDirty = false;
+  }
+
+  function obRows(o){
+    var sel = o.docs;
+    var H = [];
+    var cnt = {1:0, 2:0, 3:0, 5:0};
+    sel.forEach(function(x){ cnt[x.d.opp] = (cnt[x.d.opp] || 0) + 1; });
+    var dl = obDeadlineOf(o.notice);
+
+    H.push('<p class="op-org">정보공개 결정 등 이의신청서 · 신청일 ' + esc(o.date) + '</p>');
+    H.push('<div class="op-tscroll"><table class="op-head">' +
+      '<tr><th>접수번호</th><td class="rq-blank">기관 기재</td><th>접수일</th><td class="rq-blank">기관 기재</td></tr>' +
+      '<tr><th>처리기간</th><td colspan="3">이의신청을 받은 날부터 7일 이내 (제18조 제3항 · 부득이한 경우 7일 범위에서 연장)</td></tr>' +
+      '</table></div>');
+    H.push('<h1>정보공개 결정 등 이의신청서</h1>');
+    H.push('<p class="rq-to"><b>수신</b>' + esc(o.org || "○○○") + ' 귀하' + (o.dept ? ' <span class="m">(' + esc(o.dept) + ')</span>' : '') + '</p>');
+    H.push('<div class="rq-subj"><b>제목</b>' + esc(o.title) + '</div>');
+    H.push('<p>「공공기관의 정보공개에 관한 법률」 제18조 제1항에 따라 다음과 같이 이의신청을 합니다.</p>');
+
+    H.push('<h2>1. 이의신청인</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:18%">구분</th><td style="width:32%">' + esc(o.kind === "org" ? "법인·단체" : "개인") + '</td>' +
+      '<th style="width:18%">' + (o.kind === "org" ? "명칭" : "성명") + '</th><td>' + esc(o.name || OB_BLANK) + '</td></tr>' +
+      (o.kind === "org" ? '<tr><th>대표자</th><td>' + esc(o.rep || OB_BLANK) + '</td><th>사업자등록번호</th><td>—</td></tr>' : '') +
+      '<tr><th>' + (o.kind === "org" ? "설립일" : "생년월일") + '</th><td>' + esc(o.birth || OB_BLANK) + '</td>' +
+        '<th>전화번호</th><td>' + esc(o.phone || OB_BLANK) + '</td></tr>' +
+      '<tr><th>주소</th><td colspan="3">' + esc(o.addr || OB_BLANK) + '</td></tr>' +
+      '<tr><th>전자우편</th><td>' + esc(o.mail || OB_BLANK) + '</td><th>팩스번호</th><td>—</td></tr>' +
+      '</table></div>');
+
+    H.push('<h2>2. 공개 또는 비공개 내용</h2>');
+    if(sel.length){
+      H.push('<div class="op-tscroll"><table class="op-t ob-t">' +
+        '<tr><th style="width:38%">문서명</th><th style="width:22%">생산기관</th><th style="width:13%">생산일자</th><th style="width:11%">결정</th><th>비공개 사유</th></tr>' +
+        sel.map(function(x){
+          var d = x.d;
+          return '<tr><td>' + esc(d.title || "—") + '</td><td>' + esc(d.org || "—") + (d.dept ? '<br><span class="m">' + esc(d.dept) + '</span>' : '') + '</td>' +
+            '<td>' + esc(d.date || "—") + '</td><td>' + esc(OPP_NAME[d.opp] || d.opp) + '</td><td>' + esc(obHoText(d)) +
+            (d.reg ? '<br><span class="m">' + esc(d.reg) + '</span>' : '') + '</td></tr>';
+        }).join("") + '</table></div>');
+    } else {
+      H.push('<p class="note">이의신청 대상 문서를 고르세요.</p>');
+    }
+
+    H.push('<h2>3. 이의신청 사유</h2>');
+    H.push('<div class="op-tscroll"><table class="op-t">' +
+      '<tr><th style="width:24%">정보공개 결정에<br>대하여 불복이 있는 때</th><td>' +
+        '<span class="ck">' + (cnt["1"] ? "☑" : "□") + '</span> 공개 &nbsp; ' +
+        '<span class="ck">' + (cnt["2"] ? "☑" : "□") + '</span> 부분공개 &nbsp; ' +
+        '<span class="ck">' + ((cnt["3"] || cnt["5"]) ? "☑" : "□") + '</span> 비공개' +
+        '<br>' + (o.reqDate ? esc(o.reqDate) : "(청구일)") + '에 정보공개를 청구했으나, 정보공개 여부의 결정 통지서를 ' +
+        (o.notice ? esc(o.notice) : "(통지일)") + '에 받았음.' +
+        (o.noticeNo ? '<br>통지 문서번호: <span class="m">' + esc(o.noticeNo) + '</span>' : '') +
+        (o.reqNo ? '<br>접수·청구번호: <span class="m">' + esc(o.reqNo) + '</span>' : '') + '</td></tr>' +
+      '<tr><th>정보공개 청구 후 20일이<br>경과하도록 결정이 없는 때</th><td><span class="ck">□</span> 결정 통지서를 받지 못했음.</td></tr>' +
+      '</table></div>');
+
+    H.push('<h2>4. 이의신청의 취지 및 이유</h2>');
+    var body = (o.reason || "").split("\n").map(function(x){ return x ? esc(x) : "&nbsp;"; }).join("<br>");
+    H.push('<p class="rq-body">' + (body || "(이의신청의 취지와 이유를 적으세요)") + '</p>');
+
+    H.push('<h2>5. 붙임</h2>');
+    H.push('<p>' + esc(o.attach || "없음") + '</p>');
+
+    H.push('<p class="rq-body" style="margin-top:12px">「공공기관의 정보공개에 관한 법률」 제18조 제1항에 따라 위와 같이 이의신청서를 제출합니다.</p>');
+    H.push('<div class="rq-sign"><span><b>신청일</b> ' + esc(o.date) + '</span>' +
+      '<span><b>이의신청인</b> ' + esc(o.name || OB_BLANK) + ' <em>(서명 또는 인)</em></span>' +
+      (o.kind === "org" ? '<span><b>대표자</b> ' + esc(o.rep || OB_BLANK) + ' <em>(서명 또는 인)</em></span>' : '') + '</div>');
+
+    H.push('<div class="rq-guide"><b>처리 절차 안내</b><br>' +
+      '· 기한 — 결정 통지를 받은 날부터 30일 이내에 문서로 이의신청합니다(제18조 제1항). 이 건의 신고 기한은 ' +
+      (dl ? esc(dl) : "(통지일 입력 시 계산)") + '입니다.<br>' +
+      '· 결정 — 기관은 이의신청을 받은 날부터 7일 이내에 결정하고 결과를 문서로 통지합니다. 부득이한 경우 그 기간이 끝나는 날의 다음 날부터 7일 범위에서 연장할 수 있습니다(제18조 제3항).<br>' +
+      '· 심의 — 국가기관등은 이의신청이 있으면 정보공개심의회를 열어야 합니다. 다만 심의를 이미 거친 사안·단순·반복 청구·법령상 비밀 정보는 열지 않을 수 있고, 그 사유를 문서로 통지합니다(제18조 제2항).<br>' +
+      '· 각하·기각 — 이의신청을 각하하거나 기각하면 행정심판 또는 행정소송을 제기할 수 있다는 사실을 결과 통지와 함께 알려야 합니다(제18조 제4항).<br>' +
+      '· 행정심판 — 이의신청을 거치지 않고 바로 청구할 수 있고, 처분이 있음을 안 날부터 90일 이내에 제기합니다(제19조, 「행정기본법」 제36조 제4항).</div>');
+    H.push('<p class="foot">근거 「공공기관의 정보공개에 관한 법률」(법률 제19408호, 시행 2023. 11. 17.) · 서식 참고 「같은 법 시행규칙」 별지 제9호서식 · 신청일 ' + esc(o.date) + ' · open-go-kr-archive</p>');
+    return H.join("\n");
+  }
+
+  function buildObjectionDoc(o){
+    var H = [];
+    H.push('<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">');
+    H.push('<title>' + esc((o.date ? o.date + " " : "") + "정보공개 결정 등 이의신청서") + '</title>');
+    H.push('<style>@page{size:A4;margin:20mm 18mm}' +
+      'body{font-family:"맑은 고딕","Malgun Gothic","돋움",Dotum,sans-serif;font-size:10.5pt;color:#111;line-height:1.66;margin:0;word-break:keep-all}' +
+      'h1{font-family:"바탕","Batang",serif;font-size:19pt;text-align:center;letter-spacing:.06em;margin:14px 0 8px;font-weight:700}' +
+      'h2{font-size:11pt;margin:14px 0 5px;padding-bottom:3px;border-bottom:1px solid #333}' +
+      'p{margin:4px 0;text-align:justify}' +
+      'table{border-collapse:collapse;width:100%;margin:5px 0 9px;font-size:9pt;table-layout:fixed}' +
+      'th,td{border:1px solid #777;padding:3px 6px;vertical-align:top;text-align:left;word-break:break-all}' +
+      'th{background:#eef2f7;font-weight:700}' +
+      '.op-head th{width:20%}.op-head td{width:30%}' +
+      '.op-org{font-size:9pt;color:#444;text-align:right;border-bottom:2px solid #222;padding-bottom:4px;margin-bottom:8px}' +
+      '.rq-to{margin:10px 0 0;font-size:10pt}' +
+      '.rq-to b,.rq-subj b{margin-right:7px}' +
+      '.rq-subj{margin:5px 0 8px;padding:5px 8px;border-top:1.5pt solid #333;border-bottom:1px solid #aaa;font-size:11pt}' +
+      '.rq-body{font-size:10.5pt;line-height:1.72}' +
+      '.rq-list{font-size:10.5pt;line-height:1.8}' +
+      '.rq-blank{color:#8a97a6}' +
+      '.rq-sign{margin-top:16px;text-align:right;font-size:10.5pt;line-height:1.85}' +
+      '.rq-sign span{display:block}' +
+      '.rq-sign em{font-style:normal;color:#555}' +
+      '.rq-guide{margin-top:16px;border:1px solid #9aa8b8;background:#f7f9fc;padding:8px 10px;font-size:8.6pt;line-height:1.6;color:#2b3846}' +
+      '.note{font-size:8.6pt;color:#555}' +
+      '.m{font-family:Consolas,"Courier New",monospace;font-size:8.2pt}' +
+      '.ck{font-family:"맑은 고딕",sans-serif}' +
+      '.ob-t th,.ob-t td{font-size:8.4pt}' +
+      '.foot{margin-top:18px;border-top:1px solid #bbb;padding-top:6px;font-size:8pt;color:#555}' +
+      '.op-tscroll{overflow:visible}' +
+      '</style></head><body>');
+    H.push(obRows(o));
+    H.push('</body></html>');
+    return H.join("\n");
+  }
+
+  function obFileName(o){
+    return "open-go-kr_정보공개_이의신청서_" + String(o.date || TODAY).replace(/-/g, "") + ".doc";
+  }
+
+  function obSelfCheck(full, o){
+    var bad = (full.match(/\uFFFD/g) || []).length;
+    var dl = obDeadlineOf(o.notice);
+    var inTime = !!dl && String(o.date || TODAY) <= dl;
+    return [
+      {ok: full.charCodeAt(0) === 0xFEFF, t:"UTF-8 BOM(\\uFEFF) 머리말"},
+      {ok: /<meta charset="utf-8">/i.test(full), t:"charset=utf-8 선언"},
+      {ok: full.indexOf("@page{size:A4") >= 0, t:"A4 용지 @page 설정"},
+      {ok: bad === 0, t:"깨진 문자(U+FFFD) " + bad + "건"},
+      {ok: full.indexOf("제18조 제1항") >= 0 && full.indexOf("30일 이내") >= 0, t:"근거 조문 — 제18조 제1항 · 30일 이내"},
+      {ok: o.docs.length > 0, t: o.docs.length ? "이의신청 대상 " + o.docs.length + "건" : "이의신청 대상 미선택"},
+      {ok: !!o.notice, t: o.notice ? "결정 통지일 " + o.notice : "결정 통지일 빈칸"},
+      {ok: inTime, t: dl ? (inTime ? "기한 " + dl + " 이내 신청" : "기한 경과 — " + dl + " (제18조 제1항 30일)") : "기한 미계산"},
+      {ok: (o.reason || "").length >= 30, t: (o.reason || "").length >= 30 ? "취지·이유 " + o.reason.length + "자" : "취지·이유가 짧거나 비었습니다"},
+      {ok: full.indexOf("제14조") >= 0, t:"분리공개(제14조) 요청 포함"},
+      {ok: full.indexOf("정보공개심의회") >= 0, t:"정보공개심의회 심의 요청(제18조 제2항)"},
+      {ok: full.indexOf("서명 또는 인") >= 0, t:"신청인 서명란"},
+      {ok: !/undefined|NaN|\$\{/.test(full), t:"빈 값·템플릿 잔여 없음"}
+    ];
+  }
+
+  function renderObDeadline(o){
+    var el = $("obDeadline");
+    if(!el) return;
+    var dl = obDeadlineOf(o.notice);
+    if(!dl){ el.className = "ob-deadline"; el.textContent = "통지일을 입력하면 계산됩니다"; return; }
+    var left = obDaysLeft(dl);
+    var cls = left < 0 ? "over" : (left <= 7 ? "warn" : "ok");
+    var tail = left < 0 ? "기한 " + Math.abs(left) + "일 경과" : (left === 0 ? "오늘 마감" : "D-" + left);
+    el.className = "ob-deadline " + cls;
+    el.innerHTML = "기한 <b>" + esc(dl) + "</b><em>" + esc(tail) + "</em>";
+  }
+
+  function renderObjection(){
+    if(!$("obPreview")) return;
+    var o = obFromForm();
+    $("obPreview").innerHTML = obRows(o);
+    renderObDeadline(o);
+
+    var note = $("obPickNote");
+    if(note){
+      if(!obCandidates().length){
+        note.textContent = "판정 탭에서 비공개·부분공개 문서를 만들면 여기에서 골라 이의신청서에 담을 수 있습니다.";
+      } else if(!o.docs.length){
+        note.textContent = "대상 문서를 하나 이상 고르세요.";
+      } else {
+        var cnt = {};
+        o.docs.forEach(function(x){ var k = OPP_NAME[x.d.opp] || x.d.opp; cnt[k] = (cnt[k] || 0) + 1; });
+        var mix = Object.keys(cnt).map(function(k){ return k + " " + cnt[k] + "건"; }).join(" · ");
+        note.innerHTML = "선택 <b>" + o.docs.length + "건</b> — " + esc(mix) + ". " +
+          (obDirty
+            ? "취지를 직접 고친 상태이므로 선택이 바뀌어도 덮어쓰지 않습니다 — ‘↻ 취지 자동 작성’으로 다시 채울 수 있습니다."
+            : "취지·이유는 선택과 근거 호에 맞춰 자동으로 작성됩니다.");
+      }
+    }
+
+    var items = obSelfCheck("\uFEFF" + buildObjectionDoc(o), o);
+    var bad = items.filter(function(x){ return !x.ok; }).length;
+    $("obCheck").innerHTML = '<p class="op-check-h">내보내기 사전 검증 — ' +
+      (bad ? '<b style="color:var(--red)">' + bad + '건 확인 필요</b>' : '<b style="color:var(--teal)">' + items.length + '/' + items.length + ' 통과</b>') + '</p>' +
+      items.map(function(x){
+        return '<div><span class="ck ' + (x.ok ? "ok" : "no") + '">' + (x.ok ? "✓" : "!") + '</span><span>' + esc(x.t) + '</span></div>';
+      }).join("");
+  }
+
+  function initObjection(){
+    if(!$("obPreview")) return;
+    $("obDate").value = TODAY;
+    initOrgPresets("obOrgPresets", "obOrg", "obDept", "obOrgNote", function(){ renderObjection(); });
+    $("obForm").addEventListener("input", function(e){
+      if(e.target && e.target.id === "obReqDate" && !obDirty) obSetReason(obReasonText());
+      renderObjection();
+      obMsgClear();
+    });
+    $("obReason").addEventListener("input", function(){ obDirty = true; });
+    $("obKind").addEventListener("change", function(){ syncObLabels(); renderObjection(); });
+    $("obPicks").addEventListener("change", function(e){
+      var cb = e.target;
+      if(!cb || cb.type !== "checkbox") return;
+      var i = Number(cb.value);
+      if(cb.checked){ if(obPick.indexOf(i) < 0) obPick.push(i); }
+      else { obPick = obPick.filter(function(x){ return x !== i; }); }
+      renderObPicks();
+      if(!obDirty) obSetReason(obReasonText());
+      renderObjection();
+      obMsgClear();
+    });
+    $("obPickAll").addEventListener("click", function(){
+      obPick = obCandidates();
+      renderObPicks();
+      obSetReason(obReasonText());
+      renderObjection();
+      obMsg(obPick.length + "건을 이의신청 대상으로 잡았습니다.", true);
+    });
+    $("obRewrite").addEventListener("click", function(){
+      obSetReason(obReasonText());
+      renderObjection();
+      obMsg("선택한 문서와 근거 호로 취지·이유를 다시 채웠습니다.", true);
+    });
+    $("obDoc").addEventListener("click", function(){
+      var o = obFromForm();
+      save(obFileName(o), "\uFEFF" + buildObjectionDoc(o), "application/msword", $("obMsg"));
+      renderObjection();
+    });
+    $("obBack").addEventListener("click", function(){ showPane("vdPaneBatch"); });
+    syncObLabels();
+    renderObPicks();
+    obSetReason(obReasonText());
+    renderObjection();
+  }
+
+  function obMsg(text, ok){
+    var el = $("obMsg");
+    if(!el) return;
+    el.textContent = text || "";
+    el.className = "vd-msg" + (ok ? " on" : "");
+  }
+  function obMsgClear(){ obMsg("", false); }
 
   /* ── 초기화 · 이벤트 ── */
   function init(){
@@ -2999,6 +3547,7 @@
     renderBatch();
     initOpinion();
     initRequest();
+    initObjection();
   }
 
   if(document.readyState === "loading"){
