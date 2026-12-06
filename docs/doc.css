@@ -92,9 +92,9 @@ footer a:hover{color:var(--blue-d)}
 /* ───────── Design 17 · A+ 접근성 패스 (문서 공통) ───────── */
 a, button{transition:color .15s ease, background-color .15s ease, border-color .15s ease}
 article p, article li, .lead, .note, .card p, .flow-row span{font-size:15px;line-height:1.76}
-table{font-size:14px}
-th{font-size:11px}
-td.mono, th.mono{font-size:12px}
+table{font-size:15px}
+th{font-size:11.5px}
+td.mono, th.mono{font-size:12.5px}
 .card .k, .hero .meta span, .toc p{font-size:11px}
 footer .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;align-items:start}
 footer .fcol{display:grid;gap:6px;align-content:start}
@@ -107,7 +107,7 @@ footer .fcol .mono{font-family:var(--mono);color:#3f4f61}
   footer .foot{grid-template-columns:minmax(0,1fr)}
   footer a{min-height:44px;max-width:none}
   .top nav a, .toc a, .brand{min-height:44px;display:inline-flex;align-items:center}
-  .note a{display:inline-flex;align-items:center;min-height:44px}
+  .note a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}
   .toc a{display:flex}
   a.btn, button{min-height:44px}
 }
