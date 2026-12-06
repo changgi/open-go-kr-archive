@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
-<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기. 기관별 공개율·비공개 사유 비교표를 UTF-8 BOM .csv로 일괄 내보내고, 상단 KO/EN 전환으로 핵심 통계와 청구·이의신청·행정심판 흐름을 영문으로 볼 수 있습니다.">
+<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기. 원클릭 정보공개 청구·불복 통합 패키지(.zip — 안내문·23열 CSV·청구서·이의신청서·행정심판 청구서·기한 .ics·기관별 비교 브리핑)를 브라우저 안에서 내려받고, 기관별 공개율·비공개 사유 비교표를 UTF-8 BOM .csv로 일괄 내보내며, 상단 KO/EN 전환으로 핵심 통계와 청구·이의신청·행정심판 흐름을 영문으로 볼 수 있습니다.">
 <link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
 <link rel="alternate" hreflang="ko" href="https://changgi.github.io/open-go-kr-archive/">
 <link rel="alternate" hreflang="en" href="https://changgi.github.io/open-go-kr-archive/?lang=en">
@@ -426,6 +426,19 @@
   .vd-dl:hover{background:var(--ink-3);border-color:var(--ink-3)}
   .vd-dl.alt{background:#fff;color:var(--ink-2);border-color:var(--line-2)}
   .vd-dl.alt:hover{border-color:var(--blue);color:var(--blue-d);background:var(--blue-t)}
+  /* 원클릭 통합 패키지 (.zip) */
+  .vd-pkg{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 17px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#f4f8ff,#edf3ff)}
+  .vd-pkg .ico{font-size:18px;line-height:1}
+  .vd-pkg .tx{flex:1 1 320px;min-width:0}
+  .vd-pkg .tx b{display:block;font-size:12.5px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+  .vd-pkg .tx span{display:block;font-size:11px;color:var(--body);line-height:1.65;margin-top:2px}
+  .vd-pkg .vd-dl{background:var(--blue);border-color:var(--blue);color:#fff;min-height:44px;padding:8px 16px}
+  .vd-pkg .vd-dl:hover{background:var(--blue-d);border-color:var(--blue-d)}
+  .vd-pkgmsg{font-size:11px;line-height:1.6;color:var(--muted)}
+  .vd-pkgmsg:not(:empty){padding:9px 17px 11px;border-bottom:1px solid var(--line);background:#fff}
+  .vd-pkgmsg.ok{color:#0b6b4f}
+  .vd-pkgmsg.warn{color:#a3273a}
   .vd-batch .tblwrap{border:0;border-radius:0}
   .vd-batch .table th{background:#fbfcfe}
   .vd-batch .table tbody tr{cursor:pointer;transition:background .12s}
@@ -1091,7 +1104,7 @@
       <div>
                 <p class="sec-no" data-en="04 / Verdict">04 / 공개여부 판정</p>
         <h2 data-en="⚖️ Verdict · agency comparison · review opinion · request · objection · appeal">⚖️ 공개여부 판정 · 기관별 비교 · 검토의견서 · 청구서 · 이의신청서 · 행정심판 청구서</h2>
-        <p data-en="This section replays the <span class=mono>can_download()</span> test the collector runs before it requests a file. Five preset documents and your own input are judged at once against <b>Article 9(1) 1–8</b> of the Information Disclosure Act, summarised as a <b>distribution bar</b> and an <b>agency comparison table</b>, and exported as a <b>review opinion (.doc)</b>, <b>disclosure request (.doc)</b>, <b>objection (.doc)</b>, <b>administrative appeal (.doc)</b>, <b>agency briefing (.doc)</b>, and <b>UTF-8 BOM CSV</b> — including a one-sheet agency table with disclosure rate and grounds. The appeal tab computes the <b>10-day decision · 30-day objection · 90-day appeal · 180-day outer limit</b> deadlines side by side and exports them as <b>calendar (.ics)</b> alerts. Every calculation and file runs in your browser; <b>0 B leaves the page</b>.">수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>와 <b>기관별 공개율 비교표</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>기관별 비교 브리핑(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 청구일·처분 통지일로 <b>10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) D-day</b>를 나란히 계산하고 <b>법정 마감일을 캘린더(.ics) 알림</b>으로 내려받는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <p data-en="This section replays the <span class=mono>can_download()</span> test the collector runs before it requests a file. Five preset documents and your own input are judged at once against <b>Article 9(1) 1–8</b> of the Information Disclosure Act, summarised as a <b>distribution bar</b> and an <b>agency comparison table</b>, and exported as a <b>review opinion (.doc)</b>, <b>disclosure request (.doc)</b>, <b>objection (.doc)</b>, <b>administrative appeal (.doc)</b>, <b>agency briefing (.doc)</b>, and <b>UTF-8 BOM CSV</b> — including a one-sheet agency table with disclosure rate and grounds. The appeal tab computes the <b>10-day decision · 30-day objection · 90-day appeal · 180-day outer limit</b> deadlines side by side and exports them as <b>calendar (.ics)</b> alerts. Every calculation and file runs in your browser; <b>0 B leaves the page</b>. The <b>one-click package (.zip)</b> bundles the guide, the 23-column CSV, three forms, the deadline calendar and the agency briefing into seven files in a single download.">수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>와 <b>기관별 공개율 비교표</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>기관별 비교 브리핑(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 청구일·처분 통지일로 <b>10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) D-day</b>를 나란히 계산하고 <b>법정 마감일을 캘린더(.ics) 알림</b>으로 내려받는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다. <b>원클릭 통합 패키지(.zip)</b>로 안내문·23열 CSV·청구서·이의신청서·행정심판 청구서·기한 .ics·기관별 비교 브리핑 일곱 파일을 한 번에 묶어 받을 수 있습니다.</p>
         <p class="lang-note only-en" style="margin-top:9px;font-size:12.5px;color:var(--soft);line-height:1.7"><b style="color:var(--ink-3)">English view.</b> Key statistics, the request → objection → appeal procedure and the export controls are in English. Document titles, agency names and the generated .doc bodies keep the Korean source text, because they are the record itself.</p>
       </div>
       <div class="flowbar">
@@ -1260,6 +1273,15 @@
           <button class="vd-dl alt" id="vdReset" type="button" data-en="Reset">초기화</button>
         </div>
       </div>
+      <div class="vd-pkg" role="group" aria-labelledby="vdPkgH">
+        <span class="ico" aria-hidden="true">📦</span>
+        <div class="tx">
+          <b id="vdPkgH" data-en="One-click package (.zip) — request and appeal in one file">원클릭 통합 패키지 (.zip) — 청구·불복 한 번에</b>
+          <span data-en="Bundles the guide, the 23-column verdict CSV, the disclosure request · objection · administrative appeal (.doc ×3), the statutory deadline calendar (.ics) and the agency briefing (.doc) into one uncompressed ZIP, built in this browser — UTF-8 file names, 0 B sent out.">안내문 · 23열 판정 CSV · 정보공개 청구서·이의신청서·행정심판 청구서(.doc 3종) · 법정 기한(.ics) · 기관별 비교 브리핑(.doc)을 한 파일로 묶습니다. 브라우저 안에서 무압축 ZIP으로 만들며 UTF-8 파일명·외부 전송 0B입니다.</span>
+        </div>
+        <button class="vd-dl" id="vdPkg" type="button" data-en="📦 Download .zip">📦 통합 패키지 내려받기</button>
+      </div>
+      <div class="vd-pkgmsg" id="vdPkgMsg" aria-live="polite"></div>
       <div class="tblwrap">
         <table class="table" id="vdTable">
           <caption class="skip" data-en="Batch disclosure verdicts">공개여부 배치 판정 결과</caption>
@@ -2190,7 +2212,7 @@
   var TITLE_KO = "open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 & 검색 흐름";
   var TITLE_EN = "open.go.kr document pipeline — architecture, verdict & disclosure procedure";
   var DESC_KO = document.querySelector('meta[name="description"]') ? document.querySelector('meta[name="description"]').getAttribute("content") : "";
-  var DESC_EN = "open.go.kr public-document pipeline: interactive architecture, search-flow simulator, batch disclosure verdicts against Article 9(1) 1–8, an agency comparison table with disclosure rate and withholding grounds (UTF-8 BOM CSV export), request / objection / administrative appeal forms, statutory deadline calculator (.ics), and a Korean/English switch.";
+  var DESC_EN = "open.go.kr public-document pipeline: interactive architecture, search-flow simulator, batch disclosure verdicts against Article 9(1) 1–8, an agency comparison table with disclosure rate and withholding grounds (UTF-8 BOM CSV export), a one-click request & appeal package (.zip — guide, 23-column CSV, request / objection / appeal forms, deadline .ics, agency briefing), statutory deadline calculator (.ics), and a Korean/English switch.";
 
   function isEN(){ return LANG === "en"; }
   function T(ko, en){ return LANG === "en" ? en : ko; }
@@ -2250,6 +2272,7 @@
     }
 
     renderBatch();
+    if($("vdPkgMsg")) setPkgMsg("", "");
     if($("vdPaneAdjudication") && !$("vdPaneAdjudication").hidden) renderAdjudication();
     if($("vdPaneOpinion") && !$("vdPaneOpinion").hidden) renderOpinion();
     if($("vdPaneRequest") && !$("vdPaneRequest").hidden) renderRequest();
@@ -3044,7 +3067,9 @@
 
   function rowFor(d, i){
     var s = summarize(d);
-    var basis = basisOf(d).map(function(k){ return LAW[k].law; }).join("; ");
+    var en = isEN();
+    var avail = en ? "available" : "가능", hold = en ? "held" : "보류", none = en ? "none" : "없음";
+    var basis = basisOf(d).map(function(k){ return en ? (k === "none" ? "Art.9(1) n/a" : "Art.9(1)" + k + " " + HO_EN[k]) : LAW[k].law; }).join("; ");
     var body = d.files.filter(function(f){ return f.se === "본문"; })[0];
     var att = d.files.filter(function(f){ return f.se === "첨부"; })[0];
     var blocked = d.files.map(function(f){
@@ -3053,19 +3078,27 @@
     }).filter(function(x){ return !!x; }).join("; ");
     return [
       String(i + 1), d.reg || "", d.title || "", d.org || "", d.dept || "", d.date || "",
-      OPP_NAME[d.opp] || d.opp, d.opp, d.urtxt, d.limit || "",
-      s.verdict, s.why, basis, maskText(d) || "없음",
+      opName(d.opp), d.opp, d.urtxt, d.limit || "",
+      vName(s.verdict), isEN() ? (s.whyEn || s.why) : s.why, basis, maskText(d) || none,
       String(d.files.length), String(s.oks.length),
-      body ? (judgeFile(d, body).ok ? "가능" : "보류") : "없음",
-      att ? (judgeFile(d, att).ok ? "가능" : "보류") : "없음",
-      blocked || "—", TODAY
+      body ? (judgeFile(d, body).ok ? avail : hold) : none,
+      att ? (judgeFile(d, att).ok ? avail : hold) : none,
+      blocked || "—", pkgNextAction(d),
+      adDeadline(TODAY, 10), adDeadline(TODAY, 40), TODAY
     ];
   }
 
+  /* 23열 — 판정 20열에 「다음 조치」와 법정 기한 두 열을 더했습니다.
+     기한은 판정 기준일을 청구일로 두고 계산한 계획값입니다(D+10 결정 · D+40 이의신청). */
   function buildCSV(){
-    var head = ["연번","원문등록번호","문서명","생산기관","담당부서","생산일자","공개구분","공개구분코드",
+    var en = isEN();
+    var head = en ? ["No.","Registration no.","Document title","Producing agency","Division","Produced on","Disclosure class","Class code",
+      "urtxtYn","Access-limit date","Verdict","Reason","Information Disclosure Act ground","Masking required","Files","Collectable files",
+      "Body file","Attachment file","Blocked files","Next step",
+      "Decision deadline (D+10)","Objection deadline (D+30)","Verdict basis date"] : ["연번","원문등록번호","문서명","생산기관","담당부서","생산일자","공개구분","공개구분코드",
       "urtxtYn","열람제한일","판정","판정사유","정보공개법 근거","마스킹 필요 항목","파일 수","수집 가능 파일",
-      "본문 수집","첨부 수집","수집 차단 사유","판정 기준일"];
+      "본문 수집","첨부 수집","수집 차단 사유","다음 조치",
+      "청구 결정기한 (D+10)","이의신청 기한 (D+30)","판정 기준일"];
     var lines = [head.map(csvCell).join(",")];
     DOCS.forEach(function(d, i){ lines.push(rowFor(d, i).map(csvCell).join(",")); });
     return lines.join("\r\n") + "\r\n";
@@ -3212,8 +3245,369 @@
     return H.join("\n");
   }
 
+  /* 영문 모드용 기관별 비교 브리핑 — 같은 A4 구성(요약·기관표·사유·해석)을 영문으로 씁니다. */
+  function buildOrgDocEN(rows, filter){
+    var now = new Date();
+    var t = orgTotals(rows);
+    var scope = filter === "all" ? "all " + rows.length + " agencies" : (rows[0] ? rows[0].name : "—");
+    var ranked = rows.slice().sort(function(a, b){ return b.rate - a.rate || b.n - a.n; });
+    var hi = ranked[0], lo = ranked[ranked.length - 1];
+    var maskNames = Object.keys(t.masks).map(function(m){ return maskName(m); });
+    var ground = function(h){
+      if(!h) return "none (disclosable)";
+      return "Art. 9(1)" + h + " " + (HO_EN[h] || "");
+    };
+    var H = [];
+    H.push('<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">');
+    H.push('<title>Disclosure trends · agency comparison briefing</title>');
+    H.push('<style>@page{size:A4;margin:20mm 18mm}body{font-family:"Malgun Gothic","Segoe UI",Calibri,sans-serif;font-size:10.5pt;color:#111;line-height:1.7}' +
+      'h1{font-size:19pt;margin:0 0 4px;letter-spacing:-.5px}h2{font-size:12.5pt;margin:22px 0 6px;border-bottom:1px solid #333;padding-bottom:3px}' +
+      'p{margin:4px 0}table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9pt}' +
+      'th,td{border:1px solid #888;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eef2f7;font-weight:600}' +
+      '.meta{font-size:9pt;color:#555}.note{font-size:9pt;color:#444}.foot{margin-top:24px;font-size:8.5pt;color:#666;border-top:1px solid #bbb;padding-top:6px}' +
+      '.b{font-weight:700}.c{text-align:center}.bar{font-family:Consolas,monospace;font-size:9pt;color:#0d8070;letter-spacing:0}' +
+      '.kpi td{text-align:center}.kpi b{font-size:13pt;display:block}</style></head><body>');
+    H.push('<h1>Disclosure trends · agency comparison briefing</h1>');
+    H.push('<p class="meta">Verdict basis date ' + TODAY + ' · generated ' + stamp(now) + ' · scope ' + esc(scope) + ' · ' + t.n + ' documents · open.go.kr document collector rules</p>');
+    H.push('<h2>1. Summary</h2>');
+    H.push('<p>This briefing groups the open.go.kr document verdict batch by <span class="b">producing agency</span> and compares the share of full disclosure, partial disclosure and withholding. It aggregates the collector\'s <span style="font-family:Consolas,monospace">can_download()</span> test and the Article 9(1) 1–8 grounds as they stand, and was produced entirely in the browser — no data was sent anywhere.</p>');
+    H.push('<table class="kpi"><tr><th>Agencies</th><th>Documents</th><th>Disclosure rate</th><th>Full</th><th>Partial</th><th>Withheld</th><th>Held</th><th>Collectable files</th></tr>' +
+      '<tr><td class="b">' + rows.length + '</td><td class="b">' + t.n + '</td><td class="b">' + fmtPct(t.rate) + '</td>' +
+      '<td>' + t.pass + '</td><td>' + t.part + '</td><td>' + t.block + '</td><td>' + t.hold + '</td><td>' + t.ok + ' / ' + t.files + '</td></tr></table>');
+    H.push('<p class="note">Disclosure rate = (full + partial) ÷ documents. Held means the access-limit period has passed but the collector keeps holding the document until re-judgement (Act art. 9(2)). Personal data requiring masking: ' + (maskNames.length ? maskNames.length + ' type(s) (' + esc(maskNames.join(", ")) + ')' : 'none') + '.</p>');
+    H.push('<h2>2. Disclosure by agency</h2>');
+    H.push('<table><tr><th style="width:24%">Agency</th><th class="c">Docs</th><th class="c">Full</th><th class="c">Partial</th><th class="c">Withheld</th><th class="c">Held</th><th class="c">Rate</th><th class="c" style="width:22%">Rate bar</th></tr>');
+    rows.forEach(function(o){
+      H.push('<tr><td class="b">' + esc(o.name) + '<br><span class="note">doc ' + o.idx.join("·") + ' · files ' + o.ok + '/' + o.files + '</span></td>' +
+        '<td class="c">' + o.n + '</td><td class="c">' + o.pass + '</td><td class="c">' + o.part + '</td>' +
+        '<td class="c">' + o.block + '</td><td class="c">' + o.hold + '</td><td class="c b">' + fmtPct(o.rate) + '</td>' +
+        '<td class="c"><span class="bar">' + orgBarsText(o.rate) + '</span></td></tr>');
+    });
+    H.push('</table>');
+    H.push('<p class="note">Each document counts once (full, partial, withheld or held). Partially disclosed documents are collected only for the open files; the withheld parts remain in the original, so masking and separation (Act art. 14) are needed before distribution.</p>');
+    H.push('<h2>3. Main withholding grounds by agency</h2>');
+    H.push('<table><tr><th style="width:26%">Agency</th><th>Top ground</th><th class="c" style="width:12%">Count</th><th>Other grounds</th></tr>');
+    rows.forEach(function(o){
+      var rest = Object.keys(o.reasons).filter(function(h){ return h !== o.topReason; })
+        .sort(function(a, b){ return o.reasons[b] - o.reasons[a]; })
+        .map(function(h){ return ground(h) + ' ' + o.reasons[h]; }).join(' · ');
+      H.push('<tr><td class="b">' + esc(o.name) + '</td><td>' + esc(ground(o.topReason)) +
+        '</td><td class="c">' + (o.topReason ? o.topReasonN : 0) + '</td><td>' + (rest ? esc(rest) : '—') + '</td></tr>');
+    });
+    H.push('</table>');
+    H.push('<p class="note">Grounds apply per document, and one document may fall under several items, so the sum of ground counts can exceed the number of documents.</p>');
+    H.push('<h2>4. What the numbers say</h2>');
+    H.push('<p><span class="b">Overall.</span> Of ' + t.n + ' documents in ' + esc(scope) + ', ' + t.open + ' are disclosed (full + partial), a rate of ' + fmtPct(t.rate) + '; ' + t.block + (t.block === 1 ? ' is' : ' are') + ' withheld and ' + t.hold + ' are held. Collectable files: ' + t.ok + '/' + t.files + '.</p>');
+    if(rows.length > 1){
+      H.push('<p><span class="b">Between agencies.</span> The highest rate is ' + esc(hi.name) + ' (' + hi.open + ' of ' + hi.n + ', ' + fmtPct(hi.rate) + ') and the lowest is ' + esc(lo.name) + ' (' + lo.open + ' of ' + lo.n + ', ' + fmtPct(lo.rate) + '), a gap of ' + fmtPct(hi.rate - lo.rate) + '.</p>');
+    } else {
+      H.push('<p><span class="b">Between agencies.</span> Only one agency is in scope, so comparison is limited. Add documents from other agencies under the same conditions to refresh the table.</p>');
+    }
+    H.push('<p><span class="b">Withholding.</span> ' + (t.block ? 'The main ground is ' + esc(ground(rows.slice().sort(function(a, b){ return b.block - a.block; })[0].topReason)) + '. ' : 'No document is withheld. ') +
+      'A withholding notice must state which Article 9(1) item applies and how to challenge it (art. 13(5)).</p>');
+    if(t.hold) H.push('<p><span class="b">Held.</span> ' + t.hold + ' document(s) passed the access-limit date but are still held pending re-judgement; review whether the need for withholding has lapsed (art. 9(2)).</p>');
+    if(t.review) H.push('<p><span class="b">Needs review.</span> ' + t.review + ' document(s) need a further ground check — consider art. 9(1)5 (internal review), 6 (personal data) or 7 (trade secrets).</p>');
+    H.push('<h2>5. Use and caveats</h2>');
+    H.push('<p>1. This is an automatic summary of a verdict batch; the final decision follows the institution\'s detailed withholding criteria (art. 9(3)) and its disclosure review committee.</p>');
+    H.push('<p>2. Agency names are taken verbatim from the batch. Different spellings become different agencies, so keep one spelling per institution.</p>');
+    H.push('<p>3. For division- or year-level comparison, split the batch, judge each and compare the exported files side by side.</p>');
+    H.push('<p>4. This document was generated in the user\'s browser only; no data was transmitted.</p>');
+    H.push('<p class="foot">open-go-kr-archive · generated in the GitHub Pages showcase · basis: Official Information Disclosure Act (Act No. 19408, in force 17 Nov 2023)</p>');
+    H.push('</body></html>');
+    return H.join("\n");
+  }
+
   function fileTag(){
     return TODAY.replace(/-/g, "");
+  }
+
+  /* ══════════ 원클릭 통합 패키지 (.zip) ══════════
+     무압축(store) ZIP을 브라우저 안에서 직접 조립합니다(PKWARE APPNOTE 6.3.7).
+     - 압축 method 0 · CRC-32 직접 계산 · 파일명 UTF-8 플래그 0x0800
+     - 모든 파일은 메모리에서만 만들어지고 외부로 전송되지 않습니다(0B). */
+  var ZC_TABLE = (function(){
+    var t = new Uint32Array(256);
+    for(var n = 0; n < 256; n++){
+      var c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function zcCRC32(bytes){
+    var c = 0xFFFFFFFF;
+    for(var i = 0; i < bytes.length; i++) c = ZC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zcUtf8(s){ return new TextEncoder().encode(s); }
+
+  function zcDos(d){
+    var y = d.getFullYear();
+    if(y < 1980) y = 1980;
+    return {
+      time: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2),
+      date: ((y - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
+    };
+  }
+
+  /* files: [{name:String, bytes:Uint8Array}] → Blob(application/zip) */
+  function zipStore(files){
+    var parts = [], central = [], offset = 0;
+    var dt = zcDos(new Date());
+    files.forEach(function(f){
+      var name = zcUtf8(f.name);
+      var data = f.bytes;
+      var crc = zcCRC32(data);
+
+      var lh = new Uint8Array(30 + name.length);
+      var lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034B50, true);   /* local file header */
+      lv.setUint16(4, 20, true);           /* version needed 2.0 */
+      lv.setUint16(6, 0x0800, true);       /* general purpose flag — UTF-8 name */
+      lv.setUint16(8, 0, true);            /* method 0 — store(무압축) */
+      lv.setUint16(10, dt.time, true);
+      lv.setUint16(12, dt.date, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+
+      var cd = new Uint8Array(46 + name.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014B50, true);   /* central directory header */
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dt.time, true);
+      cv.setUint16(14, dt.date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);           /* extra */
+      cv.setUint16(32, 0, true);           /* comment */
+      cv.setUint16(34, 0, true);           /* disk */
+      cv.setUint16(36, 0, true);           /* internal attrs */
+      cv.setUint32(38, 0, true);           /* external attrs */
+      cv.setUint32(42, offset, true);      /* local header offset */
+      cd.set(name, 46);
+      central.push(cd);
+      offset += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function(a, c){ return a + c.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);     /* end of central directory */
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob(parts.concat(central, [eocd]), {type:"application/zip"});
+  }
+
+  function utf8File(text, withBOM){
+    return zcUtf8((withBOM ? "\uFEFF" : "") + text);
+  }
+
+  function pkgNextAction(d){
+    var s = summarize(d);
+    if(s.verdict === "완전공개") return T("공개 청구 · 원문 열람", "Request disclosure — full text");
+    if(s.verdict === "부분공개") return T("공개 청구 · 비공개 부분 이의신청 검토", "Request disclosure · check withheld parts for objection");
+    if(s.verdict === "비공개") return T("이의신청(30일) → 행정심판", "Objection (30 days) → administrative appeal");
+    return T("재판정 요청 · 열람제한 경과 확인", "Re-review request · check the access-limit date");
+  }
+
+  /* 행정심판 탭에 청구일·통지일이 없으면 오늘을 청구일로 둔 계획선을 씁니다. */
+  function pkgIcsPlan(){
+    var plan = icsPlan();
+    if(plan.length) return plan;
+    var decided = adDeadline(TODAY, 10);
+    return [
+      {id:"decide10", label:T("(가정) 청구 결정 10일", "(plan) Decision · 10 days"), date:decided,
+        src:T("오늘(" + TODAY + ")을 청구일로 둔 계획", "planning date — today (" + TODAY + ") taken as the request date"),
+        law:T("정보공개법 제11조 제1항 — 청구를 받은 날부터 10일 이내 결정", "Act art. 11(1) — decide within 10 days of the request"),
+        note:T("행정심판 탭에 청구일과 결정 통지일을 입력하면 실제 기한으로 다시 계산됩니다.", "Enter the request and notice dates in the appeal tab to compute the actual deadlines.")},
+      {id:"objection30", label:T("(가정) 이의신청 30일", "(plan) Objection · 30 days"), date:adDeadline(decided, 30),
+        src:T("결정 통지일을 " + decided + "로 가정", "notice assumed on " + decided),
+        law:T("정보공개법 제18조 제1항 — 통지를 받은 날부터 30일 이내", "Act art. 18(1) — within 30 days of the notice"),
+        note:T("기관이 10일째에 결정했다고 볼 때의 최단 기한입니다.", "The earliest deadline, assuming the institution decides on day 10.")},
+      {id:"admin90", label:T("(가정) 행정심판 90일", "(plan) Appeal · 90 days"), date:adDeadline(decided, 90),
+        src:T("처분(결정) 통지일을 " + decided + "로 가정", "decision assumed on " + decided),
+        law:T("행정심판법 제27조 제1항 — 처분이 있음을 안 날부터 90일(불변기간)", "Appeals Act art. 27(1) — 90 days from knowing the decision"),
+        note:T("이의신청 없이 바로 행정심판을 청구할 수 있습니다(정보공개법 제19조 제2항).", "An appeal may be filed without an objection first (Act art. 19(2)).")},
+      {id:"plan180", label:T("(가정) 행정심판 180일", "(plan) Appeal · 180 days"), date:adDeadline(TODAY, 180),
+        src:T("처분일을 오늘(" + TODAY + ")로 가정", "decision date assumed as today (" + TODAY + ")"),
+        law:T("행정심판법 제27조 제3항 — 처분일부터 180일(불변기간)", "Appeals Act art. 27(3) — 180 days from the decision"),
+        note:T("90일 기한과 별개로 함께 지켜야 하는 최장 기한입니다.", "The outer limit that applies alongside the 90-day period.")}
+    ];
+  }
+
+  /* 00-안내 — 패키지 구성·쓰는 순서·기한·검증 정보 */
+  function buildPkgGuide(entries){
+    var en = isEN();
+    var rows = orgRows();
+    var t = orgTotals(rows);
+    var ics = pkgIcsPlan();
+    var L = [];
+    if(!en){
+      L.push("open.go.kr 원문정보 수집 시스템 — 정보공개 청구·불복 통합 패키지");
+      L.push("=================================================================");
+      L.push("생성      " + stampKST() + " (브라우저 안에서 생성 · 외부 전송 0B)");
+      L.push("기준일    " + TODAY);
+      L.push("대상      판정 문서 " + DOCS.length + "건 · 기관 " + rows.length + "곳 · 기관별 대상 " + t.n + "건");
+      L.push("근거      「공공기관의 정보공개에 관한 법률」(법률 제19408호, 시행 2023. 11. 17.)");
+      L.push("");
+      L.push("1. 든 파일");
+      entries.forEach(function(e){ L.push("   " + e.name + "\n      " + e.note); });
+      L.push("");
+      L.push("2. 쓰는 순서");
+      L.push("   가. 청구서(.doc)를 열어 청구인 정보와 대상 문서를 채운 뒤 문서를 보유한 공공기관에 제출합니다(제10조).");
+      L.push("   나. 10일 안에 결정 통지가 오면(제11조) 이의신청서(.doc)에 통지일과 사유를 적어 30일 안에 냅니다(제18조 제1항).");
+      L.push("   다. 이의신청 결과에도 불복하면 행정심판 청구서(.doc)를 처분이 있음을 안 날부터 90일 안에 냅니다(제19조, 행정심판법 제27조).");
+      L.push("   라. .ics를 캘린더(Outlook·Google·Apple)에 넣으면 마감 7일 전·1일 전에 알림이 옵니다.");
+      L.push("   마. 23열 CSV와 기관별 비교 브리핑(.doc)은 문서·기관 단위 근거 자료로 함께 보관합니다.");
+      L.push("");
+      L.push("3. 법정 기한");
+      L.push("   - 청구 결정  10일(부득이하면 10일 범위에서 연장) — 정보공개법 제11조");
+      L.push("   - 이의신청    30일 — 정보공개법 제18조 제1항");
+      L.push("   - 행정심판    90일(처분을 안 날) · 180일(처분일) — 행정심판법 제27조");
+      L.push("   - 이 패키지의 .ics에는 " + ics.length + "건의 일정이 들어 있습니다. 초일 불산입(민법 제157조)과 말일이 토·일이면 다음 평일 만료(민법 제161조)를 반영했고 공휴일은 반영하지 않았습니다.");
+      L.push("");
+      L.push("4. 검증 정보");
+      L.push("   - ZIP      무압축(store, method 0) · 파일명 UTF-8 플래그 0x0800 · CRC-32 기록");
+      L.push("   - 텍스트   .txt·.csv·.doc는 UTF-8 BOM(EF BB BF)으로 시작 · U+FFFD 0건");
+      L.push("   - 달력     .ics는 RFC 5545(UTF-8 · CRLF · 75옥텟 폴딩) — 규격상 BOM을 넣지 않았습니다");
+      L.push("   - 외부 전송 0B — 모든 파일은 이 브라우저 안에서만 만들어졌습니다");
+      L.push("");
+      L.push("5. English summary");
+      L.push("   Disclosure request & appeal package — guide, 23-column verdict CSV, disclosure request,");
+      L.push("   objection and administrative appeal forms (.doc, Korean statutory forms under the Official");
+      L.push("   Information Disclosure Act), a statutory deadline calendar (.ics) and an agency briefing (.doc).");
+      L.push("   Deadlines: decision within 10 days of the request (art. 11), objection within 30 days of the");
+      L.push("   notice (art. 18(1)), appeal within 90 days of knowing the decision and 180 days of the decision");
+      L.push("   (Administrative Appeals Act art. 27). Everything is assembled in the browser; 0 B is sent out.");
+    } else {
+      L.push("open.go.kr document pipeline — disclosure request & appeal package");
+      L.push("=================================================================");
+      L.push("Generated  " + stampKST() + " (built in the browser · 0 B sent out)");
+      L.push("As of      " + TODAY);
+      L.push("Scope      " + DOCS.length + " judged documents · " + rows.length + " agencies · " + t.n + " documents by agency");
+      L.push("Basis      Official Information Disclosure Act (Act No. 19408, in force 17 Nov 2023)");
+      L.push("");
+      L.push("1. Files");
+      entries.forEach(function(e){ L.push("   " + e.name + "\n      " + e.note); });
+      L.push("");
+      L.push("2. How to use");
+      L.push("   a. Open the request form (.doc), fill in the applicant and the documents, and file it with the");
+      L.push("      institution holding them (art. 10).");
+      L.push("   b. If a decision arrives within 10 days (art. 11) and withholds anything, file the objection");
+      L.push("      (.doc) within 30 days of the notice (art. 18(1)).");
+      L.push("   c. If the objection is refused, file the administrative appeal (.doc) within 90 days of knowing");
+      L.push("      the decision (art. 19; Administrative Appeals Act art. 27).");
+      L.push("   d. Import the .ics into Outlook, Google Calendar or Apple Calendar for alerts 7 days and 1 day before.");
+      L.push("   e. Keep the 23-column CSV and the agency briefing (.doc) as the evidence base per document and agency.");
+      L.push("");
+      L.push("3. Statutory deadlines");
+      L.push("   - Decision   10 days from the request (extendable by up to 10 days) — Act art. 11");
+      L.push("   - Objection  30 days — Act art. 18(1)");
+      L.push("   - Appeal     90 days from knowing the decision · 180 days from the decision — Appeals Act art. 27");
+      L.push("   - The .ics carries " + ics.length + " events. The first day is excluded and a deadline falling on a");
+      L.push("     weekend moves to the next weekday (Civil Act art. 157, 161); public holidays are not applied.");
+      L.push("");
+      L.push("4. Verification");
+      L.push("   - ZIP       stored (method 0) · UTF-8 file-name flag 0x0800 · CRC-32 recorded");
+      L.push("   - Text      .txt, .csv and .doc start with a UTF-8 BOM (EF BB BF) · 0 U+FFFD characters");
+      L.push("   - Calendar  .ics is RFC 5545 (UTF-8, CRLF, 75-octet folding) and carries no BOM by the standard");
+      L.push("   - Sent out  0 B — every file was built in this browser");
+      L.push("");
+      L.push("5. 한국어 요약");
+      L.push("   안내문 · 23열 판정 CSV · 정보공개 청구서·이의신청서·행정심판 청구서(.doc) · 법정 기한(.ics) ·");
+      L.push("   기관별 비교 브리핑(.doc)을 한 파일로 묶었습니다. 청구 결정 10일(제11조), 이의신청 30일(제18조),");
+      L.push("   행정심판 90일·180일(행정심판법 제27조)을 .ics에 담았고, 모든 파일은 브라우저 안에서만 생성되었습니다.");
+    }
+    L.push("");
+    L.push("open-go-kr-archive · https://open-go-kr-archive.archives.ai.kr/");
+    return L.join("\r\n") + "\r\n";
+  }
+
+  function buildPkgFiles(){
+    var en = isEN();
+    var dt = fileTag();
+    var rqO = rqFromForm(), obO = obFromForm(), adO = adFromForm();
+    var rows = orgRows();
+    var notes = en ? [
+      "This guide — contents, order of use, deadlines, verification",
+      "23-column verdict table for every document (UTF-8 BOM, Excel-ready)",
+      "Disclosure request under art. 10 (applicant, documents, method of disclosure)",
+      "Objection under art. 18 (notice date, grounds, 30 days)",
+      "Administrative appeal under art. 19 and Appeals Act art. 27 (90 / 180 days)",
+      "Statutory deadline calendar (7-day and 1-day alerts)",
+      "Agency comparison briefing on one A4 sheet (rate, grounds, interpretation)"
+    ] : [
+      "이 안내문 — 패키지 구성·쓰는 순서·법정 기한·검증 정보",
+      "문서별 판정 23열 표 (UTF-8 BOM · Excel 한글 호환)",
+      "제10조 정보공개 청구서 (청구인·대상 문서·공개방법)",
+      "제18조 이의신청서 (결정 통지일·사유·30일)",
+      "제19조·행정심판법 제27조 행정심판 청구서 (90·180일)",
+      "법정 기한 캘린더 (7일 전·1일 전 알림)",
+      "기관별 공개율·비공개 사유 A4 비교 브리핑"
+    ];
+    var entries = [
+      {name: en ? "00-README.txt" : "00-안내.txt", bytes: null, note: notes[0]},
+      {name: (en ? "01-disclosure-verdict-23cols-" : "01-공개여부-판정-23열-") + dt + ".csv",
+       bytes: utf8File(buildCSV(), true), note: notes[1]},
+      {name: (en ? "02-disclosure-request-" : "02-정보공개-청구서-") + dt + ".doc",
+       bytes: utf8File(buildRequestDoc(rqO), true), note: notes[2]},
+      {name: (en ? "03-objection-" : "03-정보공개-이의신청서-") + dt + ".doc",
+       bytes: utf8File(buildObjectionDoc(obO), true), note: notes[3]},
+      {name: (en ? "04-administrative-appeal-" : "04-행정심판-청구서-") + dt + ".doc",
+       bytes: utf8File(buildAdminDoc(adO), true), note: notes[4]},
+      {name: en ? "05-statutory-deadlines.ics" : "05-정보공개-처리기한.ics",
+       bytes: zcUtf8(icsFromPlan(pkgIcsPlan())), note: notes[5]},
+      {name: en ? "06-agency-briefing.doc" : "06-기관별-비교-브리핑.doc",
+       bytes: utf8File(en ? buildOrgDocEN(rows, orgFilterValue()) : buildOrgDoc(rows, orgFilterValue()), true), note: notes[6]}
+    ];
+    /* 안내문은 나머지 파일 목록을 담아야 하므로 이름·설명을 모두 모은 뒤 맨 처음에 채웁니다. */
+    entries[0].bytes = utf8File(buildPkgGuide(entries.map(function(e){ return {name: e.name, note: e.note}; })), true);
+    return {files: entries, events: pkgIcsPlan().length, agencies: rows.length};
+  }
+
+  function pkgFileName(){
+    return (isEN() ? "open-go-kr_disclosure-package_" : "open-go-kr_정보공개_통합패키지_") + fileTag() + ".zip";
+  }
+
+  function setPkgMsg(text, kind){
+    var el = $("vdPkgMsg");
+    if(!el) return;
+    el.textContent = text;
+    el.className = "vd-pkgmsg" + (kind ? " " + kind : "");
+  }
+
+  function downloadPkg(){
+    try{
+      var pack = buildPkgFiles();
+      var blob = zipStore(pack.files);
+      var kb = (blob.size / 1024).toFixed(1);
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = pkgFileName(); a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 2000);
+      setPkgMsg(T("✓ 통합 패키지 " + pack.files.length + "개 파일 · " + kb + "KB · 무압축(store) · 파일명 UTF-8 플래그 0x0800 · 법정 기한 " + pack.events + "건 · 기관 " + pack.agencies + "곳 · 외부 전송 0B",
+        "✓ Package with " + pack.files.length + " files · " + kb + "KB · stored (uncompressed) · UTF-8 file-name flag 0x0800 · " + pack.events + " deadlines · " + pack.agencies + " agencies · 0 B sent out"), "ok");
+    }catch(err){
+      setPkgMsg(T("패키지를 만들지 못했습니다 — " + (err && err.message ? err.message : err), "Could not build the package — " + (err && err.message ? err.message : err)), "warn");
+    }
   }
 
   /* ── 탭 ── */
@@ -4317,7 +4711,10 @@
   }
 
   function buildICS(){
-    var plan = icsPlan();
+    return icsFromPlan(icsPlan());
+  }
+
+  function icsFromPlan(plan){
     if(!plan.length) return "";
     var now = new Date(), stamp = icsUTC(now);
     var url = "https://changgi.github.io/open-go-kr-archive/#verdict";
@@ -4971,6 +5368,7 @@
     $("vdCsv").addEventListener("click", function(){
       save("open-go-kr_공개여부_판정_" + fileTag() + ".csv", "\uFEFF" + buildCSV(), "text/csv");
     });
+    if($("vdPkg")) $("vdPkg").addEventListener("click", downloadPkg);
     $("vdDoc").addEventListener("click", function(){
       save("open-go-kr_공개여부_판정_보고서_" + fileTag() + ".doc", "\uFEFF" + buildReport(), "application/msword");
     });
