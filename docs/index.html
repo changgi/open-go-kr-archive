@@ -3374,6 +3374,9 @@
       'th{background:#eef2f7;font-weight:600}.c{text-align:center}.b{font-weight:700}' +
       '.kpi td{text-align:center;padding:1.2mm .8mm}.kpi b{display:block;font-size:12.5pt;line-height:1.25}.kpi span{display:block;font-size:7.6pt;color:#555;margin-top:.4mm}' +
       '.bar{font-family:Consolas,monospace;font-size:8pt;color:#0d8070;letter-spacing:0}' +
+      'table.mbar{border:0;border-collapse:collapse;width:100%;margin:0;table-layout:fixed}' +
+      'table.mbar td{border:0;padding:0;height:2.2mm;background:#e6ebf1}' +
+      'table.mbar td.mfill{background:#0d8070}' +
       '.sign td{height:8.6mm;vertical-align:top}.sign span{font-size:8pt;color:#555}' +
       '.foot{margin-top:1.8mm;padding-top:.9mm;border-top:1px solid #bbb;font-size:7.6pt;color:#666;line-height:1.5}' +
       'tr,li{page-break-inside:avoid}</style></head><body>');
@@ -3400,7 +3403,7 @@
         '<td class="c">' + o.n + '</td><td class="c">' + o.pass + '</td><td class="c">' + o.part + '</td>' +
         '<td class="c">' + o.block + '</td><td class="c">' + o.hold + '</td><td class="c">' + o.ok + '/' + o.files + '</td>' +
         '<td class="c b">' + fmtPct(o.rate) + '</td>' +
-        '<td class="c"><span class="bar">' + orgBarsText(o.rate) + '</span></td></tr>');
+        '<td class="c"><table class="mbar"><tr><td class="mfill" style="width:' + Math.round(o.rate) + '%"></td><td></td></tr></table></td></tr>');
     });
     H.push('</table>');
     if(rests > 0) H.push('<p class="note">이 밖에 ' + rests + '곳은 지면 관계로 생략했습니다. 전체 목록은 「기관별 비교 브리핑(.doc)」과 「기관별 비교표(.csv)」에 있습니다.</p>');
@@ -3462,6 +3465,9 @@
       'th{background:#eef2f7;font-weight:600}.c{text-align:center}.b{font-weight:700}' +
       '.kpi td{text-align:center;padding:1.2mm .8mm}.kpi b{display:block;font-size:12.5pt;line-height:1.25}.kpi span{display:block;font-size:7.6pt;color:#555;margin-top:.4mm}' +
       '.bar{font-family:Consolas,monospace;font-size:8pt;color:#0d8070;letter-spacing:0}' +
+      'table.mbar{border:0;border-collapse:collapse;width:100%;margin:0;table-layout:fixed}' +
+      'table.mbar td{border:0;padding:0;height:2.2mm;background:#e6ebf1}' +
+      'table.mbar td.mfill{background:#0d8070}' +
       '.sign td{height:8.6mm;vertical-align:top}.sign span{font-size:8pt;color:#555}' +
       '.foot{margin-top:1.8mm;padding-top:.9mm;border-top:1px solid #bbb;font-size:7.6pt;color:#666;line-height:1.5}' +
       'tr,li{page-break-inside:avoid}</style></head><body>');
@@ -3488,7 +3494,7 @@
         '<td class="c">' + o.n + '</td><td class="c">' + o.pass + '</td><td class="c">' + o.part + '</td>' +
         '<td class="c">' + o.block + '</td><td class="c">' + o.hold + '</td><td class="c">' + o.ok + '/' + o.files + '</td>' +
         '<td class="c b">' + fmtPct(o.rate) + '</td>' +
-        '<td class="c"><span class="bar">' + orgBarsText(o.rate) + '</span></td></tr>');
+        '<td class="c"><table class="mbar"><tr><td class="mfill" style="width:' + Math.round(o.rate) + '%"></td><td></td></tr></table></td></tr>');
     });
     H.push('</table>');
     if(rests > 0) H.push('<p class="note">' + rests + ' more agencies are omitted to keep one page. The full list is in the agency comparison briefing (.doc) and CSV.</p>');
