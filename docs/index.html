@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
-<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기.">
+<meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기. 기관별 공개율·비공개 사유 비교표를 UTF-8 BOM .csv로 일괄 내보내고, 상단 KO/EN 전환으로 핵심 통계와 청구·이의신청·행정심판 흐름을 영문으로 볼 수 있습니다.">
 <link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
+<link rel="alternate" hreflang="ko" href="https://changgi.github.io/open-go-kr-archive/">
+<link rel="alternate" hreflang="en" href="https://changgi.github.io/open-go-kr-archive/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://changgi.github.io/open-go-kr-archive/">
 <meta property="og:title" content="open.go.kr 원문정보 자동 수집 시스템">
 <meta property="og:description" content="수집기 · Supabase · MCP 서버 · Next.js 대시보드 — 인터랙티브 아키텍처와 검색 흐름 쇼케이스">
 <meta property="og:type" content="website">
@@ -843,12 +846,62 @@
   .foot-base .mono{font-family:var(--mono);color:#a8bed8;letter-spacing:.02em}
   footer a, footer .foot-col a{display:inline-flex;align-items:center}
 
+  /* ───── 언어 전환 (KO / EN) ───── */
+  .lang{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-2);border-radius:9px;background:#fff;padding:2px}
+  .lang-btn{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:32px;border-radius:7px;
+    font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);
+    transition:background .16s,color .16s}
+  .lang-btn:hover{background:var(--blue-t);color:var(--blue-d)}
+  .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .lang-btn[aria-pressed="true"]:hover{background:var(--ink-2);color:#fff}
+  .only-en{display:none}
+  body.is-en{word-break:normal;letter-spacing:0}
+  body.is-en h1,body.is-en h2,body.is-en h3,body.is-en .sec-head p,body.is-en .lead{letter-spacing:-.017em}
+  body.is-en .brand span{min-width:0}
+  body.is-en .brand b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.is-en .top-in{gap:14px}
+  body.is-en nav.main a{padding:7px 8px}
+  body.is-en .vd-rsn .r{grid-template-columns:104px minmax(0,1fr) 54px}
+  body.is-en .only-en{display:block}
+  body.is-en .vd-dist-title{flex-wrap:wrap}
+  body.is-en .vd-dist-title b{min-width:0;overflow-wrap:anywhere}
+  @media (max-width:560px){
+    body.is-en .vd-org .table th{font-size:11px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+    body.is-en .vd-org .table th:nth-child(4){width:24%}
+    body.is-en .vd-org .table th:nth-child(6){width:30%}
+    body.is-en .vd-org .table td.name b{font-size:14px}
+  }
+
+  /* ───── 정보공개 절차 흐름 (청구 → 이의신청 → 행정심판) ───── */
+  .proc{margin:16px 0 6px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff,var(--surf));
+    box-shadow:var(--shadow);padding:14px 16px 15px}
+  .proc-h{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:baseline;margin-bottom:11px}
+  .proc-h b{font-size:13px;color:var(--ink);letter-spacing:-.015em}
+  .proc-h span{font-size:10.5px;color:var(--soft);line-height:1.55}
+  .proc-h .rhs{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .proc-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .proc-step{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:11px;
+    background:#fff;padding:10px 11px 11px;min-height:104px;
+    transition:border-color .16s,background .16s,box-shadow .16s}
+  button.proc-step{cursor:pointer}
+  button.proc-step:hover{border-color:var(--blue-t2);background:var(--blue-t)}
+  button.proc-step:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .proc-step .n{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:var(--soft);text-transform:uppercase}
+  .proc-step .t{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.015em;line-height:1.4}
+  .proc-step .d{font-size:10.5px;color:var(--muted);line-height:1.55}
+  .proc-step .b{display:inline-flex;align-items:center;gap:5px;margin-top:auto;padding-top:6px;
+    font-family:var(--mono);font-size:10.5px;font-weight:650;color:var(--blue-d)}
+  .proc-step .b em{font-style:normal;color:var(--soft);font-weight:500}
+  @media (max-width:900px){ .proc-rail{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:560px){ .proc{padding:12px 13px 13px} .proc-h .rhs{margin-left:0} .proc-rail{grid-template-columns:minmax(0,1fr)} .proc-step{min-height:0} }
+
   /* 터치 타겟 44×44 (모바일) */
   @media (max-width:760px){
     a.skip,a.brand,a.btn,.preset,#playFlow,#runSim,.vd-tab,.vd-ghost,.runbtn,
     .vd-field input,.vd-field select,.vd-actions button,.vd-actions a,
     .org-preset,.copy,footer a,button,input:not([type="checkbox"]):not([type="radio"]),
-    select,textarea,summary,.sim-top input,.field input{min-height:44px}
+    select,textarea,summary,.sim-top input,.field input,.lang-btn{min-height:44px}
+    .lang-btn{min-width:44px}
     .preset,footer a{min-width:44px}
     a.skip,a.brand,a.btn,.vd-actions a,footer a{display:inline-flex;align-items:center}
     .copy{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
@@ -871,27 +924,31 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
+<a class="skip" href="#main" data-en="Skip to content">본문으로 건너뛰기</a>
 
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#top" aria-label="처음으로">
+    <a class="brand" href="#top" aria-label="처음으로" data-en-aria="Back to top">
       <span class="mark" aria-hidden="true"></span>
-      <span style="display:grid;line-height:1.25"><b>open.go.kr 원문정보 수집 시스템</b><span>archive pipeline · docs</span></span>
+      <span style="display:grid;line-height:1.25"><b data-en="open.go.kr pipeline">open.go.kr 원문정보 수집 시스템</b><span>archive pipeline · docs</span></span>
     </a>
-    <nav class="main" aria-label="주요 섹션">
-      <a href="#why">배경</a>
-      <a href="#arch">아키텍처</a>
-      <a href="#flow">검색 흐름</a>
-      <a href="#verdict">판정</a>
-      <a href="#collector">수집기</a>
+    <nav class="main" aria-label="주요 섹션" data-en-aria="Sections">
+      <a href="#why" data-en="Why">배경</a>
+      <a href="#arch" data-en="Architecture">아키텍처</a>
+      <a href="#flow" data-en="Flow">검색 흐름</a>
+      <a href="#verdict" data-en="Verdict">판정</a>
+      <a href="#collector" data-en="Collector">수집기</a>
       <a href="#mcp">MCP</a>
-      <a href="#data">데이터</a>
-      <a href="#ops">운영</a>
+      <a href="#data" data-en="Data">데이터</a>
+      <a href="#ops" data-en="Ops">운영</a>
     </nav>
     <div class="top-links">
-      <a class="btn btn-ghost btn-sm" href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener">저장소 ↗</a>
-      <a class="btn btn-primary btn-sm" href="https://open-go-kr-archive.vercel.app" target="_blank" rel="noopener">라이브 대시보드 ↗</a>
+      <div class="lang" role="group" aria-label="언어 선택 / Language" data-en-aria="Language">
+        <button class="lang-btn on" id="langKo" type="button" aria-pressed="true" lang="ko" title="한국어로 보기">KO</button>
+        <button class="lang-btn" id="langEn" type="button" aria-pressed="false" lang="en" title="View in English">EN</button>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener" data-en="Repository ↗">저장소 ↗</a>
+      <a class="btn btn-primary btn-sm" href="https://open-go-kr-archive.vercel.app" target="_blank" rel="noopener" data-en="Live dashboard ↗">라이브 대시보드 ↗</a>
     </div>
   </div>
 </header>
@@ -901,11 +958,11 @@
   <div class="hero-in">
     <div>
       <p class="eyebrow">open.go.kr · public document pipeline</p>
-      <h1>112만 건의 원문정보를,<br><em>수집·적재·검색되는 데이터</em>로.</h1>
-      <p class="lead">open.go.kr의 원문정보는 검색 화면에서 한 건씩 열람하도록 만들어져 있습니다. 이 시스템은 목록 API와 상세 페이지, 3단계 파일 전송 API를 따라가며 메타데이터와 원문 파일을 구조화하고, 그 결과를 Supabase에 적재해 웹 대시보드와 MCP 서버 양쪽에서 같은 데이터로 질의할 수 있게 합니다.</p>
+      <h1 data-en="1,120,000 public documents,<br><em>collected, stored and searchable</em>.">112만 건의 원문정보를,<br><em>수집·적재·검색되는 데이터</em>로.</h1>
+      <p class="lead" data-en="open.go.kr makes its raw documents readable one at a time on screen. This system follows the list API, the detail pages and the three-step file transfer API, structures the metadata and the original files, loads them into Supabase, and serves the same data to both a web dashboard and an MCP server.">open.go.kr의 원문정보는 검색 화면에서 한 건씩 열람하도록 만들어져 있습니다. 이 시스템은 목록 API와 상세 페이지, 3단계 파일 전송 API를 따라가며 메타데이터와 원문 파일을 구조화하고, 그 결과를 Supabase에 적재해 웹 대시보드와 MCP 서버 양쪽에서 같은 데이터로 질의할 수 있게 합니다.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#flow">검색 흐름 시뮬레이션 보기</a>
-        <a class="btn btn-ghost" href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
+        <a class="btn btn-primary" href="#flow" data-en="Open the search-flow simulator">검색 흐름 시뮬레이션 보기</a>
+        <a class="btn btn-ghost" href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener" data-en="GitHub repository ↗">GitHub 저장소 ↗</a>
       </div>
       <div class="hero-meta" aria-label="기술 스택">
         <span class="chip">Python 3.8+</span>
@@ -916,6 +973,7 @@
         <span class="chip">GitHub Actions</span>
         <span class="chip">Vercel</span>
       </div>
+      <p class="lang-note only-en" style="margin-top:13px;max-width:56ch;font-size:12px;color:var(--soft);line-height:1.7">English view translates the key statistics, the request → objection → administrative appeal procedure and the CSV export. Section headings and body text below the hero keep the Korean original.</p>
     </div>
     <aside class="hero-card" aria-label="파이프라인 요약">
       <div class="hc-top">
@@ -923,10 +981,10 @@
         <span class="live"><i aria-hidden="true"></i>collector ready</span>
       </div>
       <div class="pipe">
-        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl">open.go.kr 원문정보<small>목록 API · 상세 HTML · 파일 3단계</small></span><span class="val">1,120,000+</span></div>
-        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl">수집기<small>페이지 순회 → 메타데이터 → 파일</small></span><span class="val">50 / page</span></div>
-        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl">Supabase<small>documents · files · collection_runs</small></span><span class="val">RLS read</span></div>
-        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl">서빙 계층<small>Next.js 대시보드 + MCP 서버</small></span><span class="val">4 tools · 2 res</span></div>
+        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl" data-en="open.go.kr documents<small>list API · HTML detail · 3-step files</small>">open.go.kr 원문정보<small>목록 API · 상세 HTML · 파일 3단계</small></span><span class="val">1,120,000+</span></div>
+        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl" data-en="Collector<small>page walk → metadata → files</small>">수집기<small>페이지 순회 → 메타데이터 → 파일</small></span><span class="val">50 / page</span></div>
+        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl" data-en="Supabase<small>documents · files · collection_runs</small>">Supabase<small>documents · files · collection_runs</small></span><span class="val">RLS read</span></div>
+        <div class="pipe-row"><span class="dot" aria-hidden="true"></span><span class="lbl" data-en="Serving layer<small>Next.js dashboard + MCP server</small>">서빙 계층<small>Next.js 대시보드 + MCP 서버</small></span><span class="val">4 tools · 2 res</span></div>
       </div>
       <div class="log" id="heroLog" aria-hidden="true"></div>
     </aside>
@@ -937,26 +995,26 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">01 / 배경</p>
-        <h2>왜 수집기가 필요한가</h2>
-        <p>원문정보는 공개되어 있지만, 연구·보도·정책 분석에 쓰려면 “조건에 맞는 문서를 조건에 맞게 모아 두는 일”이 먼저 필요합니다. 수작업으로는 감당되지 않는 세 가지 지점을 자동화했습니다.</p>
+        <p class="sec-no" data-en="01 / Background">01 / 배경</p>
+        <h2 data-en="Why a collector is needed">왜 수집기가 필요한가</h2>
+        <p data-en="The documents are already public, but research, reporting and policy analysis first need “the documents that match the conditions, gathered in a form that matches the conditions”. Three points that manual work cannot keep up with are automated here.">원문정보는 공개되어 있지만, 연구·보도·정책 분석에 쓰려면 “조건에 맞는 문서를 조건에 맞게 모아 두는 일”이 먼저 필요합니다. 수작업으로는 감당되지 않는 세 가지 지점을 자동화했습니다.</p>
       </div>
     </div>
     <div class="tri">
       <article class="pcard">
-        <p class="stat">1,120,000<small>건 공개 원문</small></p>
-        <h3>화면 열람은 대량 수집에 맞지 않습니다</h3>
-        <p>검색 결과는 페이지당 최대 50건입니다. 수집기는 <code class="mono">viewPage</code>를 자동으로 넘기며 <code class="mono">rtnTotal</code>까지 순회하고, 중단된 지점부터 다시 시작할 수 있도록 처리된 폴더를 건너뜁니다.</p>
+        <p class="stat" data-en="1,120,000<small>public documents</small>">1,120,000<small>건 공개 원문</small></p>
+        <h3 data-en="Reading on screen does not scale to bulk collection">화면 열람은 대량 수집에 맞지 않습니다</h3>
+        <p data-en="A result page shows at most 50 items. The collector turns <code class=mono>viewPage</code> up to <code class=mono>rtnTotal</code> and skips folders it already processed, so an interrupted run resumes where it stopped.">검색 결과는 페이지당 최대 50건입니다. 수집기는 <code class="mono">viewPage</code>를 자동으로 넘기며 <code class="mono">rtnTotal</code>까지 순회하고, 중단된 지점부터 다시 시작할 수 있도록 처리된 폴더를 건너뜁니다.</p>
       </article>
       <article class="pcard">
-        <p class="stat">12<small>필드 구조화</small></p>
-        <h3>상세 정보는 HTML 안의 스크립트에 있습니다</h3>
-        <p>상세 페이지는 <code class="mono">var result = {…}</code> 형태의 JSON을 품은 HTML입니다. 정규식으로 추출해 제목·문서번호·기관·담당자·보존기간·분류체계·원문등록번호를 표 형태의 <span class="mono">metadata.md</span>로 남깁니다.</p>
+        <p class="stat" data-en="12<small>structured fields</small>">12<small>필드 구조화</small></p>
+        <h3 data-en="Detail data sits inside a script in the HTML">상세 정보는 HTML 안의 스크립트에 있습니다</h3>
+        <p data-en="A detail page is HTML carrying a <code class=mono>var result = {…}</code> object. A regular expression extracts title, document number, agency, officer, retention period, classification scheme and the original registration number into a table-shaped <span class=mono>metadata.md</span>.">상세 페이지는 <code class="mono">var result = {…}</code> 형태의 JSON을 품은 HTML입니다. 정규식으로 추출해 제목·문서번호·기관·담당자·보존기간·분류체계·원문등록번호를 표 형태의 <span class="mono">metadata.md</span>로 남깁니다.</p>
       </article>
       <article class="pcard">
-        <p class="stat">3<small>단계 파일 전송</small></p>
-        <h3>파일은 “요청 → 필터 → 다운로드”를 거칩니다</h3>
-        <p>공개 여부와 개인정보 필터링을 통과해야 실제 바이너리를 받습니다. 수집기는 공개구분·파일 공개 여부·열람제한일을 먼저 판정하고, 받을 수 없는 파일은 사유와 함께 로그에만 남깁니다.</p>
+        <p class="stat" data-en="3<small>step file transfer</small>">3<small>단계 파일 전송</small></p>
+        <h3 data-en="A file goes through request → filter → download">파일은 “요청 → 필터 → 다운로드”를 거칩니다</h3>
+        <p data-en="The binary arrives only after the disclosure and personal-data filters pass. The collector judges the disclosure class, the file disclosure flag and the access-limit date first, and records files it may not fetch in the log with the reason only.">공개 여부와 개인정보 필터링을 통과해야 실제 바이너리를 받습니다. 수집기는 공개구분·파일 공개 여부·열람제한일을 먼저 판정하고, 받을 수 없는 파일은 사유와 함께 로그에만 남깁니다.</p>
       </article>
     </div>
   </div>
@@ -966,13 +1024,13 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">02 / 아키텍처</p>
-        <h2>노드를 눌러 구성 요소를 확인하세요</h2>
-        <p>수집원에서 서빙까지 여섯 단계로 나뉩니다. 각 노드의 역할·입출력·코드 위치·실패 시 동작을 오른쪽 패널에서 볼 수 있습니다.</p>
+        <p class="sec-no" data-en="02 / Architecture">02 / 아키텍처</p>
+        <h2 data-en="Click a node to inspect a component">노드를 눌러 구성 요소를 확인하세요</h2>
+        <p data-en="Six stages run from the source to serving. The panel on the right shows each node's role, input and output, code location and behaviour on failure.">수집원에서 서빙까지 여섯 단계로 나뉩니다. 각 노드의 역할·입출력·코드 위치·실패 시 동작을 오른쪽 패널에서 볼 수 있습니다.</p>
       </div>
       <div class="flowbar">
-        <button class="btn btn-ghost btn-sm" id="playFlow" type="button">▶ 흐름 따라가기</button>
-        <span class="hint">6단계 · 약 5초</span>
+        <button class="btn btn-ghost btn-sm" id="playFlow" type="button" data-en="▶ Walk the flow">▶ 흐름 따라가기</button>
+        <span class="hint" data-en="6 stages · about 5s">6단계 · 약 5초</span>
       </div>
     </div>
     <div class="arch">
@@ -997,9 +1055,9 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">03 / 원문정보 검색 흐름</p>
-        <h2>한 건의 문서가 데이터가 되기까지</h2>
-        <p>검색어를 넣고 실행하면 수집기가 실제로 밟는 다섯 단계를 순서대로 보여 줍니다. 각 단계는 요청·응답과 판정 결과를 함께 표시하며, 특정 단계를 눌러 바로 열 수도 있습니다. (<span class="mono">데모 데이터</span>는 실제 수집 결과에서 가져왔고, 파일 크기·소요 시간은 예시입니다.)</p>
+        <p class="sec-no" data-en="03 / Search flow">03 / 원문정보 검색 흐름</p>
+        <h2 data-en="How one document becomes data">한 건의 문서가 데이터가 되기까지</h2>
+        <p data-en="Enter a keyword and the five steps the collector actually walks appear in order. Each step shows the request, the response and the judgement, and can be opened on its own. (<span class=mono>Demo data</span> comes from a real collection run; file sizes and timings are illustrative.)">검색어를 넣고 실행하면 수집기가 실제로 밟는 다섯 단계를 순서대로 보여 줍니다. 각 단계는 요청·응답과 판정 결과를 함께 표시하며, 특정 단계를 눌러 바로 열 수도 있습니다. (<span class="mono">데모 데이터</span>는 실제 수집 결과에서 가져왔고, 파일 크기·소요 시간은 예시입니다.)</p>
       </div>
     </div>
 
@@ -1032,28 +1090,64 @@
     <div class="sec-head">
       <div>
                 <p class="sec-no">04 / 공개여부 판정</p>
-        <h2>⚖️ 공개여부 판정 · 기관별 비교 · 검토의견서 · 청구서 · 이의신청서 · 행정심판 청구서</h2>
-        <p>수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>와 <b>기관별 공개율 비교표</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>기관별 비교 브리핑(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 청구일·처분 통지일로 <b>10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) D-day</b>를 나란히 계산하고 <b>법정 마감일을 캘린더(.ics) 알림</b>으로 내려받는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <h2 data-en="⚖️ Verdict · agency comparison · review opinion · request · objection · appeal">⚖️ 공개여부 판정 · 기관별 비교 · 검토의견서 · 청구서 · 이의신청서 · 행정심판 청구서</h2>
+        <p data-en="This section replays the <span class=mono>can_download()</span> test the collector runs before it requests a file. Five preset documents and your own input are judged at once against <b>Article 9(1) 1–8</b> of the Information Disclosure Act, summarised as a <b>distribution bar</b> and an <b>agency comparison table</b>, and exported as a <b>review opinion (.doc)</b>, <b>disclosure request (.doc)</b>, <b>objection (.doc)</b>, <b>administrative appeal (.doc)</b>, <b>agency briefing (.doc)</b>, and <b>UTF-8 BOM CSV</b> — including a one-sheet agency table with disclosure rate and grounds. The appeal tab computes the <b>10-day decision · 30-day objection · 90-day appeal · 180-day outer limit</b> deadlines side by side and exports them as <b>calendar (.ics)</b> alerts. Every calculation and file runs in your browser; <b>0 B leaves the page</b>.">수집기가 파일을 요청하기 전에 밟는 <span class="mono">can_download()</span> 판정을 그대로 재현합니다. 공공문서 <b>5건 프리셋</b>과 <b>직접 입력</b>을 한 번에 판정해 「정보공개법」 제9조 제1항 <b>제1호~제8호 해당 여부</b>와 <b>부분공개·비공개 사유</b>를 대조하고, 결과를 <b>분포 요약 바</b>와 <b>기관별 공개율 비교표</b>로 한눈에 보여 준 뒤 <b>검토의견서(.doc)</b>·<b>정보공개 청구서(.doc)</b>·<b>이의신청서(.doc)</b>·<b>행정심판 청구서(.doc, 제19조)</b>·<b>기관별 비교 브리핑(.doc)</b>·<b>UTF-8 BOM CSV</b>로 내려받습니다. 행정심판 탭에는 청구일·처분 통지일로 <b>10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) D-day</b>를 나란히 계산하고 <b>법정 마감일을 캘린더(.ics) 알림</b>으로 내려받는 계산기가 있습니다. 계산과 파일 생성은 모두 브라우저 안에서 끝나며 외부로 나가는 데이터는 0건입니다.</p>
+        <p class="lang-note only-en" style="margin-top:9px;font-size:12.5px;color:var(--soft);line-height:1.7"><b style="color:var(--ink-3)">English view.</b> Key statistics, the request → objection → appeal procedure and the export controls are in English. Document titles, agency names and the generated .doc bodies keep the Korean source text, because they are the record itself.</p>
       </div>
       <div class="flowbar">
-        <span class="hint">판정 기준일 <b class="mono" id="vdToday">—</b> · 작성 <b class="mono" id="vdKst">—</b><br>근거 「공공기관의 정보공개에 관한 법률」 제9조 제1항</span>
+        <span class="hint"><span data-en="Verdict date ">판정 기준일 </span><b class="mono" id="vdToday">—</b> · <span data-en="generated ">작성 </span><b class="mono" id="vdKst">—</b><br><span data-en="Ground — Information Disclosure Act, Article 9(1)">근거 「공공기관의 정보공개에 관한 법률」 제9조 제1항</span></span>
       </div>
     </div>
 
-    <div class="vd-tabs" role="tablist" aria-label="공개여부 판정 도구">
-      <button class="vd-tab on" id="vdTabBatch" type="button" role="tab" aria-selected="true" aria-controls="vdPaneBatch" data-pane="vdPaneBatch"><span class="n">01</span> 다건 일괄 판정 <span class="mono" id="vdTabCount">5건</span></button>
-      <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> 정보공개 검토의견서<span class="sfx">(.doc)</span></button>
-      <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> 정보공개 청구서<span class="sfx">(.doc)</span></button>
-      <button class="vd-tab" id="vdTabObjection" type="button" role="tab" aria-selected="false" aria-controls="vdPaneObjection" data-pane="vdPaneObjection"><span class="n">04</span> 정보공개 이의신청서<span class="sfx">(.doc)</span></button>
-      <button class="vd-tab" id="vdTabAdmin" type="button" role="tab" aria-selected="false" aria-controls="vdPaneAdjudication" data-pane="vdPaneAdjudication"><span class="n">05</span> 행정심판 청구서<span class="sfx">(.doc)</span> <span class="mono" id="vdTabDday" hidden></span></button>
+    <div class="proc" aria-labelledby="procH">
+      <div class="proc-h">
+        <b id="procH" data-en="From request to administrative appeal">청구부터 행정심판까지</b>
+        <span data-en="The deadlines below are computed by the D-day calculator — Information Disclosure Act Art. 11 · 18 · 19, Administrative Appeals Act Art. 27">아래 D-day 계산기가 계산하는 법정 기한 · 정보공개법 제11조·제18조·제19조, 행정심판법 제27조</span>
+        <span class="rhs" data-en="request → objection → appeal">청구 → 이의신청 → 행정심판</span>
+      </div>
+      <div class="proc-rail">
+        <button class="proc-step" type="button" data-goto="vdPaneRequest">
+          <span class="n">01 · Request</span>
+          <span class="t" data-en="Disclosure request">정보공개 청구</span>
+          <span class="d" data-en="Filed with the institution holding the document (Art. 10).">문서를 보유한 공공기관에 청구합니다(제10조).</span>
+          <span class="b">10<em data-en="days to decide">일 이내 결정</em></span>
+        </button>
+        <div class="proc-step">
+          <span class="n">02 · Decision</span>
+          <span class="t" data-en="Notice of decision">결정 통지</span>
+          <span class="d" data-en="Disclose, disclose in part or withhold within 10 days; up to 10 more days for unavoidable reasons (Art. 11(2)).">공개·부분공개·비공개를 10일 안에 통지하고, 부득이한 사유가 있으면 10일 범위에서 연장합니다(제11조 제2항).</span>
+          <span class="b">+10<em data-en="days, extension">일 연장 가능</em></span>
+        </div>
+        <button class="proc-step" type="button" data-goto="vdPaneObjection">
+          <span class="n">03 · Objection</span>
+          <span class="t" data-en="Objection">이의신청</span>
+          <span class="d" data-en="Within 30 days of the notice, in writing, to the institution that decided (Art. 18(1)).">결정 통지를 받은 날부터 30일 이내에 문서로 제출합니다(제18조 제1항).</span>
+          <span class="b">30<em data-en="days · open the form">일 · 서식 열기</em></span>
+        </button>
+        <button class="proc-step" type="button" data-goto="vdPaneAdjudication">
+          <span class="n">04 · Appeal</span>
+          <span class="t" data-en="Administrative appeal">행정심판</span>
+          <span class="d" data-en="Within 90 days of knowing the decision, and 180 days of the decision itself — both are fixed periods (Administrative Appeals Act Art. 27). No objection needed first (Art. 19(2)).">처분이 있음을 안 날부터 90일, 처분일부터 180일 이내입니다. 둘 다 불변기간입니다(행정심판법 제27조). 이의신청 없이 바로 청구할 수 있습니다(제19조 제2항).</span>
+          <span class="b">90<em data-en="days · open the form">일 · 서식 열기</em></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="vd-tabs" role="tablist" aria-label="공개여부 판정 도구" data-en-aria="Disclosure tools">
+      <button class="vd-tab on" id="vdTabBatch" type="button" role="tab" aria-selected="true" aria-controls="vdPaneBatch" data-pane="vdPaneBatch"><span class="n">01</span> <span data-en="Batch verdict">다건 일괄 판정</span> <span class="mono" id="vdTabCount">5건</span></button>
+      <button class="vd-tab" id="vdTabOpinion" type="button" role="tab" aria-selected="false" aria-controls="vdPaneOpinion" data-pane="vdPaneOpinion"><span class="n">02</span> <span data-en="Review opinion">정보공개 검토의견서</span><span class="sfx">(.doc)</span></button>
+      <button class="vd-tab" id="vdTabRequest" type="button" role="tab" aria-selected="false" aria-controls="vdPaneRequest" data-pane="vdPaneRequest"><span class="n">03</span> <span data-en="Disclosure request">정보공개 청구서</span><span class="sfx">(.doc)</span></button>
+      <button class="vd-tab" id="vdTabObjection" type="button" role="tab" aria-selected="false" aria-controls="vdPaneObjection" data-pane="vdPaneObjection"><span class="n">04</span> <span data-en="Objection">정보공개 이의신청서</span><span class="sfx">(.doc)</span></button>
+      <button class="vd-tab" id="vdTabAdmin" type="button" role="tab" aria-selected="false" aria-controls="vdPaneAdjudication" data-pane="vdPaneAdjudication"><span class="n">05</span> <span data-en="Administrative appeal">행정심판 청구서</span><span class="sfx">(.doc)</span> <span class="mono" id="vdTabDday" hidden></span></button>
     </div>
 
     <div class="vd-pane" id="vdPaneBatch" role="tabpanel" aria-labelledby="vdTabBatch">
 
     <div class="vd">
       <div class="vd-panel">
-        <div class="vd-panel-h"><b>문서 선택 · 직접 입력</b><span>INPUT</span></div>
+        <div class="vd-panel-h"><b data-en="Document · input">문서 선택 · 직접 입력</b><span>INPUT</span></div>
         <div class="vd-body">
+          <p class="lang-note only-en" style="margin:0 0 10px;font-size:11.5px;color:var(--soft);line-height:1.7">This panel replays the Korean collector's document-level verdict, so its labels and notes stay in Korean. The distribution, agency comparison and batch table on this page are in English.</p>
           <div class="vd-presets" id="vdPresets" role="group" aria-label="공공문서 프리셋"></div>
           <form class="vd-form" id="vdForm" autocomplete="off">
             <p class="vd-form-cap">프리셋을 누르면 아래 입력값이 채워지고 오른쪽 판정이 갱신됩니다. 값을 고치면 <b>배치에도 바로 반영</b>됩니다.</p>
@@ -1111,21 +1205,21 @@
       </div>
 
       <aside class="vd-panel" aria-live="polite" aria-label="판정 결과">
-        <div class="vd-panel-h"><b>판정 결과</b><span>VERDICT</span></div>
+        <div class="vd-panel-h"><b data-en="Verdict">판정 결과</b><span>VERDICT</span></div>
         <div class="vd-body" id="vdResult"></div>
       </aside>
     </div>
 
     <div class="vd-dist" id="vdDist" role="group" aria-labelledby="vdDistH">
       <div class="vd-dist-top">
-        <div class="vd-dist-title"><span class="ico" aria-hidden="true">📊</span><b id="vdDistH">다건 판정 결과 분포 요약</b><small id="vdDistMeta">—</small></div>
+        <div class="vd-dist-title"><span class="ico" aria-hidden="true">📊</span><b id="vdDistH" data-en="Verdict distribution">다건 판정 결과 분포 요약</b><small id="vdDistMeta">—</small></div>
         <div class="vd-dist-kpi" id="vdDistKpi"></div>
       </div>
       <div class="vd-bar" id="vdBar" role="img" aria-label="판정 분포"></div>
       <div class="vd-dist-legend" id="vdLegend"></div>
       <div class="vd-dist-rh">
-        <b>주요 비공개 사유 분포</b><span>「정보공개법」 제9조 제1항 각 호 · 문서 단위</span>
-        <span class="lg"><i class="ap"></i>해당<i class="rv"></i>검토 필요</span>
+        <b data-en="Withholding grounds">주요 비공개 사유 분포</b><span data-en="Information Disclosure Act, Article 9(1) · per document">「정보공개법」 제9조 제1항 각 호 · 문서 단위</span>
+        <span class="lg" data-en="<i class=ap></i>Applies<i class=rv></i>Needs review"><i class="ap"></i>해당<i class="rv"></i>검토 필요</span>
       </div>
       <div class="vd-rsn" id="vdReasons"></div>
       <div class="vd-dist-foot" id="vdDistFoot"></div>
@@ -1133,22 +1227,23 @@
 
     <div class="vd-org" id="vdOrgs" role="group" aria-labelledby="vdOrgH">
       <div class="vd-org-top">
-        <div class="vd-dist-title"><span class="ico" aria-hidden="true">🏛️</span><b id="vdOrgH">기관별 공개·부분공개·비공개 비교</b><small id="vdOrgMeta">—</small></div>
+        <div class="vd-dist-title"><span class="ico" aria-hidden="true">🏛️</span><b id="vdOrgH" data-en="Agency comparison">기관별 공개·부분공개·비공개 비교</b><small id="vdOrgMeta">—</small></div>
         <div class="vd-org-tools">
-          <select id="vdOrgFilter" aria-label="비교할 기관 선택"></select>
-          <select id="vdOrgSort" aria-label="정렬 기준">
-            <option value="n">건수 많은 순</option>
-            <option value="rate">공개율 높은 순</option>
-            <option value="rateAsc">공개율 낮은 순</option>
-            <option value="name">기관명 순</option>
+          <select id="vdOrgFilter" aria-label="비교할 기관 선택" data-en-aria="Filter by agency"></select>
+          <select id="vdOrgSort" aria-label="정렬 기준" data-en-aria="Sort order">
+            <option value="n" data-en="Most documents">건수 많은 순</option>
+            <option value="rate" data-en="Highest disclosure rate">공개율 높은 순</option>
+            <option value="rateAsc" data-en="Lowest disclosure rate">공개율 낮은 순</option>
+            <option value="name" data-en="Agency name">기관명 순</option>
           </select>
-          <button class="vd-dl alt" id="vdOrgDoc" type="button">⤓ 기관별 비교 브리핑 (.doc)</button>
+          <button class="vd-dl" id="vdOrgCsv" type="button" data-en="⤓ Comparison table (.csv)">⤓ 기관별 비교표 (.csv)</button>
+          <button class="vd-dl alt" id="vdOrgDoc" type="button" data-en="⤓ Agency briefing (.doc)">⤓ 기관별 비교 브리핑 (.doc)</button>
         </div>
       </div>
       <div class="tblwrap">
         <table class="table" id="vdOrgTable">
-          <caption class="skip">기관별 공개·부분공개·비공개 비율 비교</caption>
-          <thead><tr><th>생산기관</th><th>완전공개</th><th>부분공개</th><th>비공개</th><th>보류</th><th>공개율</th></tr></thead>
+          <caption class="skip" data-en="Disclosure, partial disclosure and withholding by agency">기관별 공개·부분공개·비공개 비율 비교</caption>
+          <thead><tr><th data-en="Agency">생산기관</th><th data-en="Full">완전공개</th><th data-en="Partial">부분공개</th><th data-en="Withheld">비공개</th><th data-en="Held">보류</th><th data-en="Disclosure rate">공개율</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -1157,37 +1252,37 @@
 
     <div class="vd-batch">
       <div class="vd-batch-h">
-        <span class="t">다건 일괄 판정 · 배치 결과</span>
+        <span class="t" data-en="Batch verdict · results">다건 일괄 판정 · 배치 결과</span>
         <span class="cnt" id="vdCount">0건</span>
         <div class="btns">
-          <button class="vd-dl" id="vdCsv" type="button">⤓ CSV (UTF-8 BOM)</button>
-          <button class="vd-dl alt" id="vdDoc" type="button">⤓ 요약 보고서 (.doc)</button>
-          <button class="vd-dl alt" id="vdReset" type="button">초기화</button>
+          <button class="vd-dl" id="vdCsv" type="button" data-en="⤓ CSV (UTF-8 BOM)">⤓ CSV (UTF-8 BOM)</button>
+          <button class="vd-dl alt" id="vdDoc" type="button" data-en="⤓ Summary report (.doc)">⤓ 요약 보고서 (.doc)</button>
+          <button class="vd-dl alt" id="vdReset" type="button" data-en="Reset">초기화</button>
         </div>
       </div>
       <div class="tblwrap">
         <table class="table" id="vdTable">
-          <caption class="skip">공개여부 배치 판정 결과</caption>
-          <thead><tr><th>#</th><th>문서</th><th>공개구분</th><th>판정</th><th>근거 호</th><th>마스킹</th><th>3단계 수집</th><th>판정 사유</th></tr></thead>
+          <caption class="skip" data-en="Batch disclosure verdicts">공개여부 배치 판정 결과</caption>
+          <thead><tr><th>#</th><th data-en="Document">문서</th><th data-en="Class">공개구분</th><th data-en="Verdict">판정</th><th data-en="Ground">근거 호</th><th data-en="Masking">마스킹</th><th data-en="3-step files">3단계 수집</th><th data-en="Reason">판정 사유</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
       <div class="vd-sum" id="vdSum" aria-live="polite"></div>
       <div class="vd-note">
-        <b>읽는 법</b> — 판정은 수집기 코드(<span class="mono">urtxtYn=N 차단 → oppSeCd 3 차단 → oppSeCd 5 &amp; 열람제한일 미경과 차단 → oppSeCd 1 통과 → oppSeCd 2 &amp; fileOppYn=Y 통과</span>) 그대로입니다. 그 위에 「정보공개법」 제9조 제1항 제1호~제8호를 문서 유형·개인정보·공개구분에 대조해 <b>해당 / 검토 / 해당 없음</b>을 표시하며, 실제 공개 결정은 기관의 비공개 세부 기준(같은 조 제3항)과 정보공개심의회를 따릅니다.
+        <b data-en="How to read">읽는 법</b><span data-en=" — the verdict is the collector code itself (<span class=mono>urtxtYn=N blocked → oppSeCd 3 blocked → oppSeCd 5 &amp; access limit not passed blocked → oppSeCd 1 passed → oppSeCd 2 &amp; fileOppYn=Y passed</span>). On top of that, Article 9(1) 1–8 is compared with the document type, personal data and disclosure class to mark <b>applies / needs review / not applicable</b>. The final decision follows the institution's own detailed criteria (same article, paragraph 3) and its disclosure review committee."> — 판정은 수집기 코드(<span class="mono">urtxtYn=N 차단 → oppSeCd 3 차단 → oppSeCd 5 &amp; 열람제한일 미경과 차단 → oppSeCd 1 통과 → oppSeCd 2 &amp; fileOppYn=Y 통과</span>) 그대로입니다. 그 위에 「정보공개법」 제9조 제1항 제1호~제8호를 문서 유형·개인정보·공개구분에 대조해 <b>해당 / 검토 / 해당 없음</b>을 표시하며, 실제 공개 결정은 기관의 비공개 세부 기준(같은 조 제3항)과 정보공개심의회를 따릅니다.</span>
       </div>
     </div>
 
     <div class="vd-matrix">
       <div class="vd-batch-h">
-        <span class="t">제9조 제1항 제1호~제8호 일괄 대조</span>
-        <span class="vd-legend"><i class="apply"></i>해당 <i class="review"></i>검토 <i></i>해당 없음</span>
-        <div class="btns"><button class="vd-dl alt" id="vdOpinionGo" type="button">📄 검토의견서 작성</button><button class="vd-dl alt" id="vdObjectionGo" type="button">⚖️ 이의신청서 작성</button><button class="vd-dl alt" id="vdAdminGo" type="button">⏱ 행정심판 청구서</button></div>
+        <span class="t" data-en="Article 9(1) 1–8, document by document">제9조 제1항 제1호~제8호 일괄 대조</span>
+        <span class="vd-legend" data-en="<i class=apply></i>Applies <i class=review></i>Review <i></i>—"><i class="apply"></i>해당 <i class="review"></i>검토 <i></i>해당 없음</span>
+        <div class="btns"><button class="vd-dl alt" id="vdOpinionGo" type="button" data-en="📄 Review opinion">📄 검토의견서 작성</button><button class="vd-dl alt" id="vdObjectionGo" type="button" data-en="⚖️ Objection">⚖️ 이의신청서 작성</button><button class="vd-dl alt" id="vdAdminGo" type="button" data-en="⏱ Appeal">⏱ 행정심판 청구서</button></div>
       </div>
       <div class="tblwrap">
         <table class="table" id="vdMatrix">
-          <caption class="skip">제9조 제1항 제1호~제8호 문서별 해당 여부</caption>
-          <thead><tr><th>문서</th><th>제1호</th><th>제2호</th><th>제3호</th><th>제4호</th><th>제5호</th><th>제6호</th><th>제7호</th><th>제8호</th></tr></thead>
+          <caption class="skip" data-en="Article 9(1) 1–8 by document">제9조 제1항 제1호~제8호 문서별 해당 여부</caption>
+          <thead><tr><th data-en="Document">문서</th><th data-en="Art.1">제1호</th><th data-en="Art.2">제2호</th><th data-en="Art.3">제3호</th><th data-en="Art.4">제4호</th><th data-en="Art.5">제5호</th><th data-en="Art.6">제6호</th><th data-en="Art.7">제7호</th><th data-en="Art.8">제8호</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -1354,21 +1449,21 @@
     </div>
 
     <div class="vd-pane" id="vdPaneAdjudication" role="tabpanel" aria-labelledby="vdTabAdmin" hidden>
-      <div class="ad-calc" id="adCalc" aria-label="90일 제척기간 D-day 계산기">
+      <div class="ad-calc" id="adCalc" aria-label="90일 제척기간 D-day 계산기" data-en-aria="Statutory deadline calculator">
         <div class="ad-calc-h">
-          <b>⏱ 정보공개 처리기한 D-day</b>
-          <span>청구일·처분 통지일을 넣으면 10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) 기한을 나란히 계산하고, 법정 마감일을 캘린더 알림으로 내려받을 수 있습니다.</span>
-          <button class="ad-ics" id="adIcs" type="button">⤓ 캘린더(.ics)</button>
+          <b data-en="⏱ Statutory deadlines, D-day">⏱ 정보공개 처리기한 D-day</b>
+          <span data-en="Enter the request date and the date the decision was notified, and the 10-day decision, 30-day objection, 90-day appeal and 180-day outer limit are computed side by side, with the deadlines exportable as calendar alerts.">청구일·처분 통지일을 넣으면 10일(청구 결정)·30일(이의신청)·90일(행정심판)·180일(최장) 기한을 나란히 계산하고, 법정 마감일을 캘린더 알림으로 내려받을 수 있습니다.</span>
+          <button class="ad-ics" id="adIcs" type="button" data-en="⤓ Calendar (.ics)">⤓ 캘린더(.ics)</button>
         </div>
         <div class="ad-calc-in">
-          <label class="vd-field"><span>정보공개 청구일 <em>10일 결정 기한</em></span><input id="adReqDay" type="date" min="2000-01-01" max="2099-12-31"></label>
-          <label class="vd-field"><span>처분(결정) 통지일</span><input id="adNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
-          <label class="vd-field"><span>처분일(결정일) <em>선택</em></span><input id="adDispose" type="date" min="2000-01-01" max="2099-12-31"></label>
-          <label class="vd-field"><span>이의신청 결정 통지일 <em>선택</em></span><input id="adObjNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
+          <label class="vd-field"><span data-en="Request date <em>10-day decision</em>">정보공개 청구일 <em>10일 결정 기한</em></span><input id="adReqDay" type="date" min="2000-01-01" max="2099-12-31"></label>
+          <label class="vd-field"><span data-en="Date the decision was notified">처분(결정) 통지일</span><input id="adNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
+          <label class="vd-field"><span data-en="Date of the decision <em>optional</em>">처분일(결정일) <em>선택</em></span><input id="adDispose" type="date" min="2000-01-01" max="2099-12-31"></label>
+          <label class="vd-field"><span data-en="Date the objection was decided <em>optional</em>">이의신청 결정 통지일 <em>선택</em></span><input id="adObjNotice" type="date" min="2000-01-01" max="2099-12-31"></label>
         </div>
         <div class="ad-days" id="adDays" aria-live="polite"></div>
         <p class="ad-nearest" id="adNearest"></p>
-        <p class="ad-calc-note">청구 결정 10일은 <b>청구일</b>부터, 이의신청 30일·행정심판 90일은 처분(결정) <b>통지일</b>부터, 행정심판 180일은 <b>처분일</b>부터 계산합니다. 초일을 산입하지 않았고(민법 제157조), 말일이 토·일이면 다음 평일로 만료 처리했습니다(민법 제161조). <b>공휴일은 반영하지 않았으니</b> 제출 전 관할 위원회에 확인하세요. 행정심판 90일·180일은 <b>불변기간</b>입니다(행정심판법 제27조 제4항). 정보공개법 제19조 제2항에 따라 이의신청을 거치지 않고 바로 청구할 수 있습니다.</p>
+        <p class="ad-calc-note" data-en="The 10-day decision runs from the <b>request date</b>; the 30-day objection and the 90-day appeal run from the date the decision was <b>notified</b>; the 180-day appeal limit runs from the <b>date of the decision</b>. The first day is not counted (Civil Act Art. 157) and a deadline falling on a Saturday or Sunday moves to the next weekday (Art. 161). <b>Public holidays are not applied</b> — confirm with the competent committee before filing. The 90-day and 180-day appeal periods are <b>fixed periods</b> (Administrative Appeals Act Art. 27(4)). Under Art. 19(2) of the Information Disclosure Act an appeal can be filed without going through an objection first.">청구 결정 10일은 <b>청구일</b>부터, 이의신청 30일·행정심판 90일은 처분(결정) <b>통지일</b>부터, 행정심판 180일은 <b>처분일</b>부터 계산합니다. 초일을 산입하지 않았고(민법 제157조), 말일이 토·일이면 다음 평일로 만료 처리했습니다(민법 제161조). <b>공휴일은 반영하지 않았으니</b> 제출 전 관할 위원회에 확인하세요. 행정심판 90일·180일은 <b>불변기간</b>입니다(행정심판법 제27조 제4항). 정보공개법 제19조 제2항에 따라 이의신청을 거치지 않고 바로 청구할 수 있습니다.</p>
       </div>
 
       <div class="vd-op">
@@ -1466,9 +1561,9 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">05 / 수집기</p>
-        <h2>한 건 정밀 수집에서 연 단위 전수 수집까지</h2>
-        <p>같은 원칙(공개 문서만, 서버 부하 최소화, 중단 지점부터 재개) 위에 목적이 다른 실행기를 두었습니다. Python 실행기는 단일 파일로 CLI에서 바로 돌고, Node 실행기는 병렬·샤딩으로 대량 수집을 맡습니다.</p>
+        <p class="sec-no" data-en="05 / Collector">05 / 수집기</p>
+        <h2 data-en="From one precise capture to a year-long sweep">한 건 정밀 수집에서 연 단위 전수 수집까지</h2>
+        <p data-en="Different runners sit on the same principles — public documents only, minimal server load, resume from where it stopped. The Python runner is a single file that runs from the CLI; the Node runners take parallel and sharded bulk collection.">같은 원칙(공개 문서만, 서버 부하 최소화, 중단 지점부터 재개) 위에 목적이 다른 실행기를 두었습니다. Python 실행기는 단일 파일로 CLI에서 바로 돌고, Node 실행기는 병렬·샤딩으로 대량 수집을 맡습니다.</p>
       </div>
     </div>
     <div class="modes">
@@ -1527,9 +1622,9 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">06 / MCP 서버</p>
-        <h2>같은 데이터를 에이전트가 직접 질의합니다</h2>
-        <p>MCP 서버는 Supabase를 바라보는 얇은 계층입니다. 도구를 누르면 실제 호출과 응답 형태가 터미널에 표시됩니다.</p>
+        <p class="sec-no" data-en="06 / MCP server">06 / MCP 서버</p>
+        <h2 data-en="Agents query the same data directly">같은 데이터를 에이전트가 직접 질의합니다</h2>
+        <p data-en="The MCP server is a thin layer over Supabase. Press a tool and the real call and response appear in the terminal.">MCP 서버는 Supabase를 바라보는 얇은 계층입니다. 도구를 누르면 실제 호출과 응답 형태가 터미널에 표시됩니다.</p>
       </div>
     </div>
     <div class="mcp">
@@ -1556,9 +1651,9 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">07 / 데이터 모델</p>
-        <h2>수집 결과가 놓이는 세 개의 테이블</h2>
-        <p>원문등록번호를 자연 키로 두어 재수집해도 중복이 쌓이지 않습니다. 읽기는 공개 정책만 열어 두고 쓰기는 서비스 키로만 가능합니다.</p>
+        <p class="sec-no" data-en="07 / Data model">07 / 데이터 모델</p>
+        <h2 data-en="Three tables hold the results">수집 결과가 놓이는 세 개의 테이블</h2>
+        <p data-en="The original registration number is the natural key, so re-collection does not pile up duplicates. Reads open only the public policy; writes need the service key.">원문등록번호를 자연 키로 두어 재수집해도 중복이 쌓이지 않습니다. 읽기는 공개 정책만 열어 두고 쓰기는 서비스 키로만 가능합니다.</p>
       </div>
     </div>
     <div class="tables3">
@@ -1609,9 +1704,9 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">08 / 운영 원칙</p>
-        <h2>자동화하되, 공개된 것만 예의 있게</h2>
-        <p>수집 대상은 이미 공개된 원문정보이고, 접근은 사람이 화면을 여는 속도에 맞춥니다. 비공개·열람제한 문서는 판정 단계에서 걸러 기록만 남깁니다.</p>
+        <p class="sec-no" data-en="08 / Principles">08 / 운영 원칙</p>
+        <h2 data-en="Automate, but only what is already public">자동화하되, 공개된 것만 예의 있게</h2>
+        <p data-en="What is collected is already public, and access is paced to the speed of a person opening the page. Withheld and access-limited documents are filtered out at the verdict stage and kept only as a log entry.">수집 대상은 이미 공개된 원문정보이고, 접근은 사람이 화면을 여는 속도에 맞춥니다. 비공개·열람제한 문서는 판정 단계에서 걸러 기록만 남깁니다.</p>
       </div>
     </div>
     <div class="ops">
@@ -1642,22 +1737,22 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-no">09 / 더 읽기</p>
-        <h2>문서</h2>
+        <p class="sec-no" data-en="09 / Further reading">09 / 더 읽기</p>
+        <h2 data-en="Documents">문서</h2>
       </div>
     </div>
     <div class="tri">
       <a class="pcard" href="architecture.html">
-        <p class="stat">01</p><h3>아키텍처</h3>
-        <p>계층 구조, 데이터 흐름, 스키마, 성능 전략, 운영 시나리오를 한 문서로 정리했습니다.</p>
+        <p class="stat">01</p><h3 data-en="Architecture">아키텍처</h3>
+        <p data-en="Layers, data flow, schema, performance strategy and operating scenarios in one document.">계층 구조, 데이터 흐름, 스키마, 성능 전략, 운영 시나리오를 한 문서로 정리했습니다.</p>
       </a>
       <a class="pcard" href="collector.html">
-        <p class="stat">02</p><h3>수집기</h3>
-        <p>API 명세, 공개 여부 판단 매트릭스, 실행기별 옵션, 파일 텍스트 추출과 AI 메타데이터.</p>
+        <p class="stat">02</p><h3 data-en="Collector">수집기</h3>
+        <p data-en="API specification, disclosure judgement matrix, runner options, file-text extraction and AI metadata.">API 명세, 공개 여부 판단 매트릭스, 실행기별 옵션, 파일 텍스트 추출과 AI 메타데이터.</p>
       </a>
       <a class="pcard" href="mcp.html">
-        <p class="stat">03</p><h3>MCP 서버</h3>
-        <p>도구·리소스 명세, Claude Desktop 연결, 호출 예시와 응답 스키마.</p>
+        <p class="stat">03</p><h3 data-en="MCP server">MCP 서버</h3>
+        <p data-en="Tool and resource specification, Claude Desktop setup, call examples and response schema.">도구·리소스 명세, Claude Desktop 연결, 호출 예시와 응답 스키마.</p>
       </a>
     </div>
   </div>
@@ -1667,18 +1762,18 @@
 <footer>
   <div class="foot">
     <div>
-      <b>open.go.kr 원문정보 자동 수집 시스템</b>
-      <p>Python 수집기 · Node 고속 수집기 · Supabase · MCP 서버 · Next.js 대시보드. 공개된 원문정보를 연구·분석 가능한 형태로 남기는 것을 목표로 합니다.</p>
-      <p style="margin-top:8px">이 페이지는 GitHub Pages 쇼케이스이며, 실제 서비스는 Vercel에서 동작합니다.</p>
+      <b data-en="open.go.kr pipeline">open.go.kr 원문정보 자동 수집 시스템</b>
+      <p data-en="Python collector · Node high-speed collector · Supabase · MCP server · Next.js dashboard. The aim is to leave public documents in a form that research and analysis can use.">Python 수집기 · Node 고속 수집기 · Supabase · MCP 서버 · Next.js 대시보드. 공개된 원문정보를 연구·분석 가능한 형태로 남기는 것을 목표로 합니다.</p>
+      <p style="margin-top:8px" data-en="This page is the GitHub Pages showcase; the running service is on Vercel.">이 페이지는 GitHub Pages 쇼케이스이며, 실제 서비스는 Vercel에서 동작합니다.</p>
     </div>
     <div class="foot-col">
-      <b>바로가기</b>
-      <a href="https://open-go-kr-archive.vercel.app" target="_blank" rel="noopener">라이브 대시보드 ↗</a>
-      <a href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
-      <a href="https://www.open.go.kr" target="_blank" rel="noopener">정보공개포털 open.go.kr ↗</a>
+      <b data-en="Links">바로가기</b>
+      <a href="https://open-go-kr-archive.vercel.app" target="_blank" rel="noopener" data-en="Live dashboard ↗">라이브 대시보드 ↗</a>
+      <a href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener" data-en="GitHub repository ↗">GitHub 저장소 ↗</a>
+      <a href="https://www.open.go.kr" target="_blank" rel="noopener" data-en="open.go.kr portal ↗">정보공개포털 open.go.kr ↗</a>
     </div>
     <div class="foot-col">
-      <b>문서</b>
+      <b data-en="Documents">문서</b>
       <a href="architecture.html">architecture</a>
       <a href="collector.html">collector</a>
       <a href="mcp.html">mcp</a>
@@ -1686,9 +1781,9 @@
   </div>
   <div class="foot-note">
     <div class="foot-base">
-      <p>© 2026 송창기 · open.go.kr 원문정보 자동 수집 시스템 <span class="mono">v1.0.0</span></p>
-      <p>출처: 정보공개포털(open.go.kr) 공개 원문정보 · 수집물 재사용은 공공데이터 이용조건(KOGL)을 따릅니다.</p>
-      <p>만든 사람 · 송창기 (국가기록원 기록관리교육센터) · 최종 갱신 <span style="white-space:nowrap">2026-12-06</span></p>
+      <p>© 2026 송창기 · <span data-en="open.go.kr pipeline">open.go.kr 원문정보 자동 수집 시스템</span> <span class="mono">v1.0.0</span></p>
+      <p data-en="Source: public documents on open.go.kr · reuse follows the Korea Open Government Licence (KOGL).">출처: 정보공개포털(open.go.kr) 공개 원문정보 · 수집물 재사용은 공공데이터 이용조건(KOGL)을 따릅니다.</p>
+      <p><span data-en="Built by 송창기 (National Archives, records-management education centre)">만든 사람 · 송창기 (국가기록원 기록관리교육센터)</span> · <span data-en="last updated">최종 갱신</span> <span style="white-space:nowrap">2026-12-06</span></p>
     </div>
   </div>
 </footer>
@@ -2081,6 +2176,93 @@
   var MASK_LABEL = {name:"성명", rrn:"주민등록번호", phone:"휴대전화", addr:"주소", acct:"계좌번호", sign:"서명·직인"};
   var OPP_NAME = {"1":"공개","2":"부분공개","3":"비공개","5":"열람제한"};
 
+  /* ══════════ 언어 (KO / EN) ══════════
+     정적 요소는 data-en(영문 innerHTML)·data-en-aria(영문 aria-label)로,
+     스크립트가 그리는 값은 T(한글, 영문)으로 바꿉니다. 문서명·기관명과
+     생성되는 .doc 본문은 원문 기록이라 번역하지 않습니다. */
+  var LANG = "ko";
+  var HO_EN = {"1":"law secret","2":"nat'l security","3":"life/property","4":"court/probe",
+    "5":"audit/review","6":"personal data","7":"trade secret","8":"speculation"};
+  var HO_MARK = {"1":"①","2":"②","3":"③","4":"④","5":"⑤","6":"⑥","7":"⑦","8":"⑧"};
+  var MASK_EN = {name:"name", rrn:"resident no.", phone:"mobile", addr:"address", acct:"account no.", sign:"signature"};
+  var OPP_EN = {"1":"Open","2":"Partial","3":"Withheld","5":"Access-limited"};
+  var VERDICT_EN = {"완전공개":"Full disclosure","부분공개":"Partial disclosure","비공개":"Withheld","보류":"Held"};
+  var TITLE_KO = "open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 & 검색 흐름";
+  var TITLE_EN = "open.go.kr document pipeline — architecture, verdict & disclosure procedure";
+  var DESC_KO = document.querySelector('meta[name="description"]') ? document.querySelector('meta[name="description"]').getAttribute("content") : "";
+  var DESC_EN = "open.go.kr public-document pipeline: interactive architecture, search-flow simulator, batch disclosure verdicts against Article 9(1) 1–8, an agency comparison table with disclosure rate and withholding grounds (UTF-8 BOM CSV export), request / objection / administrative appeal forms, statutory deadline calculator (.ics), and a Korean/English switch.";
+
+  function isEN(){ return LANG === "en"; }
+  function T(ko, en){ return LANG === "en" ? en : ko; }
+  function vName(v){ return isEN() ? (VERDICT_EN[v] || v) : v; }
+  function opName(c){ return isEN() ? (OPP_EN[c] || c) : (OPP_NAME[c] || c); }
+  function hoCode(k){ return isEN() ? (k === "none" ? "Art.9(1) n/a" : "Art.9(1)" + k) : LAW[k].short; }
+  function hoMark(k){ return isEN() ? (HO_MARK[k] || k) : LAW[k].short; }
+  function hoTag(k){ return isEN() ? (HO_EN[k] || HO_TAG[k]) : HO_TAG[k]; }
+  function maskName(m){ return isEN() ? (MASK_EN[m] || m) : (MASK_LABEL[m] || m); }
+  function unit(n, ko, en){ return n + (isEN() ? en : ko); }
+
+  function langFromURL(){
+    try{ return new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ko"; }
+    catch(e){ return /[?&]lang=en(&|$)/.test(location.search) ? "en" : "ko"; }
+  }
+
+  function langURL(lang){
+    try{
+      var u = new URL(location.href);
+      if(lang === "en") u.searchParams.set("lang", "en"); else u.searchParams.delete("lang");
+      return u.pathname + (u.search || "") + u.hash;
+    }catch(e){ return location.href; }
+  }
+
+  function applyLang(lang){
+    LANG = lang === "en" ? "en" : "ko";
+    var en = isEN();
+    document.documentElement.lang = LANG;
+    if(document.body) document.body.classList.toggle("is-en", en);
+
+    var els = document.querySelectorAll("[data-en]");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.parentElement && el.parentElement.closest("[data-en]")) continue;
+      if(!el.hasAttribute("data-ko")) el.setAttribute("data-ko", el.innerHTML);
+      el.innerHTML = en ? el.getAttribute("data-en") : el.getAttribute("data-ko");
+    }
+    var ars = document.querySelectorAll("[data-en-aria]");
+    for(var j = 0; j < ars.length; j++){
+      var a = ars[j];
+      if(!a.hasAttribute("data-ko-aria")) a.setAttribute("data-ko-aria", a.getAttribute("aria-label") || "");
+      a.setAttribute("aria-label", en ? a.getAttribute("data-en-aria") : a.getAttribute("data-ko-aria"));
+    }
+
+    document.title = en ? TITLE_EN : TITLE_KO;
+    var md = document.querySelector('meta[name="description"]');
+    if(md) md.setAttribute("content", en ? DESC_EN : DESC_KO);
+    var og = document.querySelector('meta[property="og:title"]');
+    if(og) og.setAttribute("content", en ? TITLE_EN : "open.go.kr 원문정보 자동 수집 시스템");
+
+    var koB = $("langKo"), enB = $("langEn");
+    if(koB && enB){
+      koB.classList.toggle("on", !en);
+      enB.classList.toggle("on", en);
+      koB.setAttribute("aria-pressed", en ? "false" : "true");
+      enB.setAttribute("aria-pressed", en ? "true" : "false");
+    }
+
+    renderBatch();
+    if($("vdPaneAdjudication") && !$("vdPaneAdjudication").hidden) renderAdjudication();
+    if($("vdPaneOpinion") && !$("vdPaneOpinion").hidden) renderOpinion();
+    if($("vdPaneRequest") && !$("vdPaneRequest").hidden) renderRequest();
+    if($("vdPaneObjection") && !$("vdPaneObjection").hidden){ renderObPicks(); renderObjection(); }
+  }
+
+  function setLang(lang, push){
+    applyLang(lang);
+    if(push !== false){
+      try{ history.replaceState(null, "", langURL(LANG)); }catch(e){}
+    }
+  }
+
   var LAW = {
     "1":{law:"제9조 제1항 제1호", short:"제1호", text:"다른 법률 또는 법률에서 위임한 명령이 비밀이나 비공개 사항으로 규정한 정보"},
     "2":{law:"제9조 제1항 제2호", short:"제2호", text:"국가안전보장·국방·통일·외교관계 등 — 국가의 중대한 이익을 현저히 해칠 우려"},
@@ -2166,18 +2348,18 @@
 
   function summarize(d){
     var oks = d.files.filter(function(f){ return judgeFile(d,f).ok; });
-    var verdict, cls, why;
-    if(d.urtxt === "N"){ verdict = "비공개"; cls = "block"; why = "urtxtYn=N — 국장급 이상 전용으로 파일을 요청하지 않습니다."; }
-    else if(d.opp === "3"){ verdict = "비공개"; cls = "block"; why = "공개구분 3(비공개) — 3단계 수집을 수행하지 않습니다."; }
+    var verdict, cls, why, whyEn;
+    if(d.urtxt === "N"){ verdict = "비공개"; cls = "block"; why = "urtxtYn=N — 국장급 이상 전용으로 파일을 요청하지 않습니다."; whyEn = "urtxtYn=N — restricted to director-general level and above, so no file is requested."; }
+    else if(d.opp === "3"){ verdict = "비공개"; cls = "block"; why = "공개구분 3(비공개) — 3단계 수집을 수행하지 않습니다."; whyEn = "Disclosure class 3 (withheld) — the three-step collection is not performed."; }
     else if(d.opp === "5"){
-      if(d.limit && d.limit > TODAY){ verdict = "비공개"; cls = "block"; why = "공개구분 5(열람제한) — " + d.limit + "까지 열람이 제한됩니다."; }
-      else if(!d.limit){ verdict = "보류"; cls = "part"; why = "열람제한일이 비어 있어 수집기가 ‘부분공개(비공개 파일)’로 기록하고 보류합니다. 재판정이 필요합니다."; }
-      else { verdict = "보류"; cls = "part"; why = "열람제한 기간(" + d.limit + ")이 지났지만 수집기는 재판정 전까지 계속 보류합니다."; }
+      if(d.limit && d.limit > TODAY){ verdict = "비공개"; cls = "block"; why = "공개구분 5(열람제한) — " + d.limit + "까지 열람이 제한됩니다."; whyEn = "Disclosure class 5 (access-limited) — access is restricted until " + d.limit + "."; }
+      else if(!d.limit){ verdict = "보류"; cls = "part"; why = "열람제한일이 비어 있어 수집기가 ‘부분공개(비공개 파일)’로 기록하고 보류합니다. 재판정이 필요합니다."; whyEn = "The access-limit date is empty, so the collector records it as partial disclosure (file withheld) and holds it. Re-judgement is needed."; }
+      else { verdict = "보류"; cls = "part"; why = "열람제한 기간(" + d.limit + ")이 지났지만 수집기는 재판정 전까지 계속 보류합니다."; whyEn = "The access-limit period (" + d.limit + ") has passed, but the collector keeps holding the document until re-judgement."; }
     }
-    else if(d.opp === "1"){ verdict = "완전공개"; cls = "pass"; why = "공개구분 1(공개) — 모든 파일을 요청합니다."; }
-    else if(oks.length){ verdict = "부분공개"; cls = "part"; why = "공개구분 2(부분공개) — 공개 파일 " + oks.length + "/" + d.files.length + "건을 수집합니다."; }
-    else { verdict = "비공개"; cls = "block"; why = "공개구분 2이지만 공개된 파일이 없습니다."; }
-    return {verdict:verdict, cls:cls, why:why, oks:oks};
+    else if(d.opp === "1"){ verdict = "완전공개"; cls = "pass"; why = "공개구분 1(공개) — 모든 파일을 요청합니다."; whyEn = "Disclosure class 1 (open) — every file is requested."; }
+    else if(oks.length){ verdict = "부분공개"; cls = "part"; why = "공개구분 2(부분공개) — 공개 파일 " + oks.length + "/" + d.files.length + "건을 수집합니다."; whyEn = "Disclosure class 2 (partial) — " + oks.length + " of " + d.files.length + " files are collected."; }
+    else { verdict = "비공개"; cls = "block"; why = "공개구분 2이지만 공개된 파일이 없습니다."; whyEn = "Disclosure class 2, but no file is open."; }
+    return {verdict:verdict, cls:cls, why:why, whyEn:whyEn, oks:oks};
   }
 
   function badgeCls(cls){ return cls === "pass" ? "b-ok" : cls === "part" ? "b-part" : "b-skip"; }
@@ -2234,22 +2416,22 @@
 
   function hopText(d){
     var b = basisKeys(d);
-    if(b.kind === "none") return "제9조 제1항 각 호 해당 없음 — 공개 대상 정보";
-    return "제9조 제1항 " + b.keys.map(function(k){ return LAW[k].short; }).join("·") + (b.kind === "review" ? "(검토 필요)" : "");
+    if(b.kind === "none") return T("제9조 제1항 각 호 해당 없음 — 공개 대상 정보", "Article 9(1) — no ground applies: open information");
+    return (isEN() ? "Art.9(1) " : "제9조 제1항 ") + b.keys.map(function(k){ return isEN() ? k : LAW[k].short; }).join("·") + (b.kind === "review" ? T("(검토 필요)", " (needs review)") : "");
   }
 
   function reasonLine(d){
     var s = summarize(d);
     var b = basisKeys(d);
     var head = b.kind === "none"
-      ? "각 호 해당 없음"
-      : b.keys.map(function(k){ return LAW[k].short + "(" + HO_TAG[k] + ")"; }).join("·") + (b.kind === "review" ? " 검토 필요" : "");
-    var why = s.why.replace(/^공개구분 \d\([^)]*\) — /, "");
+      ? T("각 호 해당 없음", "no ground applies")
+      : b.keys.map(function(k){ return isEN() ? "Art.9(1)" + k + " " + HO_EN[k] : LAW[k].short + "(" + HO_TAG[k] + ")"; }).join(" · ") + (b.kind === "review" ? T(" 검토 필요", " (needs review)") : "");
+    var why = isEN() ? (s.whyEn || s.why) : s.why.replace(/^공개구분 \d\([^)]*\) — /, "");
     return head + " — " + why;
   }
 
   function maskText(d){
-    return d.mask.map(function(m){ return MASK_LABEL[m] || m; }).join(" · ");
+    return d.mask.map(function(m){ return maskName(m); }).join(" · ");
   }
 
   /* ── 폼 ── */
@@ -2402,22 +2584,22 @@
       if(i === editingIdx) tr.className = "on";
       tr.tabIndex = 0;
       var basisTxt = bk.kind === "none" ? "—"
-        : bk.keys.map(function(k){ return LAW[k].short; }).join("·") + (bk.kind === "review" ? '<span style="color:#9a5b06" title="검토 필요">*</span>' : "");
+        : bk.keys.map(function(k){ return isEN() ? k : LAW[k].short; }).join("·") + (bk.kind === "review" ? '<span style="color:#9a5b06" title="' + T("검토 필요", "needs review") + '">*</span>' : "");
       tr.innerHTML = '<td class="mono">' + (i + 1) + '</td>' +
-        '<td><b>' + esc(d.title || "(제목 없음)") + '</b><small>' + esc(d.org || "기관 미상") +
+        '<td><b>' + esc(d.title || T("(제목 없음)", "(untitled)")) + '</b><small>' + esc(d.org || T("기관 미상", "agency unknown")) +
           (d.dept ? ' · ' + esc(d.dept) : '') + ' · ' + esc(d.date || "—") + '</small></td>' +
-        '<td>' + esc(OPP_NAME[d.opp] || d.opp) + ' <span class="mono" style="font-size:10px;color:var(--soft)">(' + esc(d.opp) + ')</span></td>' +
-        '<td><span class="badge ' + badgeCls(s.cls) + '">' + esc(s.verdict) + '</span></td>' +
-        '<td style="font-size:11px">' + (bk.kind === "none" ? "—" : "제9조 제1항 " + basisTxt) + '</td>' +
-        '<td style="font-size:11px">' + (d.mask.length ? d.mask.length + '종' : '—') + '</td>' +
-        '<td style="font-size:11px" title="수집 가능 파일">' + s.oks.length + '/' + d.files.length + ' 파일</td>' +
+        '<td>' + esc(opName(d.opp)) + ' <span class="mono" style="font-size:10px;color:var(--soft)">(' + esc(d.opp) + ')</span></td>' +
+        '<td><span class="badge ' + badgeCls(s.cls) + '">' + esc(vName(s.verdict)) + '</span></td>' +
+        '<td style="font-size:11px">' + (bk.kind === "none" ? "—" : T("제9조 제1항 ", "Art.9(1) ") + basisTxt) + '</td>' +
+        '<td style="font-size:11px">' + (d.mask.length ? unit(d.mask.length, "종", " types") : '—') + '</td>' +
+        '<td style="font-size:11px" title="' + T("수집 가능 파일", "collectable files") + '">' + s.oks.length + '/' + d.files.length + T(" 파일", " files") + '</td>' +
         '<td style="font-size:11px">' + esc(reasonLine(d)) + '</td>';
       tr.addEventListener("click", function(){ editDoc(i); });
       tr.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); editDoc(i); } });
       tb.appendChild(tr);
     });
-    $("vdCount").textContent = DOCS.length + "건";
-    if($("vdTabCount")) $("vdTabCount").textContent = DOCS.length + "건";
+    $("vdCount").textContent = unit(DOCS.length, "건", " docs");
+    if($("vdTabCount")) $("vdTabCount").textContent = unit(DOCS.length, "건", " docs");
     renderSum();
     renderMatrix();
     renderDist();
@@ -2437,12 +2619,12 @@
       var mx = hoMatrix(d);
       var tr = document.createElement("tr");
       tr.tabIndex = 0;
-      var html = '<td><b>' + esc(d.title || "(제목 없음)") + '</b><small>' + esc(OPP_NAME[d.opp] || d.opp) + ' · ' + esc(summarize(d).verdict) + '</small></td>';
+      var html = '<td><b>' + esc(d.title || T("(제목 없음)", "(untitled)")) + '</b><small>' + esc(opName(d.opp)) + ' · ' + esc(vName(summarize(d).verdict)) + '</small></td>';
       mx.forEach(function(r){
         if(r.st === "apply") tally.apply++;
         else if(r.st === "review") tally.review++;
-        html += '<td><span class="vd-cell ' + r.st + '" title="' + esc(LAW[r.k].law + " · " + r.why) + '" aria-label="' +
-          esc(LAW[r.k].short + " " + (r.st === "apply" ? "해당" : r.st === "review" ? "검토 필요" : "해당 없음")) + '"><i></i></span></td>';
+        html += '<td><span class="vd-cell ' + r.st + '" title="' + esc(hoCode(r.k) + " · " + r.why) + '" aria-label="' +
+          esc(hoCode(r.k) + " " + (r.st === "apply" ? T("해당", "applies") : r.st === "review" ? T("검토 필요", "needs review") : T("해당 없음", "not applicable"))) + '"><i></i></span></td>';
       });
       tr.innerHTML = html;
       tr.addEventListener("click", function(){ editDoc(i); });
@@ -2450,11 +2632,11 @@
       tb.appendChild(tr);
     });
     $("vdMatrixSum").innerHTML =
-      '<span>문서 <b>' + DOCS.length + '</b>건 × 8호 = <b>' + (DOCS.length * 8) + '</b>칸</span>' +
-      '<span>해당 <b>' + tally.apply + '</b></span>' +
-      '<span>검토 <b>' + tally.review + '</b></span>' +
-      '<span>해당 없음 <b>' + (DOCS.length * 8 - tally.apply - tally.review) + '</b></span>' +
-      '<span style="margin-left:auto">행을 누르면 해당 문서가 입력창에 열립니다</span>';
+      '<span>' + T("문서 ", "Documents ") + '<b>' + DOCS.length + '</b>' + T("건 × 8호 = ", " × 8 grounds = ") + '<b>' + (DOCS.length * 8) + T("</b>칸</span>", "</b> cells</span>") +
+      '<span>' + T("해당 ", "Applies ") + '<b>' + tally.apply + '</b></span>' +
+      '<span>' + T("검토 ", "Review ") + '<b>' + tally.review + '</b></span>' +
+      '<span>' + T("해당 없음 ", "Not applicable ") + '<b>' + (DOCS.length * 8 - tally.apply - tally.review) + '</b></span>' +
+      '<span style="margin-left:auto">' + T("행을 누르면 해당 문서가 입력창에 열립니다", "Press a row to open that document in the form") + '</span>';
   }
 
   function renderSum(){
@@ -2469,21 +2651,23 @@
     });
     var kinds = Object.keys(mu).length;
     $("vdSum").innerHTML =
-      '<span>완전공개 <b>' + c.pass + '</b></span>' +
-      '<span>부분공개 <b>' + c.part + '</b></span>' +
-      '<span>비공개·보류 <b>' + c.block + '</b></span>' +
-      '<span>수집 가능 파일 <b>' + ok + '/' + files + '</b></span>' +
-      '<span>마스킹 항목 <b>' + kinds + '종</b></span>' +
-      '<span style="margin-left:auto">기준일 <b>' + TODAY + '</b> · 외부 전송 0건</span>';
+      '<span>' + T("완전공개 ", "Full ") + '<b>' + c.pass + '</b></span>' +
+      '<span>' + T("부분공개 ", "Partial ") + '<b>' + c.part + '</b></span>' +
+      '<span>' + T("비공개·보류 ", "Withheld/held ") + '<b>' + c.block + '</b></span>' +
+      '<span>' + T("수집 가능 파일 ", "Collectable files ") + '<b>' + ok + '/' + files + '</b></span>' +
+      '<span>' + T("마스킹 항목 ", "Masking ") + '<b>' + kinds + T("종</b></span>", " types</b></span>") +
+      '<span style="margin-left:auto">' + T("기준일 ", "As of ") + '<b>' + TODAY + '</b>' + T(" · 외부 전송 0건", " · 0 B sent out") + '</span>';
   }
 
   /* ── 분포 요약 바 ── */
   var VD_KINDS = [
-    {k:"pass", name:"완전공개", note:"파일 전부 수집"},
-    {k:"part", name:"부분공개", note:"공개 파일만 수집"},
-    {k:"block", name:"비공개", note:"파일 요청 차단"},
-    {k:"hold", name:"보류", note:"재판정 필요"}
+    {k:"pass", name:"완전공개", note:"파일 전부 수집", en:"Full", enNote:"all files collected"},
+    {k:"part", name:"부분공개", note:"공개 파일만 수집", en:"Partial", enNote:"open files only"},
+    {k:"block", name:"비공개", note:"파일 요청 차단", en:"Withheld", enNote:"file request blocked"},
+    {k:"hold", name:"보류", note:"재판정 필요", en:"Held", enNote:"needs re-judgement"}
   ];
+  function kindName(v){ return isEN() ? v.en : v.name; }
+  function kindNote(v){ return isEN() ? v.enNote : v.note; }
 
   function verdictKind(d){
     var v = summarize(d).verdict;
@@ -2545,30 +2729,30 @@
     var arr = VD_KINDS.map(function(v){ return counts[v.k]; });
     var pcts = pctAll(arr, n);
 
-    $("vdDistMeta").textContent = n + "건 · 기준일 " + TODAY;
+    $("vdDistMeta").textContent = unit(n, "건", " docs") + T(" · 기준일 ", " · as of ") + TODAY;
 
     /* 누적 막대 */
     var label = VD_KINDS.filter(function(v){ return counts[v.k] > 0; }).map(function(v, i){
       var idx = VD_KINDS.indexOf(v);
-      return v.name + " " + counts[v.k] + "건(" + fmtPct(pcts[idx]) + ")";
+      return kindName(v) + " " + unit(counts[v.k], "건", "") + "(" + fmtPct(pcts[idx]) + ")";
     }).join(" · ");
     var bar = $("vdBar");
-    bar.setAttribute("aria-label", "판정 분포 — " + label);
+    bar.setAttribute("aria-label", T("판정 분포 — ", "Verdict distribution — ") + label);
     bar.innerHTML = VD_KINDS.map(function(v, i){
       var c = counts[v.k];
       if(!c) return "";
       var p = pcts[i];
       var cls = "seg " + v.k + (p < 12 ? " narrow" : "") + (p < 6 ? " tiny" : "");
-      return '<div class="' + cls + '" style="flex:' + c + ' 1 0" title="' + esc(v.name + " " + c + "건 · " + fmtPct(p) + " · " + v.note) + '">' +
-        '<b>' + c + '</b><small>' + esc(v.name) + ' ' + esc(fmtPct(p)) + '</small></div>';
+      return '<div class="' + cls + '" style="flex:' + c + ' 1 0" title="' + esc(kindName(v) + " " + unit(c, "건", "") + " · " + fmtPct(p) + " · " + kindNote(v)) + '">' +
+        '<b>' + c + '</b><small>' + esc(kindName(v)) + ' ' + esc(fmtPct(p)) + '</small></div>';
     }).join("");
 
     /* 범례 */
     $("vdLegend").innerHTML = VD_KINDS.map(function(v, i){
       var c = counts[v.k];
-      return '<div class="vd-lg ' + v.k + (c ? "" : " zero") + '" title="' + esc(v.name + " — " + v.note) + '">' +
-        '<i></i><span class="l">' + esc(v.name) + '</span>' +
-        '<span class="v">' + c + '건<em>' + (c ? esc(fmtPct(pcts[i])) : "—") + '</em></span></div>';
+      return '<div class="vd-lg ' + v.k + (c ? "" : " zero") + '" title="' + esc(kindName(v) + " — " + kindNote(v)) + '">' +
+        '<i></i><span class="l">' + esc(kindName(v)) + '</span>' +
+        '<span class="v">' + unit(c, "건", "") + '<em>' + (c ? esc(fmtPct(pcts[i])) : "—") + '</em></span></div>';
     }).join("");
 
     /* KPI */
@@ -2578,10 +2762,10 @@
       if(c > topN){ topN = c; topHo = k; }
     });
     $("vdDistKpi").innerHTML = [
-      ["수집 가능 파일", okFiles + " / " + files],
-      ["마스킹 항목", Object.keys(mu).length + "종"],
-      ["검토 필요", reviewDocs + "건"],
-      ["최다 사유", topHo ? LAW[topHo].short + " " + topN + "건" : "—"]
+      [T("수집 가능 파일", "Collectable files"), okFiles + " / " + files],
+      [T("마스킹 항목", "Masking"), unit(Object.keys(mu).length, "종", " types")],
+      [T("검토 필요", "Needs review"), unit(reviewDocs, "건", " docs")],
+      [T("최다 사유", "Top ground"), topHo ? (isEN() ? "Art.9(1)" + topHo + " · " + unit(topN, "건", " docs") : LAW[topHo].short + " " + topN + "건") : "—"]
     ].map(function(x){
       return '<span class="vd-kpi">' + esc(x[0]) + ' <b>' + esc(x[1]) + '</b></span>';
     }).join("");
@@ -2590,13 +2774,14 @@
     var rows = HO_IDS.map(function(k){
       var ap = roll.byHo[k].ap, rv = roll.byHo[k].rv;
       var c = ap.length + rv.length;
-      var num = c === 0 ? "0건" : (ap.length ? ap.length + "건" + (rv.length ? "+" + rv.length : "") : "검토 " + rv.length);
+      var num = c === 0 ? unit(0, "건", "")
+        : (ap.length ? unit(ap.length, "건", "") + (rv.length ? "+" + rv.length : "") : T("검토 " + rv.length, "review " + rv.length));
       var tip = c
-        ? LAW[k].law + " — 해당 " + ap.length + "건" + (rv.length ? " · 검토 " + rv.length + "건" : "") +
-          (ap.length ? " (" + ap.join(", ") + "번)" : "") + (rv.length ? " (" + rv.join(", ") + "번)" : "")
-        : LAW[k].law + " — 해당 문서 없음";
+        ? hoCode(k) + " — " + T("해당 ", "applies ") + unit(ap.length, "건", "") + (rv.length ? " · " + T("검토 ", "review ") + unit(rv.length, "건", "") : "") +
+          (ap.length ? " (" + ap.join(", ") + T("번)", ")") : "") + (rv.length ? " (" + rv.join(", ") + T("번)", ")") : "")
+        : hoCode(k) + T(" — 해당 문서 없음", " — no document");
       return '<div class="r' + (c ? "" : " zero") + '" title="' + esc(tip) + '">' +
-        '<div class="k"><b>' + esc(LAW[k].short) + '</b><span>' + esc(HO_TAG[k]) + '</span></div>' +
+        '<div class="k"><b>' + esc(hoMark(k)) + '</b><span>' + esc(hoTag(k)) + '</span></div>' +
         '<div class="track">' +
           (ap.length ? '<i class="ap" style="flex:' + ap.length + ' 1 0"></i>' : "") +
           (rv.length ? '<i class="rv" style="flex:' + rv.length + ' 1 0"></i>' : "") +
@@ -2605,15 +2790,15 @@
         '<div class="n">' + num + '</div>' +
       '</div>';
     }).join("");
-    rows += '<div class="r none" title="' + esc("제9조 제1항 각 호 해당 없음 — 공개 대상" + (roll.none.length ? " (" + roll.none.join(", ") + "번)" : "")) + '">' +
-      '<div class="k"><b>공개</b><span>각 호 해당 없음</span></div>' +
+    rows += '<div class="r none" title="' + esc(T("제9조 제1항 각 호 해당 없음 — 공개 대상", "Article 9(1) — no ground applies: open information") + (roll.none.length ? " (" + roll.none.join(", ") + T("번)", ")") : "")) + '">' +
+      '<div class="k"><b>' + T("공개", "Open") + '</b><span>' + T("각 호 해당 없음", "no ground") + '</span></div>' +
       '<div class="track"><i style="flex:' + roll.none.length + ' 1 0;background:#c7d1dd"></i>' +
         '<i style="flex:' + Math.max(0, n - roll.none.length) + ' 1 0;background:transparent"></i></div>' +
-      '<div class="n">' + roll.none.length + '건</div></div>';
+      '<div class="n">' + unit(roll.none.length, "건", "") + '</div></div>';
     $("vdReasons").innerHTML = rows;
 
-    $("vdDistFoot").innerHTML = "문서 1건이 여러 호에 동시에 해당할 수 있어 사유별 건수의 합은 대상 건수보다 클 수 있습니다. " +
-      "‘검토’는 해당 여부를 추가로 검토해야 하는 문서 수이며, 최종 공개 여부는 기관의 비공개 세부 기준(제9조 제3항)과 정보공개심의회 심의를 따릅니다.";
+    $("vdDistFoot").innerHTML = T("문서 1건이 여러 호에 동시에 해당할 수 있어 사유별 건수의 합은 대상 건수보다 클 수 있습니다. ‘검토’는 해당 여부를 추가로 검토해야 하는 문서 수이며, 최종 공개 여부는 기관의 비공개 세부 기준(제9조 제3항)과 정보공개심의회 심의를 따릅니다.",
+      "One document can match several grounds, so the per-ground counts can add up to more than the document count. ‘Review’ counts documents that still need a closer look; the final decision follows the institution's detailed withholding criteria (Article 9, paragraph 3) and its disclosure review committee.");
   }
 
   /* ── 기관별 공개·부분공개·비공개 비교 ── */
@@ -2676,7 +2861,7 @@
     if(!sel) return;
     var names = orgStats().map(function(o){ return o.name; });
     var keep = sel.value && (sel.value === "all" || names.indexOf(sel.value) >= 0) ? sel.value : "all";
-    sel.innerHTML = '<option value="all">전체 기관 ' + names.length + '곳</option>' +
+    sel.innerHTML = '<option value="all">' + (isEN() ? "All agencies (" + names.length + ")" : "전체 기관 " + names.length + "곳") + '</option>' +
       names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("");
     sel.value = keep;
   }
@@ -2710,7 +2895,7 @@
     var t = orgTotals(rows);
     tb.innerHTML = rows.map(function(o){
       return '<tr>' +
-        '<td class="name"><b>' + esc(o.name) + '</b><small>문서 ' + o.idx.join("·") + '번 · 파일 ' + o.ok + '/' + o.files + '</small></td>' +
+        '<td class="name"><b>' + esc(o.name) + '</b><small>' + T("문서 ", "doc ") + o.idx.join("·") + T("번 · 파일 ", " · files ") + o.ok + '/' + o.files + '</small></td>' +
         '<td class="n">' + o.pass + '</td>' +
         '<td class="n">' + o.part + '</td>' +
         '<td class="n">' + o.block + '</td>' +
@@ -2718,15 +2903,22 @@
         '<td class="rate">' + orgBar(o) + '</td></tr>';
     }).join("");
     var meta = $("vdOrgMeta");
-    if(meta) meta.textContent = (orgFilterValue() === "all" ? rows.length + "곳 · " : "1곳 · ") + t.n + "건 · 공개율 " + fmtPct(t.rate);
+    if(meta) meta.textContent = isEN()
+      ? (orgFilterValue() === "all" ? rows.length + " agencies · " : "1 agency · ") + unit(t.n, "건", " docs") + " · " + fmtPct(t.rate) + " disclosed"
+      : (orgFilterValue() === "all" ? rows.length + "곳 · " : "1곳 · ") + t.n + "건 · 공개율 " + fmtPct(t.rate);
     var foot = $("vdOrgFoot");
     if(!foot) return;
     foot.innerHTML = rows.length
-      ? '<b>읽는 법</b> — 공개율은 (완전공개 + 부분공개) ÷ 대상 건수입니다. 막대의 초록은 완전공개, 주황은 부분공개 비중이고 나머지는 비공개·보류입니다. ' +
+      ? T('<b>읽는 법</b> — 공개율은 (완전공개 + 부분공개) ÷ 대상 건수입니다. 막대의 초록은 완전공개, 주황은 부분공개 비중이고 나머지는 비공개·보류입니다. ' +
         '보류는 열람제한 기간이 지났지만 재판정 전이라 수집기가 계속 보류한 문서입니다. ' +
         '<span class="vd-org-mob">좁은 화면에서는 완전공개·부분공개·보류 열을 숨기고 비공개 건수와 공개율 막대로 보여 줍니다. </span>' +
-        '「기관별 비교 브리핑(.doc)」은 지금 고른 기관·정렬 그대로 A4 1부로 내려받습니다. 기준일 <b>' + TODAY + '</b> · 외부 전송 0건'
-      : '현재 조건에 맞는 기관이 없습니다. 위 판정 배치에 문서를 추가하거나 기관 필터를 ‘전체 기관’으로 되돌리세요.';
+        '「기관별 비교 브리핑(.doc)」은 지금 고른 기관·정렬 그대로 A4 1부로 내려받습니다. 기준일 <b>' + TODAY + '</b> · 외부 전송 0건',
+        '<b>How to read</b> — the disclosure rate is (full + partial) ÷ documents. Green in the bar is full and amber is partial; the rest is withheld or held. ' +
+        'Held means the access-limit period has passed but the collector keeps holding the document until re-judgement. ' +
+        '<span class="vd-org-mob">On narrow screens the full, partial and held columns are hidden; the withheld count and the rate bar remain. </span>' +
+        'The .csv button exports this table with the same filter and order, and the .doc briefing lays it out on one A4 sheet. As of <b>' + TODAY + '</b> · 0 B sent out')
+      : T('현재 조건에 맞는 기관이 없습니다. 위 판정 배치에 문서를 추가하거나 기관 필터를 ‘전체 기관’으로 되돌리세요.',
+        'No agency matches the current filter. Add a document to the batch above or set the filter back to all agencies.');
   }
 
   function orgBarsText(rate){
@@ -2876,6 +3068,60 @@
       "본문 수집","첨부 수집","수집 차단 사유","판정 기준일"];
     var lines = [head.map(csvCell).join(",")];
     DOCS.forEach(function(d, i){ lines.push(rowFor(d, i).map(csvCell).join(",")); });
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  /* ── 기관별 공개율·비공개 사유 비교표 CSV (UTF-8 BOM) ──
+     지금 고른 기관·정렬 그대로 한 행에 기관 1곳. 공개율과 함께
+     제9조 제1항 제1호~제8호별 사유 건수를 열로 두어 피벗 없이 바로 분석합니다. */
+  function orgCsvName(){
+    return isEN() ? "open-go-kr_agency-comparison_" + fileTag() + ".csv"
+                  : "open-go-kr_기관별_비교표_" + fileTag() + ".csv";
+  }
+
+  function buildOrgCSV(){
+    var rows = orgRows();
+    var t = orgTotals(rows);
+    var en = isEN();
+    var head = en ? [
+      "Rank","Agency","Documents","Full disclosure","Partial disclosure","Withheld","Held","Disclosure rate (%)",
+      "Collectable files","Total files","Top withholding ground","Top ground count",
+      "Art.9(1)1 statutory secret","Art.9(1)2 national security","Art.9(1)3 life & property","Art.9(1)4 court & investigation",
+      "Art.9(1)5 audit & internal review","Art.9(1)6 personal data","Art.9(1)7 trade secrets","Art.9(1)8 speculation",
+      "Masking required","Document no.","Verdict date"
+    ] : [
+      "순위","생산기관","대상 문서","완전공개","부분공개","비공개","보류","공개율(%)",
+      "수집 가능 파일","전체 파일","1순위 비공개 사유","1순위 건수",
+      "제1호 비밀 규정","제2호 국가안보","제3호 생명·재산","제4호 재판·수사",
+      "제5호 감사·내부검토","제6호 개인정보","제7호 경영·영업 비밀","제8호 투기·이익",
+      "마스킹 필요 항목","대상 문서 연번","판정 기준일"
+    ];
+    var pct = function(x){ return String(Math.round(x * 10) / 10); };
+    var reasons = function(o){ return HO_IDS.map(function(h){ return String(o.reasons[h] || 0); }); };
+    var topText = function(o){
+      if(!o.topReason) return en ? "none (open)" : "없음(공개)";
+      return en ? "Art.9(1)" + o.topReason + " " + HO_EN[o.topReason]
+                : LAW[o.topReason].short + "(" + HO_TAG[o.topReason] + ")";
+    };
+    var totals = HO_IDS.map(function(h){
+      return String(rows.reduce(function(a, o){ return a + (o.reasons[h] || 0); }, 0));
+    });
+    var allMasks = {};
+    rows.forEach(function(o){ o.maskList.forEach(function(m){ allMasks[m] = 1; }); });
+    var maskLine = Object.keys(allMasks).map(maskName).join("; ") || (en ? "none" : "없음");
+
+    var lines = [head.map(csvCell).join(",")];
+    rows.forEach(function(o, i){
+      lines.push([String(i + 1), o.name, String(o.n), String(o.pass), String(o.part), String(o.block), String(o.hold),
+        pct(o.rate), String(o.ok), String(o.files), topText(o), String(o.topReasonN)]
+        .concat(reasons(o), [
+          o.maskList.length ? o.maskList.map(maskName).join("; ") : (en ? "none" : "없음"),
+          o.idx.join("; "), TODAY
+        ]).map(csvCell).join(","));
+    });
+    lines.push(["", en ? "Total" : "합계", String(t.n), String(t.pass), String(t.part), String(t.block), String(t.hold),
+      pct(t.rate), String(t.ok), String(t.files), "", ""]
+      .concat(totals, [maskLine, "", TODAY]).map(csvCell).join(","));
     return lines.join("\r\n") + "\r\n";
   }
 
@@ -3979,19 +4225,20 @@
 
   function adTail(l){
     if(l === null || l === undefined) return "";
+    if(isEN()) return l < 0 ? Math.abs(l) + " days over" : (l === 0 ? "due today" : "D-" + l);
     return l < 0 ? "D+" + Math.abs(l) + " 경과" : (l === 0 ? "오늘 마감" : "D-" + l + " 남음");
   }
 
   function adDayCard(o){
     if(!o.dl){
       return '<div class="ad-day empty"><span class="k"><i aria-hidden="true">' + o.icon + '</i>' + esc(o.label) + '</span>' +
-        '<span class="src">' + esc(o.src) + '</span><span class="dl">—</span><span class="dd">날짜 입력 대기</span></div>';
+        '<span class="src">' + esc(o.src) + '</span><span class="dl">—</span><span class="dd">' + T("날짜 입력 대기", "waiting for a date") + '</span></div>';
     }
     var cls = o.days < 0 ? "over" : (o.days <= 7 ? "warn" : "ok");
     if(o.done) cls = "done";
     return '<div class="ad-day ' + cls + '"><span class="k"><i aria-hidden="true">' + o.icon + '</i>' + esc(o.label) + '</span>' +
       '<span class="src">' + esc(o.src) + '</span><span class="dl">' + esc(o.dl) + '</span>' +
-      '<span class="dd">' + esc(o.done ? "이미 거침" : adTail(o.days)) + '</span>' +
+      '<span class="dd">' + esc(o.done ? T("이미 거침", "already passed") : adTail(o.days)) + '</span>' +
       (o.extra ? '<span class="src">' + esc(o.extra) + '</span>' : '') + '</div>';
   }
 
@@ -4134,41 +4381,45 @@
     var l10 = adLeft(d10), lOb = adLeft(dOb), l90 = adLeft(d90), l180 = adLeft(d180);
 
     host.innerHTML = [
-      adDayCard({icon:"📥", label:"청구 결정 10일", src:"청구를 받은 날부터 · 정보공개법 제11조 ①", dl:d10, days:l10,
-        extra:(reqDay ? "부득이하면 " + adDeadline(reqDay, 20) + "까지 연장(제11조 ②)" : "")}),
-      adDayCard({icon:"📝", label:"이의신청 30일", src:"결정 통지를 받은 날부터 · 정보공개법 제18조 ①", dl:dOb, days:lOb,
-        done:!!objNotice, extra:(objNotice ? "이미 이의신청 결정을 받음 — 남은 기한은 행정심판" : "")}),
-      adDayCard({icon:"⚖️", label:"행정심판 90일",
-        src:(objNotice ? "이의신청 결정 통지를 받은 날부터" : "처분이 있음을 안 날부터") + " · 행정심판법 제27조 ①",
+      adDayCard({icon:"📥", label:T("청구 결정 10일", "Decision · 10 days"), src:T("청구를 받은 날부터 · 정보공개법 제11조 ①", "From the day the request arrives · Act Art. 11(1)"), dl:d10, days:l10,
+        extra:(reqDay ? T("부득이하면 " + adDeadline(reqDay, 20) + "까지 연장(제11조 ②)", "extendable to " + adDeadline(reqDay, 20) + " if unavoidable (Art. 11(2))") : "")}),
+      adDayCard({icon:"📝", label:T("이의신청 30일", "Objection · 30 days"), src:T("결정 통지를 받은 날부터 · 정보공개법 제18조 ①", "From the notice of decision · Act Art. 18(1)"), dl:dOb, days:lOb,
+        done:!!objNotice, extra:(objNotice ? T("이미 이의신청 결정을 받음 — 남은 기한은 행정심판", "the objection has been decided — what remains is the appeal") : "")}),
+      adDayCard({icon:"⚖️", label:T("행정심판 90일", "Appeal · 90 days"),
+        src:(objNotice ? T("이의신청 결정 통지를 받은 날부터", "From the notice of the objection decision") : T("처분이 있음을 안 날부터", "From the day the decision was known")) + T(" · 행정심판법 제27조 ①", " · Appeals Act Art. 27(1)"),
         dl:d90, days:l90,
-        extra:(objNotice && d90raw ? "원 처분 통지 기준 90일 " + d90raw + " (" + adTail(adLeft(d90raw)) + ")" : "")}),
-      adDayCard({icon:"🗓️", label:"행정심판 180일", src:"처분이 있었던 날부터 · 행정심판법 제27조 ③",
-        dl:d180, days:l180, extra:(dispose || !notice ? "" : "처분일 미입력 — 통지일을 기준으로 계산")})
+        extra:(objNotice && d90raw ? T("원 처분 통지 기준 90일 " + d90raw + " (" + adTail(adLeft(d90raw)) + ")", "90 days from the original notice: " + d90raw + " (" + adTail(adLeft(d90raw)) + ")") : "")}),
+      adDayCard({icon:"🗓️", label:T("행정심판 180일", "Appeal · 180 days"), src:T("처분이 있었던 날부터 · 행정심판법 제27조 ③", "From the date of the decision · Appeals Act Art. 27(3)"),
+        dl:d180, days:l180, extra:(dispose || !notice ? "" : T("처분일 미입력 — 통지일을 기준으로 계산", "no decision date — computed from the notice date"))})
     ].join("");
 
     var near = $("adNearest");
     if(!near) return;
     var all = [];
-    if(l10 !== null) all.push({k:"청구 결정 10일", d:d10, l:l10});
-    if(lOb !== null && !objNotice) all.push({k:"이의신청 30일", d:dOb, l:lOb});
-    if(l90 !== null) all.push({k:"행정심판 90일", d:d90, l:l90});
-    if(l180 !== null) all.push({k:"행정심판 180일", d:d180, l:l180});
+    if(l10 !== null) all.push({k:T("청구 결정 10일", "Decision · 10 days"), d:d10, l:l10});
+    if(lOb !== null && !objNotice) all.push({k:T("이의신청 30일", "Objection · 30 days"), d:dOb, l:lOb});
+    if(l90 !== null) all.push({k:T("행정심판 90일", "Appeal · 90 days"), d:d90, l:l90});
+    if(l180 !== null) all.push({k:T("행정심판 180일", "Appeal · 180 days"), d:d180, l:l180});
     if(!all.length){
-      near.innerHTML = "청구일이나 처분 통지일을 입력하면 <b>가장 급한 기한</b>과 남은 일수를 알려 드립니다.";
+      near.innerHTML = T("청구일이나 처분 통지일을 입력하면 <b>가장 급한 기한</b>과 남은 일수를 알려 드립니다.",
+        "Enter a request date or the date the decision was notified to see <b>the nearest deadline</b> and the days left.");
     } else {
       var live = all.filter(function(c){ return c.l >= 0; }).sort(function(a, b){ return a.l - b.l; });
       if(live.length){
-        near.innerHTML = "가장 급한 기한은 <b>" + esc(live[0].k) + " · " + esc(live[0].d) + " (" + esc(adTail(live[0].l)) + ")</b>입니다. " +
-          "이의신청을 거치지 않고 바로 행정심판을 청구할 수 있으니(정보공개법 제19조 ②) 남은 기간이 급하면 바로 준비하세요.";
+        near.innerHTML = T("가장 급한 기한은 <b>" + esc(live[0].k) + " · " + esc(live[0].d) + " (" + esc(adTail(live[0].l)) + ")</b>입니다. " +
+          "이의신청을 거치지 않고 바로 행정심판을 청구할 수 있으니(정보공개법 제19조 ②) 남은 기간이 급하면 바로 준비하세요.",
+          "The nearest deadline is <b>" + esc(live[0].k) + " · " + esc(live[0].d) + " (" + esc(adTail(live[0].l)) + ")</b>. " +
+          "An appeal can be filed without an objection first (Act Art. 19(2)), so prepare at once if the time left is short.");
       } else {
-        near.innerHTML = "표시된 기한이 모두 지났습니다. 천재지변 등 불가항력으로 기간에 청구하지 못했다면 그 사유가 소멸한 날부터 14일 이내에 청구할 수 있으니(행정심판법 제27조 ②), 제출 전 관할 위원회에 상담하세요.";
+        near.innerHTML = T("표시된 기한이 모두 지났습니다. 천재지변 등 불가항력으로 기간에 청구하지 못했다면 그 사유가 소멸한 날부터 14일 이내에 청구할 수 있으니(행정심판법 제27조 ②), 제출 전 관할 위원회에 상담하세요.",
+          "Every deadline shown has passed. If force majeure such as a natural disaster prevented the filing, an appeal can be filed within 14 days of the day the cause ended (Appeals Act Art. 27(2)) — consult the competent committee before filing.");
       }
     }
 
     var badge = $("vdTabDday");
     if(badge){
       var best = all.filter(function(c){ return c.l >= 0; }).sort(function(a, b){ return a.l - b.l; })[0];
-      if(best){ badge.textContent = adTail(best.l).replace(" 남음", ""); badge.hidden = false; }
+      if(best){ badge.textContent = isEN() ? adTail(best.l) : adTail(best.l).replace(" 남음", ""); badge.hidden = false; }
       else { badge.textContent = ""; badge.hidden = true; }
     }
   }
@@ -4727,9 +4978,27 @@
     if($("vdOrgSort")) $("vdOrgSort").addEventListener("change", function(){ renderOrg(); });
     if($("vdOrgDoc")) $("vdOrgDoc").addEventListener("click", function(){
       var rows = orgRows();
-      if(!rows.length){ msg("비교할 기관이 없습니다. 판정 배치를 확인하세요.", false); return; }
+      if(!rows.length){ msg(T("비교할 기관이 없습니다. 판정 배치를 확인하세요.", "No agency to compare. Check the batch above."), false); return; }
       save("open-go-kr_정보공개_동향_기관별_비교_" + fileTag() + ".doc", "\uFEFF" + buildOrgDoc(rows, orgFilterValue()), "application/msword");
       msg("기관별 비교 브리핑을 내려받았습니다 — " + rows.length + "곳 · 외부 전송 0건.", true);
+    });
+    if($("vdOrgCsv")) $("vdOrgCsv").addEventListener("click", function(){
+      var rows = orgRows();
+      if(!rows.length){ msg(T("비교할 기관이 없습니다. 판정 배치를 확인하세요.", "No agency to compare. Check the batch above."), false); return; }
+      save(orgCsvName(), "\uFEFF" + buildOrgCSV(), "text/csv");
+      msg(T("기관별 비교표 CSV를 내려받았습니다 — " + rows.length + "곳 · 공개율·비공개 사유 · 합계 행 포함 · 외부 전송 0건.",
+        "Agency comparison CSV downloaded — " + rows.length + " agencies · rate, grounds and a total row · 0 B sent out."), true);
+    });
+
+    /* 언어 전환 · 절차 흐름 바로가기 */
+    if($("langKo")) $("langKo").addEventListener("click", function(){ if(!isEN()) return; setLang("ko"); });
+    if($("langEn")) $("langEn").addEventListener("click", function(){ if(isEN()) return; setLang("en"); });
+    Array.prototype.forEach.call(document.querySelectorAll(".proc-step[data-goto]"), function(b){
+      b.addEventListener("click", function(){
+        showPane(b.getAttribute("data-goto"));
+        var tl = document.querySelector(".vd-tabs");
+        if(tl && tl.scrollIntoView) tl.scrollIntoView({block: "start"});
+      });
     });
     $("vdReset").addEventListener("click", function(){
       DOCS = clonePresets();
@@ -4776,6 +5045,7 @@
     initRequest();
     initObjection();
     initAdjudication();
+    setLang(langFromURL(), false);
   }
 
   if(document.readyState === "loading"){
