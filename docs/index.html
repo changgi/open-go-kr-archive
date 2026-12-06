@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
 <meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기. 원클릭 정보공개 청구·불복 통합 패키지(.zip — 안내문·23열 CSV·청구서·이의신청서·행정심판 청구서·기한 .ics·기관별 비교 브리핑)를 브라우저 안에서 내려받고, 기관별 공개율·비공개 사유 비교표를 UTF-8 BOM .csv로 일괄 내보내며, 상단 KO/EN 전환으로 핵심 통계와 청구·이의신청·행정심판 흐름을 영문으로 볼 수 있습니다.">
 <link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
@@ -19,6 +20,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
 <style>
+html,body{touch-action:manipulation}
+
   :root{
     --ink:#0a1622; --ink-2:#122234; --ink-3:#1b3049;
     --body:#2c3a4b; --muted:#5b6b7d; --soft:#5b6b7d;
@@ -204,7 +207,7 @@
     padding:4px 4px 4px 11px;background:#fff}
   .sim-top .field span{font-family:var(--mono);font-size:11px;color:var(--soft)}
   .sim-top input{font:inherit;font-size:13.5px;border:0;outline:0;flex:1;min-width:0;padding:6px 2px;color:var(--ink);background:none}
-  .sim-top input:focus-visible{outline:none}
+  .sim-top input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
   .sim-top .field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t2)}
   .presets{display:flex;flex-wrap:wrap;gap:6px}
   .preset{font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;color:var(--muted);background:#fff;transition:.15s}
