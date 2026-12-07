@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#ffffff">
 <title>open.go.kr 원문정보 자동 수집 시스템 — 아키텍처 &amp; 검색 흐름</title>
 <meta name="description" content="정보공개포털(open.go.kr) 원문정보를 수집·파싱·적재하고 MCP로 검색하는 시스템. 인터랙티브 아키텍처, 원문정보 검색 흐름 시뮬레이터, 다건 일괄 공개여부 판정(제9조 제1항 제1~8호 대조)·분포 요약 바·기관별 공개율 비교표, 정보공개 검토의견서(.doc)·정보공개 청구서(.doc)·정보공개 이의신청서(.doc, 제18조)·행정심판 청구서(.doc)·정보공개 동향 기관별 비교 브리핑(.doc)·법정 기한 캘린더(.ics)·CSV 내보내기. 원클릭 정보공개 청구·불복 통합 패키지(.zip — 안내문·23열 CSV·청구서·이의신청서·행정심판 청구서·기한 .ics·기관별 비교 브리핑)를 브라우저 안에서 내려받고, 기관별 공개율·비공개 사유 비교표를 UTF-8 BOM .csv로 일괄 내보내며, 상단 KO/EN 전환으로 핵심 통계와 청구·이의신청·행정심판 흐름을 영문으로 볼 수 있습니다.">
-<link rel="canonical" href="https://changgi.github.io/open-go-kr-archive/">
-<link rel="alternate" hreflang="ko" href="https://changgi.github.io/open-go-kr-archive/">
-<link rel="alternate" hreflang="en" href="https://changgi.github.io/open-go-kr-archive/?lang=en">
-<link rel="alternate" hreflang="x-default" href="https://changgi.github.io/open-go-kr-archive/">
+<link rel="canonical" href="https://open-go-kr-archive.archives.ai.kr/">
+<link rel="alternate" hreflang="ko" href="https://open-go-kr-archive.archives.ai.kr/">
+<link rel="alternate" hreflang="en" href="https://open-go-kr-archive.archives.ai.kr/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://open-go-kr-archive.archives.ai.kr/">
 <meta property="og:title" content="open.go.kr 원문정보 자동 수집 시스템">
 <meta property="og:description" content="수집기 · Supabase · MCP 서버 · Next.js 대시보드 — 인터랙티브 아키텍처와 검색 흐름 쇼케이스">
+<meta property="og:url" content="https://open-go-kr-archive.archives.ai.kr/">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1622'/%3E%3Cpath d='M16 22h32M16 32h22M16 42h28' stroke='%237fb2ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -1847,7 +1848,7 @@ html,body{touch-action:manipulation}
     <div class="foot-base">
       <p>© 2026 송창기 · <span data-en="open.go.kr pipeline">open.go.kr 원문정보 자동 수집 시스템</span> <span class="mono">v1.0.0</span></p>
       <p data-en="Source: public documents on open.go.kr · reuse follows the Korea Open Government Licence (KOGL).">출처: 정보공개포털(open.go.kr) 공개 원문정보 · 수집물 재사용은 공공데이터 이용조건(KOGL)을 따릅니다.</p>
-      <p><span data-en="Built by 송창기 (National Archives, records-management education centre)">만든 사람 · 송창기 (국가기록원 기록관리교육센터)</span> · <span data-en="last updated">최종 갱신</span> <span style="white-space:nowrap">2026-12-06</span></p>
+      <p><span data-en="Built by 송창기 (National Archives, records-management education centre)">만든 사람 · 송창기 (국가기록원 기록관리교육센터)</span> · <span data-en="last updated">최종 갱신</span> <span style="white-space:nowrap">2026-12-07</span></p>
     </div>
   </div>
 </footer>
@@ -5004,7 +5005,7 @@ html,body{touch-action:manipulation}
   function icsFromPlan(plan){
     if(!plan.length) return "";
     var now = new Date(), stamp = icsUTC(now);
-    var url = "https://changgi.github.io/open-go-kr-archive/#verdict";
+    var url = "https://open-go-kr-archive.archives.ai.kr/#verdict";
     var L = [];
     L.push("BEGIN:VCALENDAR");
     L.push("VERSION:2.0");
