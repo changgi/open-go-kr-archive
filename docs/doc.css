@@ -115,3 +115,7 @@ footer .fcol .mono{font-family:var(--mono);color:#3f4f61}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* v1.2 extended — 터치·포커스 */
+html,body{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
