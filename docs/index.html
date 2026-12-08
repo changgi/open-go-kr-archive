@@ -957,6 +957,17 @@ html,body{touch-action:manipulation}
   }
   @media (max-width:800px){ .foot-base{grid-template-columns:minmax(0,1fr)} }
 
+  /* 🔗 G1 허브 연계 — 검색어를 3도구(법령 챗봇·보존기간·NARA)로 잇는다 */
+  .xhand{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-top:1px dashed var(--line);background:var(--paper2,#f7f5f0)}
+  .xhand[hidden]{display:none!important}
+  .xhand .xhand-k{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:baseline;font-size:12.5px;color:var(--muted);letter-spacing:-.01em}
+  .xhand .xhand-q{font-family:var(--mono);font-size:12px;color:var(--ink-3,#1f2328)}
+  .xhand a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2,#d9d4c9);
+    border-radius:999px;background:#fff;color:var(--ink,#1f2328);font-size:13px;font-weight:600;text-decoration:none;
+    transition:border-color .18s,background-color .18s,color .18s}
+  .xhand a:hover,.xhand a:focus-visible{border-color:var(--accent,#1f4e79);background:var(--accent-bg,#eef3f8);color:var(--accent,#1f4e79)}
+  @media (max-width:700px){.xhand{padding:10px 14px}.xhand a{font-size:12.5px;padding:7px 12px}}
+
   /* reduced-motion: 애니메이션·트랜지션·부드러운 스크롤 실제 감축 */
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -1135,6 +1146,12 @@ html,body{touch-action:manipulation}
         <span>요청 간 딜레이 <b class="mono">1.0s</b></span>
         <span>재시도 <b class="mono">3회 · 지수 백오프</b></span>
         <span id="simMsg" style="margin-left:auto">대기 중</span>
+      </div>
+      <div class="xhand" id="simXhand">
+        <span class="xhand-k"><span data-en="🔗 Continue with this query">🔗 이 검색어로 이어서 분석</span> <b class="xhand-q" id="simXq">“도서관”</b></span>
+        <a id="simXlaw" href="https://archives-law-chatbot.onrender.com/?q=%EB%8F%84%EC%84%9C%EA%B4%80" target="_blank" rel="noopener" data-en="⚖️ Law &amp; statute chatbot ↗">⚖️ 법령·조문 챗봇 ↗</a>
+        <a id="simXbm" href="https://archive-bm-tools-web.archives.ai.kr/promo/?q=%EB%8F%84%EC%84%9C%EA%B4%80" target="_blank" rel="noopener" data-en="⏱️ Retention check ↗">⏱️ 보존기간 판정 ↗</a>
+        <a id="simXnara" href="https://nara-ai-project.archives.ai.kr/?q=%EB%8F%84%EC%84%9C%EA%B4%80" target="_blank" rel="noopener" data-en="🏛️ NARA case search ↗">🏛️ NARA 사례 검색 ↗</a>
       </div>
     </div>
   </div>
@@ -2171,6 +2188,7 @@ html,body{touch-action:manipulation}
   function run(){
     clearTimers();
     lastQuery = (kwInput.value || "").trim();
+    syncHandoff();
     build();
     if(bar) bar.style.transform = "scaleX(0)";
     if(msg) msg.textContent = "수집 중…";
@@ -2188,6 +2206,27 @@ html,body{touch-action:manipulation}
       i2++;
       timers.push(setTimeout(tick, i2 === 1 ? 520 : 1150));
     })();
+  }
+
+  /* ── 🔗 G1 허브 연계 ───────────────────────────────────────────────────────
+     계약: ?q=<검색어> — 3도구(법령 챗봇 · 보존기간 판정기 · NARA-AI)도 같은 ?q= 를 받는다.
+     검색어는 textContent 로만 쓰고 href 는 encodeURIComponent 로 만든다. */
+  var XH = { law: "https://archives-law-chatbot.onrender.com/",
+             bm: "https://archive-bm-tools-web.archives.ai.kr/promo/",
+             nara: "https://nara-ai-project.archives.ai.kr/" };
+  var xhEl = document.getElementById("simXhand");
+  var xhQ = document.getElementById("simXq");
+  function xhHref(base, q){ return base + (base.indexOf("?") >= 0 ? "&" : "?") + "q=" + encodeURIComponent(q); }
+  function syncHandoff(){
+    if(!xhEl) return;
+    var q = (lastQuery || "").trim();
+    xhEl.hidden = !q;
+    if(!q) return;
+    if(xhQ) xhQ.textContent = "\u201c" + q + "\u201d";
+    [["simXlaw", "law"], ["simXbm", "bm"], ["simXnara", "nara"]].forEach(function(p){
+      var a = document.getElementById(p[0]);
+      if(a) a.setAttribute("href", xhHref(XH[p[1]], q));
+    });
   }
 
   if(stepsEl){
@@ -5755,6 +5794,24 @@ html,body{touch-action:manipulation}
     initObjection();
     initAdjudication();
     setLang(langFromURL(), false);
+
+    /* 🔗 ?q= — 다른 기록관리 도구에서 넘어온 검색어로 수집 흐름을 바로 돌린다 (없으면 그대로)
+       검색 흐름은 앞 스크립트(수집 시뮬레이션)에 있으므로 입력칸과 실행 단추를 DOM 으로 잡는다. */
+    try{
+      var inQ = (new URLSearchParams(location.search).get("q") || "")
+        .replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+      var kwEl = document.getElementById("kw");
+      var runEl = document.getElementById("runSim");
+      if(inQ && kwEl && runEl){
+        kwEl.value = inQ;
+        var flowEl = document.getElementById("flow");
+        if(flowEl && flowEl.getBoundingClientRect){
+          var fy = flowEl.getBoundingClientRect().top + (window.pageYOffset || 0) - 84;
+          if(fy > 0) window.scrollTo({ top: fy, behavior: "instant" });
+        }
+        runEl.click();
+      }
+    }catch(e){ /* 잘못된 URL·옛 브라우저: 기본 화면 그대로 */ }
   }
 
   if(document.readyState === "loading"){
@@ -5765,5 +5822,6 @@ html,body{touch-action:manipulation}
 })();
 
 </script>
+<script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g1" defer></script>
 </body>
 </html>

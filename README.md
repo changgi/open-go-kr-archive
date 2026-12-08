@@ -206,6 +206,20 @@ npm install && npm run build
 
 ---
 
+## 🔗 다른 기록관리 도구로 이어서 분석 (?q=)
+
+검색창에 넣은 말을 그대로 3도구에 넘깁니다. 주소에 `?q=<검색어>` 를 붙이면 이 사이트도 검색어를 자동 적용하고,
+결과 아래 **「이어서 분석」** 줄에서 같은 검색어로 다음 도구를 한 번에 엽니다.
+
+| 도구 | 여는 주소 |
+|---|---|
+| ⚖️ 법령·조문 챗봇 | `https://archives-law-chatbot.onrender.com/?q=<검색어>` |
+| ⏱️ 보존기간 판정 | `https://archive-bm-tools-web.archives.ai.kr/promo/?q=<검색어>` |
+| 🏛️ NARA 사례 검색 | `https://nara-ai-project.archives.ai.kr/?q=<검색어>` |
+
+검색어는 화면에 `textContent` 로만 쓰고 링크는 `encodeURIComponent` 로 만듭니다(HTML·스크립트 주입 차단, 120자 제한).
+모든 페이지 오른쪽 아래에는 제품군 공통 내비게이션(`hub/hub-nav.js`, G1)이 붙습니다.
+
 ## 수집 원칙
 
 - **요청 간 딜레이 1초 이상** — 기본값 1.0초, 병렬 실행에서도 워커별 지연
