@@ -220,6 +220,15 @@ npm install && npm run build
 검색어는 화면에 `textContent` 로만 쓰고 링크는 `encodeURIComponent` 로 만듭니다(HTML·스크립트 주입 차단, 120자 제한).
 모든 페이지 오른쪽 아래에는 제품군 공통 내비게이션(`hub/hub-nav.js`, G1)이 붙습니다.
 
+### 대시보드(Vercel `web/`) 결과 카드
+
+`web/components/DocumentCard.tsx` 도 같은 계약을 씁니다 — 문서 카드 아래 **「이어서 분석」** 줄에서
+**기록물명(제목)** 을 `?q=` 로 넘겨 3도구를 엽니다(제목이 없으면 단위과제 → 기관명 순).
+
+- `web/lib/handoff.ts` — `HANDOFF_TOOLS`·`normalizeHandoffQuery`(제어문자 제거·공백 정리·120자)·`handoffHref`
+- 카드 전체를 `<Link>` 로 감싸지 않습니다(안쪽 「이어서 분석」 링크와 앵커가 겹침) → `<article>` + 제목 링크
+- 링크는 `target="_blank" rel="noopener noreferrer"`, 터치 타겟 44px
+
 ## 수집 원칙
 
 - **요청 간 딜레이 1초 이상** — 기본값 1.0초, 병렬 실행에서도 워커별 지연
