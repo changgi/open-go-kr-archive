@@ -988,6 +988,7 @@ html,body{touch-action:manipulation}
 <meta name="twitter:title" content="open.go.kr 원문정보 자동 수집 시스템">
 <meta name="twitter:description" content="수집기 · Supabase · MCP 서버 · Next.js 대시보드 — 인터랙티브 아키텍처와 검색 흐름 쇼케이스">
 <meta name="twitter:image" content="https://open-go-kr-archive.archives.ai.kr/og.png">
+<script src="i18n.js" data-host="1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">본문으로 건너뛰기</a>
@@ -2361,6 +2362,24 @@ html,body{touch-action:manipulation}
     catch(e){ return /[?&]lang=en(&|$)/.test(location.search) ? "en" : "ko"; }
   }
 
+  /* 처음 온 사람의 언어 — ①주소 ?lang ②이 사이트에서 고른 값 ③시간대·브라우저 언어 */
+  function initLang(){
+    try{
+      var q = new URLSearchParams(location.search).get("lang");
+      if(q === "en" || q === "ko") return q;
+    }catch(e){}
+    try{
+      var saved = localStorage.getItem("ogk-lang");
+      if(saved === "en" || saved === "ko") return saved;
+    }catch(e){}
+    try{
+      var tz = "";
+      try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch(e){}
+      var nl = String(navigator.language || (navigator.languages && navigator.languages[0]) || "").toLowerCase();
+      return (tz === "Asia/Seoul" || nl.indexOf("ko") === 0) ? "ko" : "en";
+    }catch(e){ return "ko"; }
+  }
+
   function langURL(lang){
     try{
       var u = new URL(location.href);
@@ -2415,6 +2434,7 @@ html,body{touch-action:manipulation}
     applyLang(lang);
     if(push !== false){
       try{ history.replaceState(null, "", langURL(LANG)); }catch(e){}
+      try{ localStorage.setItem("ogk-lang", LANG); }catch(e){}
     }
   }
 
@@ -5793,7 +5813,7 @@ html,body{touch-action:manipulation}
     initRequest();
     initObjection();
     initAdjudication();
-    setLang(langFromURL(), false);
+    setLang(initLang(), false);
 
     /* 🔗 ?q= — 다른 기록관리 도구에서 넘어온 검색어로 수집 흐름을 바로 돌린다 (없으면 그대로)
        검색 흐름은 앞 스크립트(수집 시뮬레이션)에 있으므로 입력칸과 실행 단추를 DOM 으로 잡는다. */
