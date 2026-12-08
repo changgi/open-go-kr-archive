@@ -425,6 +425,7 @@
 
   var BLOCK_SEL = 'h1,h2,h3,h4,h5,h6,p,li,td,th,summary,figcaption,dt,dd,blockquote,caption,label,div,strong,em,b,small';
   var GUARD = 'a,button,input,select,textarea,img,svg,video,iframe,audio,[role="button"],[onclick]';
+  var KEEP = 'canvas,svg,[id],table,ul,ol,pre,code';
 
   function applyBlocks(root) {
     var els = root.querySelectorAll(BLOCK_SEL);
@@ -434,6 +435,7 @@
       if (!KO.test(el.textContent)) continue;
       var t = lookup(el.innerText) || lookup(el.textContent);
       if (t == null) continue;
+      if (el.querySelector(KEEP)) continue;
       if (el.querySelector(GUARD) && t.indexOf('<a ') === -1 && t.indexOf('<button') === -1) continue;
       tBlock.push([el, el.innerHTML]);
       el.innerHTML = t;
