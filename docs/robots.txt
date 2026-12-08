@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://open-go-kr-archive.archives.ai.kr/sitemap.xml
