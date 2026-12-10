@@ -88,7 +88,7 @@
 "검색 · 문서 · 통계": "search · documents · statistics",
 "검색 결과": "Results",
 "검색 조건": "Search filters",
-"검색 조건(키워드·기간·기관·공개구분) → rtnList(JSON) · 상세 HTML · 파일 바이너리": "search filters (keyword, period, agency, disclosure class) → rtnList (JSON) · detail HTML · file bytes",
+"검색 조건(키워드·기간·기관·공개구분) → rtnList(JSON)· 상세 HTML· 파일 바이너리": "search filters (keyword, period, agency, disclosure class) → rtnList (JSON)· detail HTML· file bytes",
 "검색어": "Search keyword",
 "검색어 “도서관” 결과 2건 표시 · 페이지당 50건씩 순회하며": "Query “도서관” — 2 results shown · walking 50 per page until",
 "검색어 예시": "Example queries",
@@ -324,7 +324,7 @@
 "환경변수": "Environment variables",
 "휴대전화": "Mobile",
 "＋ 새 문서 추가": "＋ Add a document",
-"🏛️ 기관 유형 빠른 프리셋": "🏛️ Quick agency presets"
+"기관 유형 빠른 프리셋": "Quick agency presets"
 };
   var RULES = [["(\\d[\\d,]*)건 중 (\\d[\\d,]*)건 수집", "g", "$1 of $2 items collected"], ["(\\d[\\d,]*)건", "g", "$1 items"], ["(\\d+)부", "g", "$1 copy"], ["제(\\d)호", "g", "Item $1"], ["최종 갱신 ([\\d\\-.]+)", "g", "last updated $1"]];
   var TITLE_EN = "open.go.kr document pipeline — architecture, disclosure verdict and request procedure";
