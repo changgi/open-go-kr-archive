@@ -2244,7 +2244,7 @@ html,body{touch-action:manipulation}
              nara: "https://nara-ai-project.archives.ai.kr/" };
   var xhEl = document.getElementById("simXhand");
   var xhQ = document.getElementById("simXq");
-  function xhHref(base, q){ return base + (base.indexOf("?") >= 0 ? "&" : "?") + "q=" + encodeURIComponent(q) + "&lang=" + (isEN() ? "en" : "ko"); }
+  function xhHref(base, q){ return base + (base.indexOf("?") >= 0 ? "&" : "?") + "q=" + encodeURIComponent(q) + "&lang=" + (document.documentElement.lang === "en" ? "en" : "ko"); }
   function syncHandoff(){
     if(!xhEl) return;
     var q = (lastQuery || "").trim();
@@ -2256,6 +2256,7 @@ html,body{touch-action:manipulation}
       if(a) a.setAttribute("href", xhHref(XH[p[1]], q));
     });
   }
+  document.addEventListener("langchange", syncHandoff);
 
   if(stepsEl){
     stepsEl.addEventListener("click", function(e){
@@ -2462,6 +2463,7 @@ html,body{touch-action:manipulation}
     }
 
     syncXrefs();
+    try{ document.dispatchEvent(new CustomEvent("langchange")); }catch(e){}
     renderBatch();
     if($("vdPkgMsg")) setPkgMsg("", "");
     if($("vdPaneAdjudication") && !$("vdPaneAdjudication").hidden) renderAdjudication();
