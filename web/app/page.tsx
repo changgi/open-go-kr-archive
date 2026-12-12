@@ -10,10 +10,10 @@ export const dynamic = "force-dynamic";
  * (`/api/debug` → docsErr: "canceling statement due to statement timeout").
  * 문서 목록과 `count: "exact"` 를 한 질의에 묶으면 112만 행에서 시간 초과가 납니다.
  *
- * 고친 방식
- *  1) 최근 목록은 count 없이 (collected_at DESC 인덱스로 limit 10만)
- *  2) 총계는 head count(exact) → 실패하면 estimated 로 물러섬
- *  3) 오늘 수집은 collected_at 인덱스 범위만 세는 head count(exact)
+ * 고친 방식 (2026-12-12 실측: documents 약 49만 행, count(*)=exact 는 4초 statement timeout)
+ *  1) 최근 목록은 count 없이 (collected_at DESC 인덱스로 limit 10만, 57ms)
+ *  2) 총계는 planned(PostgreSQL 추정치) — exact count 는 이 규모에서 항상 timeout 이라 쓰지 않음
+ *  3) 오늘 수집은 collected_at 범위 head count(exact, 7ms)
  *  4) 「상태」는 고정 문구 대신 collection_runs 의 마지막 실행을 읽어 표시
  */
 export default async function DashboardPage() {
@@ -36,19 +36,14 @@ export default async function DashboardPage() {
   } catch {}
 
   try {
-    const exact = await supabase
+    // planned = PostgreSQL 플래너 추정 행수 — 이 규모(약 49만 행)에서 exact count(*)는 4초 timeout
+    const est = await supabase
       .from("documents")
-      .select("id", { count: "exact", head: true });
-    total = exact.count ?? 0;
-  } catch {
-    try {
-      const est = await supabase
-        .from("documents")
-        .select("id", { count: "estimated", head: true });
-      total = est.count ?? 0;
-      totalApprox = true;
-    } catch {}
-  }
+      .select("id", { count: "planned", head: true });
+    if (est.error) throw est.error;
+    total = est.count ?? 0;
+    totalApprox = true;
+  } catch {}
 
   try {
     const todayStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10) + "T00:00:00+09:00";
@@ -92,10 +87,16 @@ export default async function DashboardPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="text-[15px] font-medium text-gray-600">총 수집 문서{totalApprox ? " (근사)" : ""}</h3>
+          <h3 className="text-[15px] font-medium text-gray-600">총 수집 문서{totalApprox ? " (약)" : ""}</h3>
           <p className="text-3xl font-bold text-primary-600 mt-1">
+            {totalApprox ? "약 " : ""}
             {total.toLocaleString()}
           </p>
+          {totalApprox ? (
+            <p className="text-xs text-gray-500 mt-2 leading-relaxed">
+              PostgreSQL 추정치입니다. 정확한 count(*)는 이 규모에서 DB 제한 시간(4초)을 넘습니다.
+            </p>
+          ) : null}
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h3 className="text-[15px] font-medium text-gray-600">오늘 수집</h3>
