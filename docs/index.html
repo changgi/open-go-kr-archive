@@ -2585,10 +2585,41 @@ html,body{touch-action:manipulation}
   var HO_IDS = ["1","2","3","4","5","6","7","8"];
   var HO_TAG = {"1":"비밀 규정","2":"국가안보","3":"생명·재산","4":"재판·수사","5":"감사·내부검토","6":"개인정보","7":"경영·영업 비밀","8":"투기·이익"};
 
+  /* 제9조 제1항 각 호 판단 사유의 영문판 — KO 화면은 한국어, EN 화면은 이 문장을 씁니다
+     (2026-12-12: EN에서도 표 셀 title·aria와 사유 목록이 한국어로 남아 있던 결함) */
+  var HO_WHY_EN = {
+    "문서 유형이 특정되지 않아, 다른 법령이 비밀로 규정한 사항인지 확인이 필요합니다.": "The document type is unspecified, so it must be checked whether another statute classifies it as confidential.",
+    "다른 법률이나 법률이 위임한 명령이 비밀·비공개로 규정한 사항이 확인되지 않았습니다.": "No statute or delegated order classifies this information as confidential.",
+    "국가안전보장·국방·통일·외교관계에 관한 사항이 아닙니다.": "Not a matter of national security, defence, unification or foreign relations.",
+    "국민의 생명·신체 및 재산 보호와 직접 관련된 사항이 아닙니다.": "Not directly related to protecting life, limb or property.",
+    "진행 중인 재판이나 수사·형 집행 등에 관한 사항이 아닙니다.": "Not a matter of pending litigation, investigation or execution of a sentence.",
+    "감사·감독 결과와 지적사항으로, 공개될 경우 업무의 공정한 수행에 현저한 지장을 초래할 우려가 있습니다.": "Audit or inspection findings whose disclosure could materially hinder fair performance of the work.",
+    "의사결정·내부검토 과정에 있는 (안) 문서입니다. 같은 호 단서에 따라 단계와 종료 예정일을 함께 안내해야 합니다.": "A draft still in decision-making or internal review. Under the proviso to this item, the stage and expected end date must be given.",
+    "공표를 목적으로 작성해 배포한 확정된 정보입니다.": "Final information produced and released for publication.",
+    "지출 집행이 끝난 확정 사실로 의사결정·내부검토 과정에 있지 않습니다.": "Settled spending already executed, not in decision-making or internal review.",
+    "민원 처리 결과를 회신하는 확정 처분으로 내부검토 과정에 있지 않습니다.": "A final response to a civil petition, not in internal review.",
+    "의사결정·내부검토 과정이 포함되어 있는지 문서 내용을 확인해야 합니다.": "The document body must be checked for decision-making or internal review.",
+    "공표 목적 정보로 같은 호 나목에 해당하며, 사진·영상 속 참여자의 초상권만 별도로 검토합니다.": "Information for publication under item (b) of this subparagraph; only the portrait rights of people in photos and video need separate review.",
+    "개인정보가 포함되어 있지 않습니다. 공무원의 성명·직위는 같은 호 라목에 따라 공개할 수 있습니다.": "No personal data is included. Names and positions of public officials may be disclosed under item (d) of this subparagraph.",
+    "지급 상대방이 법인·업체이면 단가·계약 조건이 경영·영업상 비밀에 해당할 수 있습니다.": "Where the payee is a company, unit prices and contract terms may be trade secrets.",
+    "법인·단체·개인의 경영상·영업상 비밀에 관한 사항이 확인되지 않았습니다.": "No trade or business secret of a corporation, organisation or individual was found.",
+    "부동산 투기·매점매석 등으로 특정인에게 이익·불이익을 줄 우려가 있는 사항이 아닙니다.": "Not a matter that could give a particular person an advantage or disadvantage through real-estate speculation or hoarding."
+  };
+
+  function hoWhyEn(why){
+    if (!why) return why;
+    if (HO_WHY_EN[why]) return HO_WHY_EN[why];
+    var m = why.match(/^개인정보\((.+)\)가 포함되어 있어, 공개될 경우 사생활의 비밀·자유를 침해할 우려가 있습니다\.$/);
+    if (m) return "Contains personal data (" + m[1] + "); disclosure could infringe privacy and freedom.";
+    return why;
+  }
+
+  function hoWhy(r){ return isEN() ? (r.whyEn || hoWhyEn(r.why)) : r.why; }
+
   function hoMatrix(d){
     var mask = d.mask.map(function(m){ return MASK_LABEL[m] || m; });
     var rows = [];
-    function add(k, st, why){ rows.push({k:k, st:st, why:why, tag:HO_TAG[k], law:LAW[k].law}); }
+    function add(k, st, why){ rows.push({k:k, st:st, why:why, whyEn:hoWhyEn(why), tag:HO_TAG[k], law:LAW[k].law}); }
     var t = d.type;
 
     add("1", (t === "general" && d.opp !== "1") ? "review" : "no",
@@ -2606,7 +2637,10 @@ html,body{touch-action:manipulation}
     else if(t === "civil") add("5", "no", "민원 처리 결과를 회신하는 확정 처분으로 내부검토 과정에 있지 않습니다.");
     else add("5", "review", "의사결정·내부검토 과정이 포함되어 있는지 문서 내용을 확인해야 합니다.");
 
-    if(mask.length) add("6", "apply", "개인정보(" + mask.join("·") + ")가 포함되어 있어, 공개될 경우 사생활의 비밀·자유를 침해할 우려가 있습니다.");
+    if(mask.length){
+      add("6", "apply", "개인정보(" + mask.join("·") + ")가 포함되어 있어, 공개될 경우 사생활의 비밀·자유를 침해할 우려가 있습니다.");
+      rows[rows.length - 1].whyEn = "Contains personal data (" + d.mask.map(function(m){ return MASK_EN[m] || m; }).join(", ") + "); disclosure could infringe privacy and freedom.";
+    }
     else if(t === "press") add("6", "no", "공표 목적 정보로 같은 호 나목에 해당하며, 사진·영상 속 참여자의 초상권만 별도로 검토합니다.");
     else add("6", "no", "개인정보가 포함되어 있지 않습니다. 공무원의 성명·직위는 같은 호 라목에 따라 공개할 수 있습니다.");
 
@@ -2731,7 +2765,7 @@ html,body{touch-action:manipulation}
     h.push('<p class="vd-doc">' + esc(d.title || "(제목 없음)") + '</p>');
     h.push('<p class="vd-sub">' + esc(d.org || "기관 미상") + (d.dept ? ' · ' + esc(d.dept) : '') +
       (d.date ? ' · ' + esc(d.date) : '') + (d.reg ? ' · <span class="mono">' + esc(d.reg) + '</span>' : '') + '</p>');
-    h.push('<p class="vd-reason">' + esc(s.why) + '</p>');
+    h.push('<p class="vd-reason">' + esc(isEN() ? (s.whyEn || s.why) : s.why) + '</p>');
     h.push('<p class="vd-sub" style="margin-top:6px"><b style="color:var(--ink-3)">법적 근거</b> ' + esc(hopText(d)) + '</p>');
 
     var cnt = {apply:0, review:0, no:0};
@@ -2741,7 +2775,7 @@ html,body{touch-action:manipulation}
     mx.forEach(function(r){
       h.push('<div class="ho ' + r.st + '"><span class="hk">' + esc(LAW[r.k].short) + '<small>' + esc(HO_TAG[r.k]) + '</small></span>' +
         '<span class="st ' + r.st + '">' + (r.st === "apply" ? "해당" : r.st === "review" ? "검토" : "—") + '</span>' +
-        '<span class="hw">' + esc(r.why) + '</span></div>');
+        '<span class="hw">' + esc(hoWhy(r)) + '</span></div>');
     });
     h.push('</div>');
 
@@ -2840,7 +2874,7 @@ html,body{touch-action:manipulation}
       mx.forEach(function(r){
         if(r.st === "apply") tally.apply++;
         else if(r.st === "review") tally.review++;
-        html += '<td><span class="vd-cell ' + r.st + '" title="' + esc(hoCode(r.k) + " · " + r.why) + '" aria-label="' +
+        html += '<td><span class="vd-cell ' + r.st + '" title="' + esc(hoCode(r.k) + " · " + hoWhy(r)) + '" aria-label="' +
           esc(hoCode(r.k) + " " + (r.st === "apply" ? T("해당", "applies") : r.st === "review" ? T("검토 필요", "needs review") : T("해당 없음", "not applicable"))) + '"><i></i></span></td>';
       });
       tr.innerHTML = html;
@@ -5737,11 +5771,11 @@ html,body{touch-action:manipulation}
       if(!d.title){ d.title = "(제목 없음)"; $("vdTitle").value = d.title; }
       if(editingIdx >= 0){
         DOCS[editingIdx] = d;
-        msg("배치 " + (editingIdx + 1) + "번 행을 갱신했습니다.", true);
+        msg(T("배치 " + (editingIdx + 1) + "번 행을 갱신했습니다.", "Updated row " + (editingIdx + 1) + " in the batch."), true);
       } else {
         DOCS.push(d);
         editingIdx = DOCS.length - 1;
-        msg("배치에 " + DOCS.length + "번째 문서로 추가했습니다.", true);
+        msg(T("배치에 " + DOCS.length + "번째 문서로 추가했습니다.", "Added as document " + DOCS.length + " in the batch."), true);
       }
       renderResult(d);
       renderBatch();
