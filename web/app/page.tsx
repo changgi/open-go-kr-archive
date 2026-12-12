@@ -4,30 +4,83 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * 2026-12-12 점검: 라이브 대시보드가 「총 수집 문서 0 · 최근 문서 없음」으로 떴습니다.
+ * 원인은 데이터가 아니라 **집계 질의의 statement timeout** 이었습니다
+ * (`/api/debug` → docsErr: "canceling statement due to statement timeout").
+ * 문서 목록과 `count: "exact"` 를 한 질의에 묶으면 112만 행에서 시간 초과가 납니다.
+ *
+ * 고친 방식
+ *  1) 최근 목록은 count 없이 (collected_at DESC 인덱스로 limit 10만)
+ *  2) 총계는 head count(exact) → 실패하면 estimated 로 물러섬
+ *  3) 오늘 수집은 collected_at 인덱스 범위만 세는 head count(exact)
+ *  4) 「상태」는 고정 문구 대신 collection_runs 의 마지막 실행을 읽어 표시
+ */
 export default async function DashboardPage() {
   const supabase = createServerSupabase();
 
   let recent: any[] = [];
   let total = 0;
+  let totalApprox = false;
   let todayTotal = 0;
+  let statusText = "수집 이력 없음";
+  let statusDetail = "";
 
   try {
     const recentRes = await supabase
       .from("documents")
-      .select("*", { count: "exact" })
+      .select("*")
       .order("collected_at", { ascending: false })
       .limit(10);
     recent = recentRes.data || [];
-    total = recentRes.count ?? 0;
   } catch {}
 
   try {
-    const todayStr = new Date().toISOString().slice(0, 10) + "T00:00:00";
+    const exact = await supabase
+      .from("documents")
+      .select("id", { count: "exact", head: true });
+    total = exact.count ?? 0;
+  } catch {
+    try {
+      const est = await supabase
+        .from("documents")
+        .select("id", { count: "estimated", head: true });
+      total = est.count ?? 0;
+      totalApprox = true;
+    } catch {}
+  }
+
+  try {
+    const todayStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10) + "T00:00:00+09:00";
     const todayRes = await supabase
       .from("documents")
-      .select("prdctn_instt_regist_no", { count: "exact", head: true })
+      .select("id", { count: "exact", head: true })
       .gte("collected_at", todayStr);
     todayTotal = todayRes.count ?? 0;
+  } catch {}
+
+  try {
+    const runRes = await supabase
+      .from("collection_runs")
+      .select("status, started_at, finished_at, total_collected")
+      .order("started_at", { ascending: false })
+      .limit(1);
+    const run = (runRes.data || [])[0];
+    if (run) {
+      const map: Record<string, string> = {
+        running: "수집 중",
+        finished: "최근 수집 완료",
+        completed: "최근 수집 완료",
+        failed: "최근 수집 실패",
+      };
+      statusText = map[String(run.status)] || String(run.status || "—");
+      const when = run.finished_at || run.started_at;
+      if (when) {
+        const d = new Date(when);
+        const kst = new Date(d.getTime() + 9 * 3600 * 1000);
+        statusDetail = `${kst.toISOString().slice(0, 16).replace("T", " ")} KST`;
+      }
+    }
   } catch {}
 
   return (
@@ -39,7 +92,7 @@ export default async function DashboardPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="text-[15px] font-medium text-gray-600">총 수집 문서</h3>
+          <h3 className="text-[15px] font-medium text-gray-600">총 수집 문서{totalApprox ? " (근사)" : ""}</h3>
           <p className="text-3xl font-bold text-primary-600 mt-1">
             {total.toLocaleString()}
           </p>
@@ -52,9 +105,8 @@ export default async function DashboardPage() {
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h3 className="text-[15px] font-medium text-gray-600">상태</h3>
-          <p className="text-lg font-medium text-green-700 mt-1">
-            수집 중
-          </p>
+          <p className="text-lg font-medium text-green-700 mt-1">{statusText}</p>
+          {statusDetail ? <p className="text-sm text-gray-500 mt-1">{statusDetail}</p> : null}
         </div>
       </div>
 
@@ -71,9 +123,9 @@ export default async function DashboardPage() {
         </div>
         {recent.length === 0 ? (
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <p className="text-gray-500 mb-4">아직 수집된 문서가 없습니다.</p>
+            <p className="text-gray-500 mb-4">최근 수집 목록을 불러오지 못했습니다.</p>
             <p className="text-base text-gray-600">
-              수집기를 실행하여 문서를 수집하세요.
+              문서 목록·통계 탭에서 다시 확인하거나, 수집기를 실행해 새로 수집하세요.
             </p>
           </div>
         ) : (
