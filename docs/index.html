@@ -102,6 +102,11 @@ html,body{touch-action:manipulation}
   .hero-cta .btn-ghost{background:transparent;border-color:rgba(247,243,234,.34);color:#eee6d6}
   .hero-cta .btn-ghost:hover{background:rgba(247,243,234,.08);border-color:rgba(247,243,234,.6);color:#fff}
   .hero-meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:26px}
+  .ba{margin-top:24px;border-top:1px solid rgba(247,243,234,.18);max-width:44em}
+  .ba div{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid rgba(247,243,234,.12);
+    font-size:13.5px;line-height:1.7;color:#cfc6b6}
+  .ba b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9d8f78;padding-top:5px}
+  .ba div:last-child b{color:var(--gold-l)}
   .chip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#cbbfa9;border:1px solid rgba(230,189,114,.28);
     border-radius:2px;padding:4px 10px;background:transparent}
   .hero-card{background:#1b1714;
@@ -1049,6 +1054,11 @@ html,body{touch-action:manipulation}
       <p class="eyebrow">open.go.kr · public document pipeline</p>
       <h1 data-en="1,120,000 public documents,<br><em>collected, stored and searchable</em>.">112만 건의 원문정보를,<br><em>수집·적재·검색되는 데이터</em>로.</h1>
       <p class="lead" data-en="open.go.kr makes its raw documents readable one at a time on screen. This system follows the list API, the detail pages and the three-step file transfer API, structures the metadata and the original files, loads them into Supabase, and serves the same data to both a web dashboard and an MCP server.">open.go.kr의 원문정보는 검색 화면에서 한 건씩 열람하도록 만들어져 있습니다. 이 시스템은 목록 API와 상세 페이지, 3단계 파일 전송 API를 따라가며 메타데이터와 원문 파일을 구조화하고, 그 결과를 Supabase에 적재해 웹 대시보드와 MCP 서버 양쪽에서 같은 데이터로 질의할 수 있게 합니다.</p>
+      <div class="ba" aria-label="수작업과 자동의 차이">
+        <div><b data-en="Before">전</b><span data-en="An information-disclosure officer opens each document on the portal, checks Article 9(1) 1–8 by hand, and retypes the form.">정보공개 담당자가 포털에서 문서를 한 건씩 열어 제9조 제1항 8개 호를 손으로 대조하고, 서식을 다시 타이핑</span></div>
+        <div><b data-en="After">후</b><span data-en="One screen: batch verdict with the ground article, distribution bar, agency table, and six forms generated in 31 ms inside the browser.">한 화면: 근거 호가 붙은 일괄 판정 · 분포 바 · 기관별 비교표, 서식 6종은 브라우저 안에서 31ms</span></div>
+        <div><b data-en="Your agency">우리 기관</b><span data-en="The verdict rule is one function; change the preset documents and agency codes for your own body.">판정 규칙은 함수 하나 — 프리셋 문서·기관 코드만 바꾸면 다른 기관에서도 그대로</span></div>
+      </div>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#flow" data-en="Open the search-flow simulator">검색 흐름 시뮬레이션 보기</a>
  <a class="btn btn-ghost" href="https://github.com/changgi/open-go-kr-archive" target="_blank" rel="noopener" data-en="GitHub repository ↗">GitHub 저장소 ↗</a>
@@ -1839,6 +1849,63 @@ html,body{touch-action:manipulation}
         <h4 style="margin-top:16px">환경변수</h4>
         <div class="cmd" style="margin-top:4px"><code>SUPABASE_URL / SUPABASE_SERVICE_KEY (+ 선택 ANTHROPIC_API_KEY)</code></div>
         <p style="font-size:11.5px;color:var(--soft);margin-top:9px;line-height:1.7">웹은 <span class="mono">NEXT_PUBLIC_SUPABASE_URL</span>·<span class="mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</span>를 사용합니다. 값이 없으면 대시보드는 “수집된 문서 없음” 상태로 렌더됩니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bench">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-no" data-en="09 / Measured">09 / 실측</p>
+        <h2 data-en="Measured — sample, condition and limit">실측 — 표본·조건·한계를 붙인 숫자</h2>
+        <p data-en="Measured on 2026-12-14 by opening this page in headless Chromium 1440×900 and operating it: five presets, the package twice, the A4 brief once. The script and raw JSON are committed.">2026-12-14 · 이 페이지를 headless Chromium(1440×900)으로 열어 프리셋 5건 적용 · 통합 패키지 2회 · A4 브리핑 1회를 직접 조작해 잰 값입니다. 측정 스크립트와 원자료 JSON을 함께 두었습니다.</p>
+      </div>
+    </div>
+    <div class="tblwrap" tabindex="0">
+      <table class="table">
+        <thead><tr>
+          <th data-en="Item">항목</th><th data-en="Sample · condition">표본 · 측정 조건</th><th data-en="Measured">측정값</th><th data-en="Before → After">Before → After</th><th data-en="Limit">한계</th>
+        </tr></thead>
+        <tbody>
+          <tr><td data-en="First screen load">첫 화면 로드</td><td data-en="3 runs · deployed page">3회 · 배포본</td><td><b>121.7ms</b> (99~726ms)</td><td data-en="Open one document at a time → one verdict screen">한 건씩 열람 → 판정 화면 한 장</td><td data-en="Cold request included — wide spread">콜드 요청 포함 — 편차 큼</td></tr>
+          <tr><td data-en="Preset → verdict">프리셋 적용 → 판정</td><td data-en="5 presets">프리셋 5건</td><td><b>46.3ms</b> (40~61ms)</td><td data-en="Check 8 sub-clauses by hand → one click">조문 8호 손대조 → 1클릭</td><td data-en="Does not measure whether the rule is right">규칙의 정오는 이 표가 말하지 않음</td></tr>
+          <tr><td data-en="Package (.zip)">통합 패키지(.zip)</td><td data-en="2 runs · in-browser">2회 · 브라우저 안 생성</td><td><b>30.8ms</b> · 44.8KB · 7파일</td><td data-en="Six forms typed in Word → one click">서식 6종 워드 작업 → 1클릭</td><td data-en="Uncompressed store ZIP">무압축 store ZIP</td></tr>
+          <tr><td data-en="A4 brief (.doc)">A4 1장 브리핑(.doc)</td><td data-en="1 run">1회</td><td><b>32.5ms</b> · 6.3KB</td><td data-en="Hand-made approval summary → one click">결재용 요약 손작업 → 1클릭</td><td data-en="Word/HWP layout needs separate check">워드·한글 조판은 별도 확인</td></tr>
+          <tr><td data-en="External transfer">외부 전송</td><td data-en="All requests in the session">세션 전체 요청 기록</td><td><b>0B</b> <span data-en="during generation">생성 중</span></td><td>—</td><td data-en="hub-nav.js is fetched once on load">로드 시 <span class="mono">hub-nav.js</span> 1건만 외부 수신</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sim-foot" data-en="Verdicts are rule-based (Article 9(1) 1–8 comparison), so no model accuracy — precision or recall — is claimed. The verdict for each preset is published verbatim in docs/BENCHMARK.md "><span>판정은 규칙 기반(제9조 제1항 제1~8호 대조)이라 모델 정확도(precision·recall)는 주장하지 않습니다. 프리셋별 판정값은 </span><span class="mono">docs/BENCHMARK.md</span><span>에 그대로 공개했습니다.</span></p>
+  </div>
+</section>
+
+<section id="offline">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-no" data-en="10 / Air-gapped">10 / 망분리</p>
+        <h2 data-en="Runs on a machine with no internet">인터넷이 막힌 PC에서도 같은 판정</h2>
+        <p data-en="Every verdict, form and calendar is computed in the browser. Copy the docs folder into the internal web server and it runs; a local sLLM on 127.0.0.1 handles summaries if you need them.">판정·서식·캘린더는 모두 브라우저 안에서 계산됩니다. <span class="mono">docs/</span> 폴터를 내부 웹서버에 올리면 그대로 돌고, 요약이 필요하면 로컬 sLLM(127.0.0.1)을 씁니다.</p>
+      </div>
+    </div>
+    <div class="ops">
+      <div>
+        <div class="rule"><span class="rn">R1</span><div><b data-en="Source records never leave">원본은 나가지 않는다</b><p data-en="Verdicts, six forms, CSV, ICS and the ZIP are built in the browser — 0 B leaves the page. Collection results stay in local files or the institution's own Supabase.">판정·서식 6종·CSV·.ics·ZIP이 브라우저 안에서 만들어지고 외부 전송은 0B입니다. 수집 결과는 로컬 파일 또는 기관 Supabase에만 쌓입니다.</p></div></div>
+        <div class="rule"><span class="rn">R2</span><div><b data-en="The model stays on this PC">모델은 이 PC 안에</b><p data-en="Only summary and classification use a model: Ollama or vLLM on 127.0.0.1. No remote endpoint by default.">요약·분류만 모델을 씁니다 — Ollama · vLLM, 주소는 127.0.0.1. 원격 주소는 기본으로 쓰지 않습니다.</p></div></div>
+        <div class="rule"><span class="rn">R3</span><div><b data-en="Model choice">모델 선택표</b><p data-en="EXAONE 3.5 · Gemma 3 · HyperCLOVA X SEED · Qwen2.5 — size, strength and licence notes in docs/OFFLINE_LOCAL_SLLM.md">EXAONE 3.5 · Gemma 3 · HyperCLOVA X SEED · Qwen2.5 — 크기·강점·라이선스는 docs/OFFLINE_LOCAL_SLLM.md</p></div></div>
+        <div class="rule"><span class="rn">R4</span><div><b data-en="People decide">사람이 판단한다</b><p data-en="The rule proposes a verdict and its sub-clauses; the disclosure officer and legal review confirm it.">규칙이 판정과 근거 호를 제시하고, 확정은 정보공개 담당자·법무가 합니다.</p></div></div>
+      </div>
+      <div class="deploybox">
+        <h4 data-en="Import path">반입 경로</h4>
+        <ol>
+          <li data-en="Build a bundle from docs/ collector/ mcp-server/ and record its SHA-256.">docs/ · collector/ · mcp-server/ 를 묶고 SHA-256을 기록합니다.</li>
+          <li data-en="Copy into the internal web server — static, no build step.">내부 웹서버에 그대로 올립니다(빌드 없음).</li>
+          <li data-en="Remove the one external script (hub-nav.js) or point it at a local copy.">외부 스크립트 <span class="mono">hub-nav.js</span> 한 줄을 지우거나 로컬 사본으로 바꿉니다.</li>
+          <li data-en="Collector reaches open.go.kr only through the internal proxy.">수집기만 사내 프록시를 통해 open.go.kr에 접근합니다.</li>
+        </ol>
+        <p style="font-size:11.5px;color:var(--soft);margin-top:9px;line-height:1.7" data-en="Full procedure and troubleshooting: docs/OFFLINE_LOCAL_SLLM.md">전체 절차와 장애 대응은 <span class="mono">docs/OFFLINE_LOCAL_SLLM.md</span>.</p>
       </div>
     </div>
   </div>
