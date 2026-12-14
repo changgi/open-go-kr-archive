@@ -107,6 +107,11 @@ html,body{touch-action:manipulation}
     font-size:13.5px;line-height:1.7;color:#cfc6b6}
   .ba b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9d8f78;padding-top:5px}
   .ba div:last-child b{color:var(--gold-l)}
+  .ax{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;max-width:62em}
+  .ax div{border-left:2px solid rgba(230,189,114,.55);padding:2px 0 2px 10px}
+  .ax b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-l);margin-bottom:3px}
+  .ax span{font-size:12.8px;line-height:1.65;color:#cfc6b6}
+  @media (max-width:760px){ .ax{grid-template-columns:1fr} }
   .chip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#cbbfa9;border:1px solid rgba(230,189,114,.28);
     border-radius:2px;padding:4px 10px;background:transparent}
   .hero-card{background:#1b1714;
@@ -1058,6 +1063,11 @@ html,body{touch-action:manipulation}
         <div><b data-en="Before">전</b><span data-en="An information-disclosure officer opens each document on the portal, checks Article 9(1) 1–8 by hand, and retypes the form.">정보공개 담당자가 포털에서 문서를 한 건씩 열어 제9조 제1항 8개 호를 손으로 대조하고, 서식을 다시 타이핑</span></div>
         <div><b data-en="After">후</b><span data-en="One screen: batch verdict with the ground article, distribution bar, agency table, and six forms generated in 31 ms inside the browser.">한 화면: 근거 호가 붙은 일괄 판정 · 분포 바 · 기관별 비교표, 서식 6종은 브라우저 안에서 31ms</span></div>
         <div><b data-en="Your agency">우리 기관</b><span data-en="The verdict rule is one function; change the preset documents and agency codes for your own body.">판정 규칙은 함수 하나 — 프리셋 문서·기관 코드만 바꾸면 다른 기관에서도 그대로</span></div>
+      </div>
+      <div class="ax" aria-label="공공 실무자 3대 걱정에 대한 답">
+        <div><b data-en="Handover">인수인계 제로</b><span data-en="No server, no vendor lock — the next officer opens the URL and sees the same verdict rule.">서버·벤더 없이 URL 하나 — 다음 담당자가 링크만 열면 같은 판정 기준</span></div>
+        <div><b data-en="Budget 0">예산 0원</b><span data-en="GPU and cloud not needed: verdicts, forms and files run in the browser, 0 B out.">GPU·클라우드 없이 브라우저에서 판정·서식, 외부 전송 0B</span></div>
+        <div><b data-en="No audit risk">실패 방지</b><span data-en="The rule decides and prints the sub-clause; a person confirms. No generated verdicts.">규칙이 판정하고 근거 호를 출력 — 확정은 사람이, 모델은 판정하지 않음</span></div>
       </div>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#flow" data-en="Open the search-flow simulator">검색 흐름 시뮬레이션 보기</a>
