@@ -478,7 +478,7 @@
       if (el.querySelector(KEEP)) continue;
       if (el.querySelector(GUARD) && t.indexOf('<a ') === -1 && t.indexOf('<button') === -1) continue;
       tBlock.push([el, el.innerHTML]);
-      el.innerHTML = t;
+      el.innerHTML = t; // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 영문 번역 사전의 값(사용자 입력 아님)
     }
   }
 
@@ -507,7 +507,7 @@
       el.removeAttribute('data-ls-ko-' + a);
     }
     for (var k = tBlock.length - 1; k >= 0; k--) {
-      try { tBlock[k][0].innerHTML = tBlock[k][1]; } catch (e) {}
+      try { tBlock[k][0].innerHTML = tBlock[k][1]; } catch (e) {} // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 문서 로드 때 저장해 둔 원래 정적 HTML 복원
     }
     tText = []; tAttr = []; tBlock = [];
     document.documentElement.setAttribute('data-lang', 'ko');

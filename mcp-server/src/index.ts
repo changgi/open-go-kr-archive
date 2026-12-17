@@ -8,6 +8,8 @@ import { getRecentDocuments } from "./resources/recent.js";
 import { getStatsResource } from "./resources/stats.js";
 import { audited } from "./lib/audit.js";
 
+// 감사 로그: 모든 도구 호출은 lib/audit.ts 의 audited() 로 남긴다 (stderr JSONL + OPEN_GOKR_AUDIT_LOG)
+
 const server = new McpServer({
   name: "open-go-kr",
   version: "1.0.0",

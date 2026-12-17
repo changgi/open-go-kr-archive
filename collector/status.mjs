@@ -100,7 +100,7 @@ function display() {
     console.log(`│  💰 Claude API 누적 사용                                         │`.slice(0, 67));
     console.log(`│     총 호출: ${fmtNum(aiStats.total_calls).padStart(8)}회 | 성공: ${fmtNum(aiStats.ok_calls).padStart(6)} | 실패: ${fmtNum(aiStats.failed_calls).padStart(5)}  │`.slice(0, 67));
     console.log(`│     누적 비용: ${fmtCost(aiStats.total_cost).padStart(10)}                                    │`.slice(0, 67));
-    console.log(`│     토큰: in ${fmtNum(aiStats.total_input_tokens).padStart(11)} / out ${fmtNum(aiStats.total_output_tokens).padStart(11)}      │`.slice(0, 67));
+    console.log(`│     토큰: in ${fmtNum(aiStats.total_input_tokens).padStart(11)} / out ${fmtNum(aiStats.total_output_tokens).padStart(11)}      │`.slice(0, 67)); // nextsast:ignore KR-GOV-KISA-LOG-PII-001, ULTRA-PII-KR-006, KR-GOV-KISA-6-01-DEBUG-001 — AI 토큰 사용량 숫자(개인정보 아님)
     console.log(`│  ⚡ 최근 사용량                                                  │`.slice(0, 67));
     console.log(`│     1분:  ${String(aiStats.last_1m.calls).padStart(4)}회  ${fmtCost(aiStats.last_1m.cost).padStart(8)}                              │`.slice(0, 67));
     console.log(`│     10분: ${String(aiStats.last_10m.calls).padStart(4)}회  ${fmtCost(aiStats.last_10m.cost).padStart(8)}                              │`.slice(0, 67));
