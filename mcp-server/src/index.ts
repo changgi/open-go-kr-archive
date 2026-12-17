@@ -6,6 +6,7 @@ import { collectDocuments, collectDocumentsSchema } from "./tools/collect.js";
 import { getCollectionStats } from "./tools/stats.js";
 import { getRecentDocuments } from "./resources/recent.js";
 import { getStatsResource } from "./resources/stats.js";
+import { audited } from "./lib/audit.js";
 
 const server = new McpServer({
   name: "open-go-kr",
@@ -18,7 +19,8 @@ server.tool(
   "정보공개포털 문서를 검색합니다. 키워드, 날짜, 기관명, 공개구분으로 필터링 가능합니다.",
   searchDocumentsSchema.shape,
   async (params) => {
-    const result = await searchDocuments(searchDocumentsSchema.parse(params));
+    const args = searchDocumentsSchema.parse(params);
+    const result = await audited("search_documents", args, () => searchDocuments(args));
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   }
 );
@@ -28,7 +30,8 @@ server.tool(
   "원문등록번호로 특정 문서의 상세 정보와 첨부파일 목록을 조회합니다.",
   getDocumentSchema.shape,
   async (params) => {
-    const result = await getDocument(getDocumentSchema.parse(params));
+    const args = getDocumentSchema.parse(params);
+    const result = await audited("get_document", args, () => getDocument(args));
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   }
 );
@@ -38,7 +41,8 @@ server.tool(
   "정보공개포털에서 문서를 수집합니다. Python 수집기를 실행하여 Supabase에 저장합니다.",
   collectDocumentsSchema.shape,
   async (params) => {
-    const result = await collectDocuments(collectDocumentsSchema.parse(params));
+    const args = collectDocumentsSchema.parse(params);
+    const result = await audited("collect_documents", args, () => collectDocuments(args));
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   }
 );
@@ -48,7 +52,7 @@ server.tool(
   "수집 통계를 조회합니다. 총 문서 수, 기관별 top 10, 최근 수집 이력을 반환합니다.",
   {},
   async () => {
-    const result = await getCollectionStats();
+    const result = await audited("get_collection_stats", {}, () => getCollectionStats());
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   }
 );

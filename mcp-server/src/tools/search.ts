@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { supabase } from "../lib/supabase.js";
+import { sanitizeOrTerm, isValidDate, clampRange } from "../lib/query.js";
 
 export const searchDocumentsSchema = z.object({
   keyword: z.string().optional().describe("검색 키워드 (제목, 기관명 등)"),
@@ -19,25 +20,30 @@ export async function searchDocuments(input: SearchDocumentsInput) {
     .select("*", { count: "exact" })
     .order("prdctn_dt", { ascending: false });
 
-  if (input.keyword) {
+  const term = input.keyword ? sanitizeOrTerm(input.keyword) : "";
+  if (term) {
+    // 사용자 입력은 정리한 뒤에만 or() 필터 문자열에 넣는다(필터 주입 차단)
     query = query.or(
-      `info_sj.ilike.%${input.keyword}%,proc_instt_nm.ilike.%${input.keyword}%,unit_job_nm.ilike.%${input.keyword}%`
+      `info_sj.ilike.%${term}%,proc_instt_nm.ilike.%${term}%,unit_job_nm.ilike.%${term}%`
     );
   }
   if (input.startDate) {
+    if (!isValidDate(input.startDate)) throw new Error("startDate 형식이 올바르지 않습니다 (YYYY-MM-DD)");
     query = query.gte("prdctn_dt", input.startDate);
   }
   if (input.endDate) {
+    if (!isValidDate(input.endDate)) throw new Error("endDate 형식이 올바르지 않습니다 (YYYY-MM-DD)");
     query = query.lte("prdctn_dt", input.endDate);
   }
   if (input.insttNm) {
-    query = query.ilike("proc_instt_nm", `%${input.insttNm}%`);
+    query = query.ilike("proc_instt_nm", `%${sanitizeOrTerm(input.insttNm)}%`);
   }
   if (input.oppSeCd) {
     query = query.eq("opp_se_cd", input.oppSeCd);
   }
 
-  query = query.range(input.offset, input.offset + input.limit - 1);
+  const { limit, offset } = clampRange(input.limit, input.offset);
+  query = query.range(offset, offset + limit - 1);
 
   const { data, error, count } = await query;
 
