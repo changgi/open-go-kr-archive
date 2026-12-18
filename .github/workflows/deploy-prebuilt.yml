@@ -39,6 +39,11 @@ jobs:
       - name: 체크아웃
         uses: actions/checkout@v4
 
+      - name: 시크릿 스캔 (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Node 24 설정
         uses: actions/setup-node@v4
         with:
