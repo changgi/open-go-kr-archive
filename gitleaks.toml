@@ -1,0 +1,14 @@
+# gitleaks 설정 — gitleaks 기본 규칙은 그대로 두고([extend] useDefault), 공개 전제 값만 허용한다.
+# 배경: 이 저장소는 Supabase anon 키(role=anon)를 브라우저·MCP 시험 코드에 싣는다.
+#       anon 키는 RLS 로 보호되는 공개 전제 키라 비밀이 아니므로 jwt 규칙에서만 빼 둔다.
+#       service_role 키처럼 role 이 anon 이 아닌 JWT 는 그대로 잡힌다.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase anon 키(role=anon · 공개 전제 · RLS 보호)와 jwt.io 예제 토큰만 허용"
+regexTarget = "match"
+regexes = [
+  '''\.eyJ[A-Za-z0-9_-]*Iiwicm9sZSI6ImFub24i[A-Za-z0-9_-]*''',
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIi[A-Za-z0-9_-]*''',
+]
