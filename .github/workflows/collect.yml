@@ -14,6 +14,9 @@ on:
         required: false
         default: '50'
 
+permissions:
+  contents: read
+
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -31,9 +34,18 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          # 입력값은 셸 문자열에 직접 넣지 않고 환경변수로 받는다 (스크립트 주입 차단)
+          INPUT_KEYWORD: ${{ github.event.inputs.keyword || '' }}
+          INPUT_MAX_COUNT: ${{ github.event.inputs.max_count || '50' }}
         run: |
+          case "$INPUT_MAX_COUNT" in ''|*[!0-9]*) echo "max_count 는 숫자여야 합니다"; exit 1;; esac
           python collector/open_go_kr_collector.py \
-            -k "${{ github.event.inputs.keyword || '' }}" \
-            -n ${{ github.event.inputs.max_count || '50' }} \
-            -s $(date -d '-7 days' +%Y-%m-%d) \
-            -e $(date +%Y-%m-%d)
+            -k "$INPUT_KEYWORD" \
+            -n "$INPUT_MAX_COUNT" \
+            -s "$(date -d '-7 days' +%Y-%m-%d)" \
+            -e "$(date +%Y-%m-%d)"
+
+      - name: 시크릿 스캔 (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
