@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — open-go-kr-archive. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 게이트는 mcp-server 의 npm test(tsx --test tests/*.test.ts) — 실측(2026-12-19) 5 passed. mcp-server 의존성 설치: npm --prefix mcp-server ci.",
+  "root": "..",
+  "timeout": 120,
+  "cases": [
+    {
+      "id": "clean-security-tests",
+      "why": "망가뜨리지 않은 상태에서 mcp-server 보안 회귀 시험 5개가 초록인가",
+      "mutations": [],
+      "gate": "npm --prefix mcp-server test",
+      "expect": {
+        "exit": "zero"
+      }
+    },
+    {
+      "id": "collect-option-guard-removed",
+      "why": "collect_documents 인자 검증에서 '-' 로 시작하는 keyword 를 막지 않게 되면(수집기 argparse 옵션 주입) command-injection 성격의 인자 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "mcp-server/src/tools/collect.ts",
+          "find": "if (keyword.startsWith(\"-\")) throw new Error(\"keyword 는 '-' 로 시작할 수 없습니다\");",
+          "replace": "if (false) throw new Error(\"keyword 는 '-' 로 시작할 수 없습니다\");"
+        }
+      ],
+      "gate": "npm --prefix mcp-server test",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "query-or-filter-injection",
+      "why": "search keyword 를 PostgREST or() 필터에 넣기 전 정리(sanitizeOrTerm)가 쉼표·괄호를 지우지 않게 되면(필터 주입 회귀) 시험이 멈추는가",
+      "mutations": [
+        {
+          "file": "mcp-server/src/lib/query.ts",
+          "find": ".replace(/[(),*.\"'\\\\]/g, \" \")",
+          "replace": ".replace(/[()]/g, \" \")"
+        }
+      ],
+      "gate": "npm --prefix mcp-server test",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "audit-secret-redaction-removed",
+      "why": "감사 로그 summarizeArgs 가 apiKey·token 같은 비밀값 인자를 [redacted] 로 가리지 않게 되면(비밀값 로그 유출 회귀) 시험이 멈추는가",
+      "mutations": [
+        {
+          "file": "mcp-server/src/lib/audit.ts",
+          "find": "if (SECRET_KEY.test(k)) { out[k] = \"[redacted]\"; continue; }",
+          "replace": "if (false) { out[k] = \"[redacted]\"; continue; }"
+        }
+      ],
+      "gate": "npm --prefix mcp-server test",
+      "expect": {
+        "exit": "nonzero"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "updated": "2026-12-19",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-19).",
+  "scan": [
+    "README.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "mcp-tools",
+      "project": "open-go-kr-archive",
+      "label": "MCP 도구 수 (mcp-server/src/index.ts)",
+      "value": "4",
+      "as_of": "2026-12-19",
+      "source": "README 게이트 절 「MCP 도구 4개」 ↔ mcp-server/src/index.ts 의 server.tool( = 4 (search_documents · get_document · collect_documents · get_collection_stats)",
+      "stale": [
+        "MCP 도구 3개",
+        "MCP 도구 5개",
+        "MCP 도구 6개"
+      ],
+      "severity": "fail",
+      "why": "도구를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "mcp-server/src/index.ts",
+        "pattern": "server\\.tool\\("
+      }
+    },
+    {
+      "id": "mcp-resources",
+      "project": "open-go-kr-archive",
+      "label": "MCP 리소스 수 (mcp-server/src/index.ts)",
+      "value": "2",
+      "as_of": "2026-12-19",
+      "source": "README 게이트 절 「리소스 2개」 ↔ mcp-server/src/index.ts 의 server.resource( = 2 (documents://recent · documents://stats)",
+      "stale": [
+        "리소스 1개",
+        "리소스 3개",
+        "리소스 4개"
+      ],
+      "severity": "fail",
+      "why": "리소스를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "mcp-server/src/index.ts",
+        "pattern": "server\\.resource\\("
+      }
+    },
+    {
+      "id": "security-tests",
+      "project": "open-go-kr-archive",
+      "label": "mcp-server 보안 회귀 시험 수 (tests/security.test.ts)",
+      "value": "5",
+      "as_of": "2026-12-19",
+      "source": "README 게이트 절 「보안 회귀 시험 5개」 ↔ mcp-server/tests/security.test.ts 의 test( = 5 · npm --prefix mcp-server test 5 pass",
+      "stale": [
+        "보안 회귀 시험 4개",
+        "보안 회귀 시험 6개",
+        "보안 회귀 시험 3개"
+      ],
+      "severity": "fail",
+      "why": "시험을 더하거나 지우면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "mcp-server/tests/security.test.ts",
+        "pattern": "(?m)^test\\("
+      }
+    }
+  ]
+}

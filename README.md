@@ -286,6 +286,18 @@ npm install && npm run build
 - [docs/mcp.html](docs/mcp.html) — 도구·리소스 명세, 연결 방법, 보안
 - [docs/index.html](docs/index.html) — 쇼케이스(인터랙티브 아키텍처 · 검색 흐름 시뮬레이터 · 다건 일괄 판정 · 기관별 공개율 비교 · 기관별 비교표 CSV · 검토의견서·청구서·이의신청서·행정심판 청구서·기관별 비교 브리핑·A4 1장 요약 브리핑(결재란) .doc · 원클릭 통합 패키지 .zip · 10/30/90/180일 D-day · .ics 캘린더 · KO/EN)
 
+## 🚦 게이트 (자기시험 · 문서 수치)
+
+```bash
+npm --prefix mcp-server ci                  # mcp-server 의존성 (tsx·typescript·SDK) — 보안 회귀 시험에 필요
+npm --prefix mcp-server test                # tsx --test — 보안 회귀 시험 5개 (mcp-server/tests/security.test.ts)
+python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
+python3 scripts/verify_doc_sync.py --gate   # 문서–코드 수치 동기화 — 지난 값이 현재 주장으로 남으면 실패
+```
+
+`scripts/gate_selftest.json` 이 `npm --prefix mcp-server test`(보안 회귀 시험 5개)를 결함 주입 대상으로 삼는다(collect 인자 가드 제거 · PostgREST 필터 주입 정리 해제 · 감사 로그 비밀값 가리기 해제).
+문서 수치는 `scripts/doc_sync_facts.json`(MCP 도구 4개 · 리소스 2개 · 보안 회귀 시험 5개)을 저장소 실물과 대조한다.
+
 ## 라이선스·출처
 
 수집 대상은 정보공개포털에 공개된 원문정보이며, 이 저장소의 코드는 자유롭게 참고·재사용할 수 있습니다. 수집물을 재배포할 때는 원문의 공공데이터 이용조건과 출처를 함께 표기하세요.
