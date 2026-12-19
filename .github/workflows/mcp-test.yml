@@ -5,10 +5,14 @@ on:
     branches: [main]
     paths:
       - "mcp-server/**"
+      - "scripts/**"
+      - "README.md"
       - ".github/workflows/mcp-test.yml"
   pull_request:
     paths:
       - "mcp-server/**"
+      - "scripts/**"
+      - "README.md"
 
 permissions:
   contents: read
@@ -29,3 +33,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm test
+      - name: 게이트 자기시험 (결함 주입 — 실제로 멈추는가)
+        working-directory: .
+        run: python3 scripts/gate_selftest.py
+      - name: 문서–코드 수치 동기화
+        working-directory: .
+        run: python3 scripts/verify_doc_sync.py --gate
