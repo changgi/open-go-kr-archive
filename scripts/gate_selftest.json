@@ -67,7 +67,8 @@
         "exit": "zero"
       },
       "requires": [
-        "module:requests"
+        "module:requests",
+        "module:tqdm"
       ]
     },
     {
@@ -85,7 +86,8 @@
         "exit": "nonzero"
       },
       "requires": [
-        "module:requests"
+        "module:requests",
+        "module:tqdm"
       ]
     },
     {
@@ -103,7 +105,8 @@
         "exit": "nonzero"
       },
       "requires": [
-        "module:requests"
+        "module:requests",
+        "module:tqdm"
       ]
     }
   ]
