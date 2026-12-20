@@ -5,12 +5,15 @@ on:
     branches: [main]
     paths:
       - "mcp-server/**"
+      - "collector/**"
       - "scripts/**"
       - "README.md"
       - ".github/workflows/mcp-test.yml"
+      - ".github/workflows/collect.yml"
   pull_request:
     paths:
       - "mcp-server/**"
+      - "collector/**"
       - "scripts/**"
       - "README.md"
 
@@ -33,6 +36,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 수집기 의존성 설치
+        working-directory: .
+        run: pip install -r collector/requirements.txt
+      - name: 수집기 재시도·차단 판정 단위시험
+        working-directory: .
+        run: python3 -m unittest discover -s collector/tests -v
       - name: 게이트 자기시험 (결함 주입 — 실제로 멈추는가)
         working-directory: .
         run: python3 scripts/gate_selftest.py
