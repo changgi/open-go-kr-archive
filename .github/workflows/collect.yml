@@ -30,7 +30,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r collector/requirements.txt
 
+      - name: 수집기 단위시험 (재시도·기관 망 차단 판정)
+        run: python3 -m unittest discover -s collector/tests -v
+
       - name: Run collector
+        id: collect
+        # 연결 실패 재시도 예산은 요청당 최대 8.5분(6회 × 30초 + 백오프 330초).
+        # 연속 중단 기준(문서 2건)을 다 써도 이 스텝 안에서 끝난다.
+        timeout-minutes: 30
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -39,11 +46,17 @@ jobs:
           INPUT_MAX_COUNT: ${{ github.event.inputs.max_count || '50' }}
         run: |
           case "$INPUT_MAX_COUNT" in ''|*[!0-9]*) echo "max_count 는 숫자여야 합니다"; exit 1;; esac
+          set +e
           python collector/open_go_kr_collector.py \
             -k "$INPUT_KEYWORD" \
             -n "$INPUT_MAX_COUNT" \
             -s "$(date -d '-7 days' +%Y-%m-%d)" \
             -e "$(date +%Y-%m-%d)"
+          rc=$?
+          set -e
+          # 75 = 기관 망 차단 추정(연결 타임아웃 반복) → ::warning:: + 실행 요약만 남기고 통과.
+          # 그 외 0 이 아닌 코드는 실제 오류로 그대로 실패한다.
+          python collector/ci_exit_gate.py "$rc"
 
       - name: 시크릿 스캔 (gitleaks)
         uses: gitleaks/gitleaks-action@v2
