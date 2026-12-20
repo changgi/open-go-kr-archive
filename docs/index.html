@@ -1186,7 +1186,7 @@ html,body{touch-action:manipulation}
         <span>수집 <b class="mono" id="sOk">0</b>건</span>
         <span>보류 <b class="mono" id="sSkip">0</b>건</span>
         <span>요청 간 딜레이 <b class="mono">1.0s</b></span>
-        <span>재시도 <b class="mono">3회 · 지수 백오프</b></span>
+        <span>재시도 <b class="mono">연결 6회 · 지수 백오프</b></span>
         <span id="simMsg" style="margin-left:auto">대기 중</span>
       </div>
       <div class="xhand" id="simXhand">
@@ -1844,7 +1844,7 @@ html,body{touch-action:manipulation}
       <div>
         <div class="rule"><span class="rn">R1</span><div><b>요청 간 딜레이 1초 이상</b><p>기본값 1.0초, 병렬 실행에서도 워커별 지연을 둡니다. 서버에 부담을 주는 수집은 하지 않습니다.</p></div></div>
         <div class="rule"><span class="rn">R2</span><div><b>공개 문서만 수집</b><p><span class="mono">oppSeCd</span> 3(비공개)·5(열람제한)·<span class="mono">urtxtYn=N</span>은 내려받지 않고 사유를 남깁니다. 부분공개는 파일 공개 여부가 Y인 것만 받습니다.</p></div></div>
-        <div class="rule"><span class="rn">R3</span><div><b>실패는 기록하고 넘어간다</b><p>HTTP 오류는 3회 지수 백오프(2·4·8초) 후 해당 항목만 건너뜁니다. 실행 전체를 멈추지 않고 <span class="mono">collection_log.csv</span>에 남깁니다.</p></div></div>
+        <div class="rule"><span class="rn">R3</span><div><b>실패는 기록하고 넘어간다</b><p>연결 계열 오류는 6회 지수 백오프(5·15·45·90·120초 ±20% 지터), HTTP 오류는 3회(2·4초) 뒤 해당 항목만 건너뜁니다. 연결 타임아웃이 반복되면 종료코드 75로 멈춰 워크플로가 경고만 남기고 건너뜁니다. 실행 로그는 <span class="mono">collection_log.csv</span>에 남깁니다.</p></div></div>
         <div class="rule"><span class="rn">R4</span><div><b>6시간마다 자동 수집</b><p>GitHub Actions가 최근 7일 구간을 주기적으로 수집하고, 웹 대시보드는 Supabase를 그대로 읽습니다.</p></div></div>
         <div class="rule"><span class="rn">R5</span><div><b>공공데이터 이용조건 준수</b><p>수집물은 정보공개포털의 공개 원문이며, 재사용 시 공공데이터 이용조건(KOGL)과 출처 표기를 따릅니다.</p></div></div>
       </div>

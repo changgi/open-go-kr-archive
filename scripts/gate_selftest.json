@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_note": "게이트 결함 주입 자기시험 스펙 — open-go-kr-archive. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 게이트는 mcp-server 의 npm test(tsx --test tests/*.test.ts) — 실측(2026-12-19) 5 passed. mcp-server 의존성 설치: npm --prefix mcp-server ci.",
+  "_note": "게이트 결함 주입 자기시험 스펙 — open-go-kr-archive. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 게이트 1: mcp-server 의 npm test(tsx --test tests/*.test.ts) — 실측(2026-12-19) 5 passed. 게이트 2: collector 재시도·기관 망 차단 판정 단위시험(python3 -m unittest discover -s collector/tests) — 실측(2026-12-20) 24 passed · requests 필요(pip install -r collector/requirements.txt). mcp-server 의존성 설치: npm --prefix mcp-server ci.",
   "root": "..",
   "timeout": 120,
   "cases": [
@@ -57,6 +57,54 @@
       "expect": {
         "exit": "nonzero"
       }
+    },
+    {
+      "id": "clean-collector-resilience-tests",
+      "why": "망가뜨리지 않은 상태에서 수집기 재시도·기관 망 차단 판정 단위시험 24개가 초록인가",
+      "mutations": [],
+      "gate": "{py} -m unittest discover -s collector/tests",
+      "expect": {
+        "exit": "zero"
+      },
+      "requires": [
+        "module:requests"
+      ]
+    },
+    {
+      "id": "collector-block-exit-policy-removed",
+      "why": "ci_exit_gate 가 75(기관 망 차단 추정)를 경고·통과로 판정하지 않고 실패로 돌려보내게 되면(알림 완충 회귀) 단위시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "collector/ci_exit_gate.py",
+          "find": "    if v == VERDICT_NETWORK_BLOCKED:\n        print(warning_line())",
+          "replace": "    if False:\n        print(warning_line())"
+        }
+      ],
+      "gate": "{py} -m unittest discover -s collector/tests",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "requires": [
+        "module:requests"
+      ]
+    },
+    {
+      "id": "collector-connection-classification-removed",
+      "why": "연결 계열 오류(ConnectTimeout·Timeout·ConnectionError)를 구분하지 못하게 되면(기관 망 차단 판정 회귀 — 75 대신 그대로 실패) 단위시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "collector/open_go_kr_collector.py",
+          "find": "    return isinstance(\n        exc,\n        (requests.exceptions.ConnectionError, requests.exceptions.Timeout),\n    )",
+          "replace": "    return False"
+        }
+      ],
+      "gate": "{py} -m unittest discover -s collector/tests",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "requires": [
+        "module:requests"
+      ]
     }
   ]
 }

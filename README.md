@@ -89,6 +89,8 @@ Python 수집기(단일 파일 CLI) · Node 고속 수집기(병렬·연월 분�
 open-go-kr-archive/
 ├── collector/                 # 수집기
 │   ├── open_go_kr_collector.py    # Python 정밀 수집기 (목록→상세→파일→로그/ZIP/재개)
+│   ├── ci_exit_gate.py            # 수집기 종료코드 판정 (75=기관 망 차단 → 경고·통과)
+│   ├── tests/                     # 재시도·기관 망 차단 판정 단위시험 (unittest)
 │   ├── supabase_sync.py           # Supabase 동기화 (documents/files/collection_runs)
 │   ├── browser_collect.mjs        # 브라우저 세션(CDP) 기반 목록 수집
 │   ├── turbo_collect.mjs          # 고속 수집
@@ -237,6 +239,7 @@ npm install && npm run build
 ### GitHub Actions (자동 수집)
 
 - `.github/workflows/collect.yml` — 6시간마다 최근 7일 구간 수집, 수동 실행(`workflow_dispatch`) 지원
+- **기관 망 차단 완충** — collector 는 연결 타임아웃이 재시도 한도를 넘어 반복되면 **종료코드 75**로 끝나고(`collector/ci_exit_gate.py`), 워크플로는 `::warning::` 주석과 실행 요약(`GITHUB_STEP_SUMMARY`)만 남기고 통과 처리합니다. 그 외 0 이 아닌 코드(실제 오류)는 그대로 실패합니다.
 - 필요한 Repository secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`
 
 ### GitHub Pages (문서·쇼케이스)
@@ -273,7 +276,8 @@ npm install && npm run build
 
 - **요청 간 딜레이 1초 이상** — 기본값 1.0초, 병렬 실행에서도 워커별 지연
 - **공개 문서만** — 비공개·열람제한·국장급 전용은 요청하지 않고 기록만
-- **실패는 격리** — HTTP 오류 3회 지수 백오프(2·4·8초) 후 해당 항목만 건너뜀
+- **실패는 격리** — 연결 계열 오류(ConnectTimeout·Timeout·ConnectionError)는 6회까지 지터 ±20% 지수 백오프(5·15·45·90·120초)로 재시도하고, HTTP 상태 오류 등은 3회(2·4초) 뒤 해당 항목만 건너뜀
+- **기관 망 차단은 알림 완충** — 연결 계열 오류가 요청당 6회 한도를 넘어 반복되면(문서 2건 연속) 종료코드 75로 멈추고, 워크플로는 건너뜀을 경고·요약으로 남김
 - **재개 가능** — 처리된 폴더·행은 건너뛰고 이어서 수집
 - **이용조건 준수** — 수집물 재사용 시 공공데이터 이용조건(KOGL)과 출처 표기
 
@@ -291,12 +295,14 @@ npm install && npm run build
 ```bash
 npm --prefix mcp-server ci                  # mcp-server 의존성 (tsx·typescript·SDK) — 보안 회귀 시험에 필요
 npm --prefix mcp-server test                # tsx --test — 보안 회귀 시험 5개 (mcp-server/tests/security.test.ts)
-python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
+pip install -r collector/requirements.txt  # 수집기 단위시험 의존성 (requests)
+python3 -m unittest discover -s collector/tests   # 수집기 재시도·기관 망 차단 판정 단위시험 24개
+python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(7케이스)
 python3 scripts/verify_doc_sync.py --gate   # 문서–코드 수치 동기화 — 지난 값이 현재 주장으로 남으면 실패
 ```
 
-`scripts/gate_selftest.json` 이 `npm --prefix mcp-server test`(보안 회귀 시험 5개)를 결함 주입 대상으로 삼는다(collect 인자 가드 제거 · PostgREST 필터 주입 정리 해제 · 감사 로그 비밀값 가리기 해제).
-문서 수치는 `scripts/doc_sync_facts.json`(MCP 도구 4개 · 리소스 2개 · 보안 회귀 시험 5개)을 저장소 실물과 대조한다.
+`scripts/gate_selftest.json` 이 `npm --prefix mcp-server test`(보안 회귀 시험 5개)와 `python3 -m unittest discover -s collector/tests`(수집기 단위시험 24개)를 결함 주입 대상으로 삼는다(collect 인자 가드 제거 · PostgREST 필터 주입 정리 해제 · 감사 로그 비밀값 가리기 해제 · 기관 망 차단 75 판정 제거 · 연결 계열 오류 분류 제거).
+게이트 자기시험 케이스 7개 · 문서 수치는 `scripts/doc_sync_facts.json`(MCP 도구 4개 · 리소스 2개 · 보안 회귀 시험 5개 · 수집기 단위시험 24개 · 게이트 자기시험 케이스 7개)을 저장소 실물과 대조한다.
 
 ## 라이선스·출처
 

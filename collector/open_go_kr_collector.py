@@ -9,6 +9,7 @@ import csv
 import html
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -45,10 +46,33 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
 }
 
-TIMEOUT = 30
-MAX_RETRIES = 3
-BACKOFF_SECONDS = [2, 4, 8]
 INVALID_CHARS_RE = re.compile(r'[\\/:*?"<>|\[\]「」]')
+
+# ---------------------------------------------------------------------------
+# 네트워크 내성 (2026-12-20)
+#   GitHub Actions 러너에서 www.open.go.kr 연결이 기관 망 차단으로 ConnectTimeout 되는
+#   일이 반복됐다(런 50573051344 · 50537580917 — 30초 타임아웃 × 3회 뒤 실패).
+#   · 연결 계열 오류(ConnectTimeout·ConnectionError·Timeout)만 시도 횟수를 늘리고
+#     지터 ±20% 있는 지수 백오프를 쓴다: 5 → 15 → 45 → 90 → 120초.
+#   · HTTP 상태 오류 등 그 외 요청 예외는 짧은 백오프(2·4초 × 3회)를 유지한다.
+#   · POST 본문이 있어 urllib3 Retry(requests.adapters)의 자동 재시도는 쓰지 않는다
+#     — 수동 루프(_request)에서 시도 횟수·대기·판정을 직접 제어한다.
+#   · 요청 하나의 최대 소요: 6회 × 30초 + 백오프 330초 = 510초(8.5분).
+#     워크플로 'Run collector' 스텝 timeout-minutes 30 안에 들어온다(단위시험으로 고정).
+# ---------------------------------------------------------------------------
+TIMEOUT = 30
+CONNECT_MAX_ATTEMPTS = 6
+CONNECT_BACKOFF_SECONDS = [5, 15, 45, 90, 120]
+CONNECT_BACKOFF_JITTER = 0.2
+OTHER_MAX_ATTEMPTS = 3
+OTHER_BACKOFF_SECONDS = [2, 4]
+# 연결 한도 소진이 문서 2건에서 연속이면 러너 → 기관 경로 전체가 막힌 것으로 보고 중단한다
+# (남은 문서마다 8.5분을 반복하지 않게). 성공 응답이 오면 연속 횟수는 0으로 돌아간다.
+NETWORK_BLOCK_ABORT_AFTER = 2
+# 종료코드 75 = sysexits.h EX_TEMPFAIL(일시적 실패). 워크플로는 75 를
+# '기관 망 차단으로 이번 회차 건너뜀'으로 처리하고(경고 + 실행 요약), 그 외 0 이 아닌
+# 코드는 실제 실패로 남긴다 — collector/ci_exit_gate.py.
+EXIT_NETWORK_BLOCKED = 75
 
 OPP_SE_LABELS = {"1": "공개", "2": "부분공개", "3": "비공개", "5": "열람제한"}
 
@@ -102,6 +126,50 @@ def format_file_size(byte_num: Any) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 네트워크 내성 판정 도우미 (단위시험 대상 — collector/tests/)
+# ---------------------------------------------------------------------------
+
+def is_connection_error(exc: BaseException) -> bool:
+    """연결 계열 오류인가: 닿지 못함(ConnectTimeout·ConnectionError·SSL·Proxy) 또는 응답 없음(Timeout).
+
+    이런 오류가 재시도 한도를 넘어 반복되면 코드 오류가 아니라 기관 망 차단으로 판정한다.
+    HTTP 상태 오류(HTTPError)·파싱 오류·JSON 오류는 연결 계열이 아니다.
+    """
+    return isinstance(
+        exc,
+        (requests.exceptions.ConnectionError, requests.exceptions.Timeout),
+    )
+
+
+def connection_backoff_seconds(attempt: int, rng: Optional[random.Random] = None) -> float:
+    """연결 계열 재시도 대기(초). attempt 는 0부터(첫 실패 뒤 대기 = 0 → 5초 ±20%)."""
+    base = CONNECT_BACKOFF_SECONDS[min(max(attempt, 0), len(CONNECT_BACKOFF_SECONDS) - 1)]
+    r = rng or random
+    factor = 1.0 + r.uniform(-CONNECT_BACKOFF_JITTER, CONNECT_BACKOFF_JITTER)
+    return round(max(0.0, base * factor), 1)
+
+
+def connection_request_budget_seconds() -> float:
+    """요청 하나가 연결 실패로 소진할 수 있는 최대 시간(초) — 잡 타임아웃 설계 근거."""
+    worst_wait = sum(b * (1.0 + CONNECT_BACKOFF_JITTER) for b in CONNECT_BACKOFF_SECONDS)
+    return TIMEOUT * CONNECT_MAX_ATTEMPTS + worst_wait
+
+
+class NetworkBlockedError(RuntimeError):
+    """연결 계열 오류가 재시도 한도를 넘어 반복됨 — 기관 망 차단(일시적) 추정.
+
+    main() 이 이 예외를 EXIT_NETWORK_BLOCKED(75)로 바꿔 끝낸다.
+    """
+
+    def __init__(self, url: str, attempts: int, last_error: BaseException):
+        self.url = url
+        self.attempts = attempts
+        self.last_error = last_error
+        super().__init__(
+            f"연결 실패 {attempts}회 반복 ({type(last_error).__name__}) — {url}"
+        )
+
+# ---------------------------------------------------------------------------
 # Collector
 # ---------------------------------------------------------------------------
 
@@ -115,6 +183,8 @@ class OpenGoKrCollector:
         self.today = datetime.now().strftime("%Y%m%d")
         self.log_rows: List[List[str]] = []
         self.supabase: Optional[Any] = None
+        # 연결 실패 한도 소진이 연속으로 일어난 횟수(_request 가 갱신) — 기관 망 차단 중단 판정
+        self._blocked_streak = 0
         self._init_supabase()
 
     # -- Supabase ----------------------------------------------------------
@@ -138,19 +208,40 @@ class OpenGoKrCollector:
         return self._request("GET", url, params=params, **kwargs)
 
     def _request(self, method: str, url: str, **kwargs) -> requests.Response:
+        """수동 재시도 루프 (POST 본문이 있어 urllib3 Retry 대신 직접 제어).
+
+        · 연결 계열 오류: CONNECT_MAX_ATTEMPTS(6)회까지, 5·15·45·90·120초 ±20% 지터 백오프.
+          한도를 다 쓰면 NetworkBlockedError — 기관 망 차단 추정(종료코드 75).
+        · 그 외 RequestException(HTTP 상태 오류 등): OTHER_MAX_ATTEMPTS(3)회까지 2·4초 백오프 뒤 raise.
+        """
         kwargs.setdefault("timeout", TIMEOUT)
-        for attempt in range(MAX_RETRIES):
+        connection_attempts = 0
+        other_attempts = 0
+        while True:
             try:
                 resp = self.session.request(method, url, **kwargs)
                 resp.raise_for_status()
+                self._blocked_streak = 0
                 return resp
             except requests.RequestException as e:
-                if attempt < MAX_RETRIES - 1:
-                    wait = BACKOFF_SECONDS[attempt]
-                    print(f"  [재시도 {attempt + 1}/{MAX_RETRIES}] {e} — {wait}초 대기")
+                if is_connection_error(e):
+                    connection_attempts += 1
+                    if connection_attempts >= CONNECT_MAX_ATTEMPTS:
+                        self._blocked_streak += 1
+                        raise NetworkBlockedError(url, connection_attempts, e) from e
+                    wait = connection_backoff_seconds(connection_attempts - 1)
+                    print(
+                        f"  [연결 재시도 {connection_attempts}/{CONNECT_MAX_ATTEMPTS}] "
+                        f"{type(e).__name__}: {str(e)[:160]} — {wait}초 대기"
+                    )
                     time.sleep(wait)
                 else:
-                    raise
+                    other_attempts += 1
+                    if other_attempts >= OTHER_MAX_ATTEMPTS:
+                        raise
+                    wait = OTHER_BACKOFF_SECONDS[other_attempts - 1]
+                    print(f"  [재시도 {other_attempts}/{OTHER_MAX_ATTEMPTS}] {str(e)[:160]} — {wait}초 대기")
+                    time.sleep(wait)
 
     # -- 1) 목록 조회 ------------------------------------------------------
 
@@ -228,6 +319,8 @@ class OpenGoKrCollector:
         try:
             resp1 = self._post(FILE_REQUEST_URL, data=step1_data)
             r1 = resp1.json()
+        except NetworkBlockedError:
+            raise
         except Exception as e:
             print(f"    [Step1 실패] {e}")
             return None
@@ -277,6 +370,8 @@ class OpenGoKrCollector:
         try:
             resp2 = self._post(FILE_FILTER_URL, data=step2_data)
             r2 = resp2.json()
+        except NetworkBlockedError:
+            raise
         except Exception as e:
             print(f"    [Step2 실패] {e}")
             return None
@@ -299,6 +394,8 @@ class OpenGoKrCollector:
         }
         try:
             resp3 = self._post(FILE_DOWNLOAD_URL, data=step3_data, stream=True)
+        except NetworkBlockedError:
+            raise
         except Exception as e:
             print(f"    [Step3 실패] {e}")
             return None
@@ -441,6 +538,16 @@ class OpenGoKrCollector:
             # 상세 조회
             try:
                 result = self.fetch_detail(item)
+            except NetworkBlockedError as e:
+                # 연결 계열 오류가 재시도 한도를 넘음 — 연속이면 기관 망 차단으로 보고 실행 중단
+                print(
+                    f"  [{idx}] 연결 차단 추정 "
+                    f"({self._blocked_streak}/{NETWORK_BLOCK_ABORT_AFTER}): {e}"
+                )
+                self._append_log(idx, reg_no, title_raw, "연결차단", 0, str(e))
+                if self._blocked_streak >= NETWORK_BLOCK_ABORT_AFTER:
+                    raise
+                continue
             except Exception as e:
                 print(f"  [{idx}] 상세 조회 실패: {e}")
                 self._append_log(idx, reg_no, title_raw, "상세조회실패", 0, str(e))
@@ -493,6 +600,14 @@ class OpenGoKrCollector:
                         downloaded_ids.add(fid)
                         storage_paths[fid] = str(path)
                         print(f"    저장: {path.name}")
+                except NetworkBlockedError as e:
+                    print(
+                        f"    다운로드 연결 차단 추정 "
+                        f"({self._blocked_streak}/{NETWORK_BLOCK_ABORT_AFTER}): {e}"
+                    )
+                    if self._blocked_streak >= NETWORK_BLOCK_ABORT_AFTER:
+                        raise
+                    continue
                 except Exception as e:
                     print(f"    다운로드 실패: {fi.get('fileNm', '')} — {e}")
 
@@ -609,12 +724,21 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main():
+def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     collector = OpenGoKrCollector(args)
-    collector.run()
+    try:
+        collector.run()
+    except NetworkBlockedError as e:
+        print(f"\n[기관 망 차단 추정] {e}")
+        print(
+            f"연결 계열 오류가 요청당 {CONNECT_MAX_ATTEMPTS}회 한도를 넘어 반복돼 이번 회차를 건너뜁니다. "
+            f"(종료코드 {EXIT_NETWORK_BLOCKED} — 워크플로가 경고만 남기고 통과 처리)"
+        )
+        return EXIT_NETWORK_BLOCKED
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

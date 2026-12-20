@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-19",
-  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-19).",
+  "updated": "2026-12-20",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-20).",
   "scan": [
     "README.md"
   ],
@@ -74,6 +74,49 @@
         "kind": "regex_count",
         "path": "mcp-server/tests/security.test.ts",
         "pattern": "(?m)^test\\("
+      }
+    },
+    {
+      "id": "collector-tests",
+      "project": "open-go-kr-archive",
+      "label": "수집기 네트워크 내성 단위시험 수 (collector/tests)",
+      "value": "24",
+      "as_of": "2026-12-20",
+      "source": "README 게이트 절 「수집기 단위시험 24개」 ↔ python3 -m unittest discover -s collector/tests 의 Ran 24 tests",
+      "stale": [
+        "수집기 단위시험 23개",
+        "수집기 단위시험 25개",
+        "수집기 단위시험 20개"
+      ],
+      "severity": "fail",
+      "why": "시험을 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -m unittest discover -s collector/tests",
+        "pattern": "Ran (\\d+) tests"
+      }
+    },
+    {
+      "id": "gate-selftest-cases",
+      "project": "open-go-kr-archive",
+      "label": "게이트 자기시험 케이스 수 (scripts/gate_selftest.json)",
+      "value": "7",
+      "as_of": "2026-12-20",
+      "source": "README 게이트 절 「게이트 자기시험 케이스 7개」 ↔ scripts/gate_selftest.json 의 \"id\": 케이스 수 = 7",
+      "stale": [
+        "게이트 자기시험 케이스 4개",
+        "게이트 자기시험 케이스 5개",
+        "게이트 자기시험 케이스 6개",
+        "(4케이스)",
+        "(5케이스)",
+        "(6케이스)"
+      ],
+      "severity": "fail",
+      "why": "케이스를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "scripts/gate_selftest.json",
+        "pattern": "\"id\":"
       }
     }
   ]
