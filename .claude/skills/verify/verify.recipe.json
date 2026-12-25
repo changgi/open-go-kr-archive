@@ -1,0 +1,71 @@
+{
+  "schema": "verify-recipe.v1",
+  "project": "open-go-kr-archive",
+  "stack": "nextjs",
+  "build": [
+    "npm --prefix web ci --no-audit --no-fund",
+    "npm --prefix web run build",
+    "npm --prefix mcp-server ci --no-audit --no-fund",
+    "npm --prefix mcp-server run build",
+    "python3 -m pip install -q -r collector/requirements.txt"
+  ],
+  "launch": {
+    "command": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=verify-anon-key npm --prefix web run start -- -p 3000",
+    "port": 3000,
+    "health_url": "http://127.0.0.1:3000/",
+    "ready_timeout_s": 60
+  },
+  "checks": [
+    {
+      "name": "home-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3000/",
+      "expect": { "exit_code": 0, "contains": "200" }
+    },
+    {
+      "name": "documents-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3000/documents",
+      "expect": { "exit_code": 0, "contains": "200" }
+    },
+    {
+      "name": "stats-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3000/stats",
+      "expect": { "exit_code": 0, "contains": "200" }
+    },
+    {
+      "name": "debug-ok",
+      "command": "curl -s http://127.0.0.1:3000/api/debug",
+      "expect": { "exit_code": 0, "contains": "\"ok\":true" }
+    },
+    {
+      "name": "mcp-security-tests",
+      "command": "npm --prefix mcp-server test",
+      "expect": { "exit_code": 0, "contains": "# pass 5" }
+    },
+    {
+      "name": "mcp-typecheck",
+      "command": "npm --prefix mcp-server run typecheck",
+      "expect": { "exit_code": 0 }
+    },
+    {
+      "name": "collector-unit-tests",
+      "command": "python3 -m unittest discover -s collector/tests",
+      "expect": { "exit_code": 0, "contains": "OK" }
+    },
+    {
+      "name": "gate-selftest",
+      "command": "python3 scripts/gate_selftest.py",
+      "expect": { "exit_code": 0, "contains": "통과 7" }
+    },
+    {
+      "name": "doc-sync-gate",
+      "command": "python3 scripts/verify_doc_sync.py --gate",
+      "expect": { "exit_code": 0, "contains": "판정: 통과" }
+    }
+  ],
+  "budgets": {
+    "ready_ms": 5000,
+    "ci_p90_minutes": 2
+  },
+  "timeout_s": 1200,
+  "skip_policy": "fail"
+}

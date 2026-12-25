@@ -289,6 +289,11 @@ npm install && npm run build
 - [docs/collector.html](docs/collector.html) — API 명세, 판정 매트릭스, 실행기별 옵션, 트러블슈팅
 - [docs/mcp.html](docs/mcp.html) — 도구·리소스 명세, 연결 방법, 보안
 - [docs/index.html](docs/index.html) — 쇼케이스(인터랙티브 아키텍처 · 검색 흐름 시뮬레이터 · 다건 일괄 판정 · 기관별 공개율 비교 · 기관별 비교표 CSV · 검토의견서·청구서·이의신청서·행정심판 청구서·기관별 비교 브리핑·A4 1장 요약 브리핑(결재란) .doc · 원클릭 통합 패키지 .zip · 10/30/90/180일 D-day · .ics 캘린더 · KO/EN)
+- [docs/PRODUCT.md](docs/PRODUCT.md) — 제품 원칙(문제 · 사용자 · 비목표 · 성공 지표)
+- [DESIGN.md](DESIGN.md) — 색 · 글꼴 · 간격 · 컴포넌트 · 접근성 토큰
+- [docs/SECURITY.md](docs/SECURITY.md) — 위협 모델(자산 · 행위자 · 신뢰 경계 · STRIDE · 비밀 관리 · 취약점 신고)
+- [docs/WEEKLY_MAINTENANCE.md](docs/WEEKLY_MAINTENANCE.md) — 주간 유지보수 체크리스트
+- [.claude/skills/verify/SKILL.md](.claude/skills/verify/SKILL.md) · [verify.recipe.json](.claude/skills/verify/verify.recipe.json) — 실제로 실행해 확인하는 verify 레시피
 
 ## 🚦 게이트 (자기시험 · 문서 수치)
 
@@ -303,6 +308,8 @@ python3 scripts/verify_doc_sync.py --gate   # 문서–코드 수치 동기화 �
 
 `scripts/gate_selftest.json` 이 `npm --prefix mcp-server test`(보안 회귀 시험 5개)와 `python3 -m unittest discover -s collector/tests`(수집기 단위시험 24개)를 결함 주입 대상으로 삼는다(collect 인자 가드 제거 · PostgREST 필터 주입 정리 해제 · 감사 로그 비밀값 가리기 해제 · 기관 망 차단 75 판정 제거 · 연결 계열 오류 분류 제거).
 게이트 자기시험 케이스 7개 · 문서 수치는 `scripts/doc_sync_facts.json`(MCP 도구 4개 · 리소스 2개 · 보안 회귀 시험 5개 · 수집기 단위시험 24개 · 게이트 자기시험 케이스 7개)을 저장소 실물과 대조한다.
+
+저장소 표준(에이전틱 저장소 표준)은 `python3 <ai-dev-toolkit>/skills/agentic-repo-standard/scripts/repo_standard.py lint --project .`(게이트 RS-1~RS-10, 100점)와 `run --project .`(빌드 → 실행 → health → 확인 → 수치 목표)으로 잰다. 레시피와 원칙 문서는 `docs/PRODUCT.md` · `DESIGN.md` · `docs/SECURITY.md` · `.claude/skills/verify/verify.recipe.json` · `docs/WEEKLY_MAINTENANCE.md` · `AGENTS.md`에 있고, `AGENTS.md`가 에이전트의 진입점이다.
 
 ## 라이선스·출처
 

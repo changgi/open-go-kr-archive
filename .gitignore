@@ -69,3 +69,6 @@ collector/*.db
 collector/*.log
 collector/*.csv
 collector/.parallel_state.json
+
+# verify 실행 산출물 (agentic-repo-standard run 기본 출력)
+.verify/
